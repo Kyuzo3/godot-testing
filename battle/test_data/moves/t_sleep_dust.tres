@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MoveData" format=3]
+
+[ext_resource type="Script" path="res://data/move_data.gd" id="1_fija8"]
+
+[resource]
+script = ExtResource("1_fija8")
+id = &"t_sleep_dust"
+display_name = "Doze Dust"
+type = 3
+category = 2
+power = 0
+accuracy = 75
+pp = 15
+effect = 2
+status = 1

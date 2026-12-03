@@ -51,9 +51,9 @@ func run() -> void:
 	check(World.map.map_name == "Test Field" and p.cell() == Vector2i(3, 3), "back on the field at %s" % p.cell())
 
 	step("battle")
-	var kind := Species.new()
-	kind.display_name = "Testling"
-	var foe := Creature.create(kind, 5, GameState.rng)
-	check(foe.max_hp() == foe.hp and foe.max_hp() > 10, "a level 5 creature has %d HP" % foe.max_hp())
+	GameState.party.clear()
+	GameState.add_to_party(Creature.create(load("res://data/species/ripplet.tres") as Species, 7, GameState.rng))
+	var foe := Creature.create(load("res://data/species/nibblet.tres") as Species, 3, GameState.rng)
+	check(foe.max_hp() == foe.hp and foe.max_hp() > 10, "a level 3 creature has %d HP" % foe.max_hp())
 	var result: Battles.Result = await Battles.start(BattleRequest.wild(foe))
 	check(result == Battles.Result.WON and not Battles.active, "the battle returned %s" % Battles.Result.keys()[result])

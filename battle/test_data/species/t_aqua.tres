@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="Species" format=3]
+
+[ext_resource type="Script" path="res://data/learn_entry.gd" id="1_i3u2s"]
+[ext_resource type="Resource" path="res://battle/test_data/moves/t_strike.tres" id="2_bnknl"]
+[ext_resource type="Resource" path="res://battle/test_data/moves/t_growl.tres" id="3_xfwf7"]
+[ext_resource type="Resource" path="res://battle/test_data/moves/t_water_jet.tres" id="4_fwx10"]
+[ext_resource type="Resource" path="res://battle/test_data/moves/t_mega.tres" id="5_jegrx"]
+[ext_resource type="Resource" path="res://battle/test_data/moves/t_headbutt.tres" id="6_3puxp"]
+[ext_resource type="Script" path="res://data/species.gd" id="7_1utth"]
+
+[sub_resource type="Resource" id="Resource_khav0"]
+script = ExtResource("1_i3u2s")
+move = ExtResource("2_bnknl")
+
+[sub_resource type="Resource" id="Resource_i7gee"]
+script = ExtResource("1_i3u2s")
+move = ExtResource("3_xfwf7")
+
+[sub_resource type="Resource" id="Resource_o3sha"]
+script = ExtResource("1_i3u2s")
+move = ExtResource("4_fwx10")
+
+[sub_resource type="Resource" id="Resource_7p5qi"]
+script = ExtResource("1_i3u2s")
+move = ExtResource("5_jegrx")
+
+[sub_resource type="Resource" id="Resource_jyv6m"]
+script = ExtResource("1_i3u2s")
+level = 6
+move = ExtResource("6_3puxp")
+
+[resource]
+script = ExtResource("7_1utth")
+id = &"t_aqua"
+display_name = "Aquatest"
+type_1 = 2
+base_hp = 50
+base_attack = 65
+base_defense = 64
+base_sp_attack = 44
+base_sp_defense = 48
+base_speed = 43
+growth_rate = 2
+base_exp = 63
+ev_yield = PackedInt32Array(0, 0, 0, 0, 0, 1)
+catch_rate = 45
+learnset = Array[ExtResource("1_i3u2s")]([SubResource("Resource_khav0"), SubResource("Resource_i7gee"), SubResource("Resource_o3sha"), SubResource("Resource_7p5qi"), SubResource("Resource_jyv6m")])

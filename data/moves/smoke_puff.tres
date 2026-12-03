@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="MoveData" format=3]
+
+[ext_resource type="Script" path="res://data/move_data.gd" id="1_f1b20"]
+
+[resource]
+script = ExtResource("1_f1b20")
+id = &"smoke_puff"
+display_name = "Smoke Puff"
+description = "Puffs sooty smoke in the foe's face. Lowers its accuracy."
+category = 2
+power = 0
+pp = 20
+effect = 1
+stat_changes = {
+6: -1
+}

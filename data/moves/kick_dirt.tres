@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="MoveData" format=3]
+
+[ext_resource type="Script" path="res://data/move_data.gd" id="1_yt7pa"]
+
+[resource]
+script = ExtResource("1_yt7pa")
+id = &"kick_dirt"
+display_name = "Kick Dirt"
+description = "Kicks dirt into the foe's eyes. Lowers its accuracy."
+type = 8
+category = 2
+power = 0
+pp = 15
+effect = 1
+stat_changes = {
+6: -1
+}

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MoveData" format=3]
+
+[ext_resource type="Script" path="res://data/move_data.gd" id="1_j8gmh"]
+
+[resource]
+script = ExtResource("1_j8gmh")
+id = &"whine_buzz"
+display_name = "Whine Buzz"
+description = "A thin, buzzing whine that leaves the foe confused."
+category = 2
+power = 0
+accuracy = 55
+pp = 20
+effect = 3

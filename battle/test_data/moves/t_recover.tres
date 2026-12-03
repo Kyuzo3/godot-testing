@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MoveData" format=3]
+
+[ext_resource type="Script" path="res://data/move_data.gd" id="1_fx7nk"]
+
+[resource]
+script = ExtResource("1_fx7nk")
+id = &"t_recover"
+display_name = "Mend"
+category = 2
+power = 0
+accuracy = 0
+pp = 10
+effect = 10
+effect_target = 1
+effect_amount = 50

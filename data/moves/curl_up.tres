@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="MoveData" format=3]
+
+[ext_resource type="Script" path="res://data/move_data.gd" id="1_k1qmq"]
+
+[resource]
+script = ExtResource("1_k1qmq")
+id = &"curl_up"
+display_name = "Curl Up"
+description = "Curls into a tight ball. Raises its Defense and makes Tumble hit harder."
+category = 2
+power = 0
+accuracy = 0
+pp = 40
+effect = 1
+effect_target = 1
+stat_changes = {
+2: 1
+}

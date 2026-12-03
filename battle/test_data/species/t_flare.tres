@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="Species" format=3]
+
+[ext_resource type="Script" path="res://data/learn_entry.gd" id="1_uinf4"]
+[ext_resource type="Resource" path="res://battle/test_data/moves/t_strike.tres" id="2_utfm3"]
+[ext_resource type="Resource" path="res://battle/test_data/moves/t_ember.tres" id="3_x7eo5"]
+[ext_resource type="Script" path="res://data/species.gd" id="4_10bef"]
+
+[sub_resource type="Resource" id="Resource_6jjcj"]
+script = ExtResource("1_uinf4")
+move = ExtResource("2_utfm3")
+
+[sub_resource type="Resource" id="Resource_lhnyp"]
+script = ExtResource("1_uinf4")
+move = ExtResource("3_x7eo5")
+
+[resource]
+script = ExtResource("4_10bef")
+id = &"t_flare"
+display_name = "Flaretest"
+type_1 = 1
+base_hp = 39
+base_attack = 52
+base_defense = 43
+base_sp_attack = 60
+base_sp_defense = 50
+base_speed = 65
+growth_rate = 2
+base_exp = 62
+ev_yield = PackedInt32Array(0, 0, 0, 0, 0, 1)
+catch_rate = 45
+learnset = Array[ExtResource("1_uinf4")]([SubResource("Resource_6jjcj"), SubResource("Resource_lhnyp")])

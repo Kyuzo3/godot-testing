@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MoveData" format=3]
+
+[ext_resource type="Script" path="res://data/move_data.gd" id="1_p8ep4"]
+
+[resource]
+script = ExtResource("1_p8ep4")
+id = &"tendril"
+display_name = "Tendril"
+description = "Lashes the foe with a springy green tendril."
+type = 3
+power = 35
+pp = 15

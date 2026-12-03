@@ -1,13 +1,45 @@
 [gd_resource type="Resource" script_class="Species" format=3]
 
 [ext_resource type="Script" path="res://data/species.gd" id="1"]
+[ext_resource type="Texture2D" path="res://data/art/emberkit_back.png" id="1_46o13"]
+[ext_resource type="Texture2D" path="res://data/art/emberkit_front.png" id="2_hklxy"]
+[ext_resource type="Texture2D" path="res://data/art/emberkit_icon.png" id="3_dofvm"]
+[ext_resource type="Script" path="res://data/learn_entry.gd" id="4_d7ywg"]
+[ext_resource type="Resource" path="res://data/moves/scratch.tres" id="5_hkmrx"]
+[ext_resource type="Resource" path="res://data/moves/stare_down.tres" id="6_uu1g0"]
+[ext_resource type="Resource" path="res://data/moves/smoke_puff.tres" id="7_pxj18"]
+[ext_resource type="Resource" path="res://data/moves/ember.tres" id="8_38lhl"]
+[ext_resource type="Resource" path="res://data/moves/quick_dash.tres" id="9_6kbyy"]
+
+[sub_resource type="Resource" id="Resource_o3plx"]
+script = ExtResource("4_d7ywg")
+move = ExtResource("5_hkmrx")
+
+[sub_resource type="Resource" id="Resource_gigp3"]
+script = ExtResource("4_d7ywg")
+move = ExtResource("6_uu1g0")
+
+[sub_resource type="Resource" id="Resource_0gonn"]
+script = ExtResource("4_d7ywg")
+level = 4
+move = ExtResource("7_pxj18")
+
+[sub_resource type="Resource" id="Resource_4vxke"]
+script = ExtResource("4_d7ywg")
+level = 8
+move = ExtResource("8_38lhl")
+
+[sub_resource type="Resource" id="Resource_karnb"]
+script = ExtResource("4_d7ywg")
+level = 12
+move = ExtResource("9_6kbyy")
 
 [resource]
 script = ExtResource("1")
 id = &"emberkit"
 display_name = "Emberkit"
+description = "A curious fox kit. The flame on its tail flares up when it is excited and shrinks to a glow when it naps."
 type_1 = 1
-type_2 = 17
 base_hp = 39
 base_attack = 52
 base_defense = 43
@@ -15,5 +47,10 @@ base_sp_attack = 60
 base_sp_defense = 50
 base_speed = 65
 growth_rate = 2
-catch_rate = 45
 base_exp = 62
+ev_yield = PackedInt32Array(0, 0, 0, 0, 0, 1)
+catch_rate = 45
+learnset = Array[ExtResource("4_d7ywg")]([SubResource("Resource_o3plx"), SubResource("Resource_gigp3"), SubResource("Resource_0gonn"), SubResource("Resource_4vxke"), SubResource("Resource_karnb")])
+front_texture = ExtResource("2_hklxy")
+back_texture = ExtResource("1_46o13")
+icon_texture = ExtResource("3_dofvm")

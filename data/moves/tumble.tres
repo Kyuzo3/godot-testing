@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MoveData" format=3]
+
+[ext_resource type="Script" path="res://data/move_data.gd" id="1_mwrs6"]
+
+[resource]
+script = ExtResource("1_mwrs6")
+id = &"tumble"
+display_name = "Tumble"
+description = "Rolls into the foe for five turns, hitting harder each time. Stops on a miss."
+type = 12
+power = 30
+accuracy = 90
+pp = 20
+effect = 9
+effect_amount = 5

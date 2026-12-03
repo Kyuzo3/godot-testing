@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="Species" format=3]
+
+[ext_resource type="Script" path="res://data/learn_entry.gd" id="1_5o82s"]
+[ext_resource type="Resource" path="res://battle/test_data/moves/t_strike.tres" id="2_0xp5w"]
+[ext_resource type="Resource" path="res://battle/test_data/moves/t_growl.tres" id="3_pfham"]
+[ext_resource type="Script" path="res://data/species.gd" id="4_uevl3"]
+
+[sub_resource type="Resource" id="Resource_stn0m"]
+script = ExtResource("1_5o82s")
+move = ExtResource("2_0xp5w")
+
+[sub_resource type="Resource" id="Resource_ov6vl"]
+script = ExtResource("1_5o82s")
+level = 3
+move = ExtResource("3_pfham")
+
+[resource]
+script = ExtResource("4_uevl3")
+id = &"t_pup"
+display_name = "Puptest"
+base_hp = 35
+base_attack = 46
+base_defense = 34
+base_sp_attack = 35
+base_speed = 20
+base_exp = 50
+ev_yield = PackedInt32Array(0, 1, 0, 0, 0, 0)
+learnset = Array[ExtResource("1_5o82s")]([SubResource("Resource_stn0m"), SubResource("Resource_ov6vl")])
