@@ -215,7 +215,8 @@ func _check_every_effect(inv: Inventory, near: Vector3) -> void:
 	inv.add_item(_def(&"pitch_jar"))
 	inv.add_item(_def(&"hunters_trophy"))
 	_hits.clear()
-	Combat.deal(DamageInfo.fixed(20.0, &"scenario_hurt"), h)
+	# Set health directly: a carried block item could stop a scripted hurt hit.
+	h.health = h.max_health() - 30.0
 	var hurt := h.health
 	var victim := group[3]
 	Combat.deal(DamageInfo.fixed(victim.health + 1.0, &"scenario_kill", h), victim)
