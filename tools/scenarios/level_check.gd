@@ -136,6 +136,7 @@ func _teleporter_flow(h: Hero, stage: Stage) -> void:
 
 	step("teleporter: boss alive, then dead")
 	check(not tp.interact(h) and tp.refusal(h).begins_with("boss alive"), "using it with the boss alive is refused: %s" % tp.refusal(h))
+	check(tp.prompt != "Leave", "with the boss alive the prompt is \"%s\", not Leave" % tp.prompt)
 	Combat.deal(DamageInfo.fixed(10000.0, &"scenario", h), boss)
 	Run.bosses_defeated.emit()
 	await frames(2)

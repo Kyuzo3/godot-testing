@@ -52,16 +52,16 @@ adjustment_enabled = true
 adjustment_saturation = 1.1
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_mgw2l"]
-size = Vector3(372, 300, 4)
+size = Vector3(500, 300, 64)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_mc6o6"]
-size = Vector3(372, 300, 4)
+size = Vector3(500, 300, 64)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_42x60"]
-size = Vector3(4, 300, 372)
+size = Vector3(64, 300, 500)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_n4vnq"]
-size = Vector3(4, 300, 372)
+size = Vector3(64, 300, 500)
 
 [node name="Stage1" type="Node3D" unique_id=1291870029]
 script = ExtResource("1_67330")
@@ -804,17 +804,17 @@ transform = Transform3D(-0.87430835, 0, -0.48537093, 0, 1, 0, 0.48537093, 0, -0.
 collision_mask = 0
 
 [node name="NorthWallShape" type="CollisionShape3D" parent="Boundary" unique_id=297699359]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 100, -184)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 100, -214)
 shape = SubResource("BoxShape3D_mgw2l")
 
 [node name="SouthWallShape" type="CollisionShape3D" parent="Boundary" unique_id=1680883529]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 100, 184)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 100, 214)
 shape = SubResource("BoxShape3D_mc6o6")
 
 [node name="WestWallShape" type="CollisionShape3D" parent="Boundary" unique_id=986508545]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -184, 100, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -214, 100, 0)
 shape = SubResource("BoxShape3D_42x60")
 
 [node name="EastWallShape" type="CollisionShape3D" parent="Boundary" unique_id=1145959033]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 184, 100, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 214, 100, 0)
 shape = SubResource("BoxShape3D_n4vnq")

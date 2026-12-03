@@ -16,7 +16,7 @@ enum State { IDLE, CHARGING, CHARGED, CLEARED }
 const PROMPTS := {
 	State.IDLE: "Charge teleporter",
 	State.CHARGING: "Charging teleporter",
-	State.CHARGED: "Leave",
+	State.CHARGED: "Defeat the boss",
 	State.CLEARED: "Cleared",
 }
 
@@ -178,10 +178,12 @@ func _tick_boss_grace(delta: float) -> void:
 
 func _update_charged_objective() -> void:
 	if bosses_defeated:
-		Log.info("teleporter", "ready to leave: charged and the bosses are dead")
+		Log.info("teleporter", "ready to leave: charged and the bosses are dead, prompt \"Leave\"")
+		prompt = "Leave"
 		Run.set_objective("Enter the teleporter")
 	else:
 		Log.info("teleporter", "charged, waiting for the bosses to die (%d alive)" % bosses.size())
+		prompt = PROMPTS[State.CHARGED]
 		Run.set_objective("Defeat the boss")
 
 
