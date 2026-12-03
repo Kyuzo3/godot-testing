@@ -17,4 +17,19 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+Game="*res://game/game.gd"
 ScenarioRunner="*res://tools/scenario_runner.gd"
+
+[display]
+
+window/size/viewport_width=400
+window/size/viewport_height=224
+window/size/window_width_override=1200
+window/size/window_height_override=672
+window/stretch/mode="canvas_items"
+window/stretch/scale_mode="integer"
+
+[rendering]
+
+textures/canvas_textures/default_texture_filter=0
+2d/snap/snap_2d_transforms_to_pixel=true

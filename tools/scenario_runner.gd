@@ -10,7 +10,7 @@ func _ready() -> void:
 	if path.is_empty():
 		return
 	var script := load(path) as GDScript
-	if script == null:
+	if script == null or not script.can_instantiate():
 		push_error("[scenario] could not load %s" % path)
 		get_tree().quit(1)
 		return

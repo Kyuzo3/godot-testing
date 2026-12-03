@@ -9,6 +9,9 @@ $ProjectPath = (Resolve-Path (Join-Path $PSScriptRoot "../..")).Path
 . (Join-Path $PSScriptRoot 'find-godot.ps1')
 $godot = Find-Godot
 
+# Import first so new files and class names are known to the run.
+& $godot --headless --path $ProjectPath --import 2>&1 | Out-Null
+
 # --quit-after counts frames; headless runs at about 60 per second.
 $godotArgs = @('--headless', '--path', $ProjectPath, '--quit-after', ($Seconds * 60))
 if ($Scene) { $godotArgs += $Scene }
