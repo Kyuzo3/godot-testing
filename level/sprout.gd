@@ -10,27 +10,14 @@ const GRAVITY := 900.0
 var _rise_left: float = RISE_TIME
 var _dir: float = 1.0
 var _start_y: float = 0.0
-var _shape: CollisionShape2D
-var _pickup: Area2D
+
+@onready var _shape: CollisionShape2D = $Shape
+@onready var _pickup: Area2D = $Pickup
 
 
 func _ready() -> void:
-	collision_layer = Layers.ITEMS
-	collision_mask = Layers.WORLD
 	z_index = -1
-	var rect := RectangleShape2D.new()
-	rect.size = Vector2(12, 12)
-	_shape = CollisionShape2D.new()
-	_shape.shape = rect
 	_shape.disabled = true
-	add_child(_shape)
-	_pickup = Area2D.new()
-	_pickup.collision_layer = 0
-	_pickup.collision_mask = Layers.PLAYER
-	var pickup_shape := CollisionShape2D.new()
-	pickup_shape.shape = rect
-	_pickup.add_child(pickup_shape)
-	add_child(_pickup)
 	_pickup.body_entered.connect(_on_body_entered)
 	_start_y = position.y
 

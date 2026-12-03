@@ -1,20 +1,18 @@
+@tool
 class_name Player
 extends CharacterBody2D
 ## The hero: runs, jumps, bumps blocks, stomps enemies, grows, dies and plays the goal sequence.
-## The origin is at the hero's feet.
+## The origin is at the hero's feet. The small body is the Shape node in player.tscn;
+## the big body is as tall as the tuning's big_height.
 
 signal died
 signal reached_fort
 
 enum State { PLAY, DEAD, POLE_SLIDE, POLE_HOP, WALK_TO_FORT, DONE }
 
-const SMALL_SIZE := Vector2(12, 14)
-const BIG_SIZE := Vector2(12, 26)
 const DEATH_FREEZE := 0.4
 const DEATH_DURATION := 2.6
 const POLE_HOP_TIME := 0.35
-## Pixels the feet may already be below an enemy's top and still count as a stomp.
-const STOMP_TOLERANCE := 4.0
 
 @export var tuning: PlayerTuning
 
@@ -37,20 +35,20 @@ var _walk_cycle: float = 0.0
 var _state_time: float = 0.0
 var _death_signalled: bool = false
 var _pole: GoalPole
-var _shape: CollisionShape2D
-var _rect: RectangleShape2D
+var _small_size: Vector2
+var _big_size: Vector2
+
+@onready var _shape: CollisionShape2D = $Shape
+@onready var _rect: RectangleShape2D = $Shape.shape
 
 
 func _ready() -> void:
-	collision_layer = Layers.PLAYER
-	collision_mask = Layers.WORLD
-	floor_snap_length = 4.0
-	_rect = RectangleShape2D.new()
-	_shape = CollisionShape2D.new()
-	_shape.shape = _rect
-	add_child(_shape)
-	_set_size(SMALL_SIZE)
-	Log.info("player", "spawned at (%.0f, %.0f), small" % [global_position.x, global_position.y])
+	if Engine.is_editor_hint():
+		return
+	_small_size = _rect.size
+	_big_size = Vector2(_small_size.x, tuning.big_height)
+	_set_size(_small_size)
+	Log.info("player", "spawned at (%.0f, %.0f), small body %s, big body %s" % [global_position.x, global_position.y, _small_size, _big_size])
 
 
 func is_playing() -> bool:
@@ -58,6 +56,8 @@ func is_playing() -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
 	_state_time += delta
 	_invulnerable = maxf(_invulnerable - delta, 0.0)
 	match state:
@@ -145,7 +145,7 @@ func _check_head_bump() -> void:
 
 
 func _keep_inside_bounds() -> void:
-	var half := SMALL_SIZE.x * 0.5
+	var half := _small_size.x * 0.5
 	if global_position.x < left_limit + half:
 		global_position.x = left_limit + half
 		velocity.x = maxf(velocity.x, 0.0)
@@ -158,10 +158,10 @@ func _keep_inside_bounds() -> void:
 func on_enemy_contact(enemy: Walker) -> void:
 	if state != State.PLAY or not enemy.is_alive():
 		return
-	var enemy_top := enemy.global_position.y - Walker.SIZE.y
+	var enemy_top := enemy.hitbox_top()
 	# A fast fall moves several pixels a frame, so judge by where the feet were last frame.
 	var last_feet := global_position.y - velocity.y * get_physics_process_delta_time()
-	if velocity.y > 0.0 and last_feet <= enemy_top + STOMP_TOLERANCE:
+	if velocity.y > 0.0 and last_feet <= enemy_top + tuning.stomp_tolerance:
 		var held := Input.is_action_pressed("jump")
 		var fall_speed := velocity.y
 		enemy.squash("stomped by the hero")
@@ -178,7 +178,7 @@ func on_enemy_contact(enemy: Walker) -> void:
 func hurt(reason: String) -> void:
 	if is_big:
 		is_big = false
-		_set_size(SMALL_SIZE)
+		_set_size(_small_size)
 		_invulnerable = tuning.invulnerable_time
 		Log.info("player", "hurt, shrinking to small: %s" % reason)
 	else:
@@ -190,7 +190,7 @@ func grow(source: String) -> void:
 		Log.info("player", "%s collected while already big: score only" % source)
 		return
 	is_big = true
-	_set_size(BIG_SIZE)
+	_set_size(_big_size)
 	Log.info("player", "grew big from %s" % source)
 
 
@@ -269,7 +269,7 @@ func _draw() -> void:
 		return
 	if _invulnerable > 0.0 and int(_invulnerable * 12.0) % 2 == 0:
 		return
-	var height_scale := BIG_SIZE.y / SMALL_SIZE.y if is_big else 1.0
+	var height_scale := _big_size.y / _small_size.y if is_big else 1.0
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(_facing, height_scale))
 	_draw_hero()
 	draw_set_transform(Vector2.ZERO)

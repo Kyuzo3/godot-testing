@@ -1,59 +1,38 @@
 class_name Main
 extends Node2D
-## Builds the level, the hero, the camera and the HUD, and runs the level flow:
-## death and retry, the goal, the time bonus and the victory screen.
+## Runs the level flow: death and retry, the goal, the time bonus and the victory screen.
+## The level, the hero and the camera are nodes in main.tscn; the HUD is built here.
 
 enum Phase { PLAYING, TIME_BONUS, VICTORY, GAME_OVER }
 
-const LEVEL_FILE := "res://level/level_1.txt"
-const PLAYER_TUNING: PlayerTuning = preload("res://player/player_tuning.tres")
 const BONUS_TICK := 0.012
 
 var phase: Phase = Phase.PLAYING
-var level: Level
-var player: Player
-var camera: Camera2D
 var hud: Hud
 var _bonus_accum: float = 0.0
 var _time_bonus: int = 0
 
+@onready var level: Level = $Level
+@onready var player: Player = $Player
+@onready var camera: Camera2D = $Camera2D
+
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color("8fd3ff"))
-	var parallax := Parallax2D.new()
-	parallax.scroll_scale = Vector2(0.4, 1.0)
-	parallax.z_index = -10
-	var backdrop := Backdrop.new()
-	parallax.add_child(backdrop)
-	add_child(parallax)
-
-	level = Level.new()
-	level.name = "Level"
-	add_child(level)
-	level.build(LEVEL_FILE)
-	backdrop.width = level.width_px
-	backdrop.height = level.height_px
-
-	player = Player.new()
-	player.name = "Player"
-	player.tuning = PLAYER_TUNING
-	player.position = level.start_position
+	player.global_position = level.start_position
 	player.right_limit = level.width_px
 	player.death_y = level.height_px + 32.0
 	if level.fort != null:
 		player.fort_door_x = level.fort.door_x
-	add_child(player)
 	player.died.connect(_on_player_died)
 	player.reached_fort.connect(_on_player_reached_fort)
 
 	var view := get_viewport_rect().size
-	camera = Camera2D.new()
 	camera.limit_left = 0
 	camera.limit_top = 0
 	camera.limit_right = int(level.width_px)
 	camera.limit_bottom = int(level.height_px)
 	camera.position = Vector2(view.x * 0.5, level.height_px - view.y * 0.5)
-	add_child(camera)
 	camera.make_current()
 
 	hud = Hud.new()

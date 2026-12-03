@@ -1,3 +1,4 @@
+@tool
 class_name Fort
 extends Node2D
 ## The small stone fort at the end of the level. The hero walks in through its door.

@@ -2,6 +2,10 @@ class_name PlayerTuning
 extends Resource
 ## Everything about how the hero moves and feels. Speeds are in pixels per second (a tile is 16 pixels).
 
+@export_group("Body")
+## Body height after collecting a sprout. The small body is the Shape node in player.tscn.
+@export_range(14, 48) var big_height: float = 26.0
+
 @export_group("Ground")
 ## Top speed while walking.
 @export_range(20, 300) var walk_speed: float = 90.0
@@ -35,6 +39,9 @@ extends Resource
 @export_range(0.0, 0.3, 0.01) var jump_buffer: float = 0.1
 
 @export_group("Combat")
+## How many pixels the feet may already be inside an enemy's hitbox and still count as a stomp.
+## Higher is more forgiving.
+@export_range(0.0, 16.0, 0.5) var stomp_tolerance: float = 8.0
 ## Bounce after stomping an enemy.
 @export_range(50, 600) var stomp_bounce: float = 220.0
 ## Bounce after stomping an enemy with jump held.

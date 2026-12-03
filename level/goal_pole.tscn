@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://level/goal_pole.gd" id="1"]
+
+[sub_resource type="RectangleShape2D" id="grab"]
+resource_local_to_scene = true
+size = Vector2(4, 144)
+
+[node name="GoalPole" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Grab" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape2D" parent="Grab"]
+position = Vector2(0, -72)
+shape = SubResource("grab")

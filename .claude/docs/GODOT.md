@@ -19,6 +19,12 @@ Rules for every script, scene and resource in this project.
 - File names are `snake_case`, `class_name` is `PascalCase`, and node names in scenes are `PascalCase`.
 - Signals go up and calls go down: a child emits a signal, and the parent calls the child's functions.
 
+## Levels and objects
+
+- A level is a scene (`level/level_1.tscn`) that designers edit in the editor. Ground, stone and pillars are painted in its `Ground` tile layer, and blocks, gems, walkers, the goal pole and the fort are scene instances placed by hand.
+- Every object that appears in a level is its own scene with its hitboxes as shape nodes, so a designer can see and resize them. Never build level content or hitboxes in code.
+- Scripts that draw themselves are `@tool` so they show in the editor, and they skip gameplay with `Engine.is_editor_hint()`.
+
 ## Files
 
 - `.tscn` and `.tres` files are text and may be edited directly. Keep `ext_resource` ids and `uid://` paths consistent with what Godot writes.

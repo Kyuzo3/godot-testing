@@ -1,33 +1,25 @@
+@tool
 class_name Block
 extends StaticBody2D
 ## A block the hero can bump from below: a brick, a gem block or a power block.
-## The origin is the block's centre.
+## Pick the kind in the Inspector. The origin is the block's centre.
 
 enum Kind { BRICK, GEM, POWER, USED }
 
 const SIZE := 16.0
 const BOUNCE_TIME := 0.15
+const SPROUT_SCENE: PackedScene = preload("res://level/sprout.tscn")
 
-var kind: Kind = Kind.BRICK
+@export var kind: Kind = Kind.BRICK:
+	set(value):
+		kind = value
+		queue_redraw()
+
 var _bounce_left: float = 0.0
 
 
-func _init(start_kind: Kind = Kind.BRICK) -> void:
-	kind = start_kind
-
-
-func _ready() -> void:
-	collision_layer = Layers.WORLD
-	collision_mask = 0
-	var rect := RectangleShape2D.new()
-	rect.size = Vector2(SIZE, SIZE)
-	var shape := CollisionShape2D.new()
-	shape.shape = rect
-	add_child(shape)
-
-
 func bump(player: Player) -> void:
-	var where := "block at (%.0f, %.0f)" % [global_position.x, global_position.y]
+	var where := "%s at (%.0f, %.0f)" % [name, global_position.x, global_position.y]
 	match kind:
 		Kind.USED:
 			Log.info("block", "%s bumped: already used, nothing happens" % where)
@@ -40,7 +32,7 @@ func bump(player: Player) -> void:
 		Kind.POWER:
 			kind = Kind.USED
 			Log.info("block", "%s bumped: a sprout grows out" % where)
-			var sprout := Sprout.new()
+			var sprout := SPROUT_SCENE.instantiate() as Sprout
 			sprout.position = position
 			get_parent().add_child(sprout)
 		Kind.BRICK:
@@ -66,6 +58,8 @@ func _knock_walkers_on_top() -> void:
 
 
 func _process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
 	if _bounce_left > 0.0:
 		_bounce_left = maxf(_bounce_left - delta, 0.0)
 		queue_redraw()
@@ -81,5 +75,8 @@ func _draw() -> void:
 			Tiles.draw_brick(self, r)
 		Kind.GEM, Kind.POWER:
 			Tiles.draw_gem_block(self, r, Time.get_ticks_msec() / 1000.0)
+			if kind == Kind.POWER and Engine.is_editor_hint():
+				# Only in the editor, so a designer can tell power blocks from gem blocks.
+				draw_circle(Vector2(6, -6), 2.0, Color("66bb6a"))
 		Kind.USED:
 			Tiles.draw_used_block(self, r)

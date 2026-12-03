@@ -1,9 +1,18 @@
+@tool
 class_name Backdrop
 extends Node2D
 ## Distant hills and clouds behind the level. Placed inside a Parallax2D so they scroll slower.
 
-var width: float = 0.0
-var height: float = 0.0
+## How far the hills and clouds reach, in pixels. Set it to about the level width.
+@export var width: float = 3392.0:
+	set(value):
+		width = value
+		queue_redraw()
+## Where the ground line is, in pixels from the top.
+@export var height: float = 224.0:
+	set(value):
+		height = value
+		queue_redraw()
 
 
 func _draw() -> void:

@@ -12,7 +12,7 @@ func _ready() -> void:
 	var ground := 12.0 * Level.TILE
 
 	_log("stomp")
-	var walker := main.level.get_node("Walker24") as Walker
+	var walker := _nearest_walker(main.level, player.global_position)
 	_teleport(player, walker.global_position + Vector2(0, -40))
 	await _seconds(0.35)
 	_check(is_instance_valid(walker) and not walker.is_alive(), "stomp squashed %s" % walker.name)
@@ -102,7 +102,7 @@ func _frames(n: int) -> void:
 
 
 func _find(root: Node, type: Variant) -> Node:
-	for child in root.get_children():
+	for child in root.find_children("*", "", true, false):
 		if is_instance_of(child, type):
 			return child
 	return null
@@ -110,7 +110,7 @@ func _find(root: Node, type: Variant) -> Node:
 
 func _count_bricks(level: Level) -> int:
 	var n := 0
-	for child in level.get_children():
+	for child in level.find_children("*", "", true, false):
 		if child is Block and (child as Block).kind == Block.Kind.BRICK and not child.is_queued_for_deletion():
 			n += 1
 	return n
@@ -124,3 +124,12 @@ func _check(ok: bool, what: String) -> void:
 
 func _log(step: String) -> void:
 	Log.info("scenario", "--- %s" % step)
+
+
+func _nearest_walker(level: Level, from: Vector2) -> Walker:
+	var best: Walker = null
+	for node in level.find_children("*", "", true, false):
+		var walker := node as Walker
+		if walker != null and (best == null or walker.global_position.distance_to(from) < best.global_position.distance_to(from)):
+			best = walker
+	return best
