@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="ColossusTuning" format=3]
+
+[ext_resource type="Script" path="res://enemies/colossus/colossus_tuning.gd" id="1"]
+[ext_resource type="Script" path="res://enemies/monster_attack.gd" id="2"]
+[ext_resource type="PackedScene" path="res://enemies/colossus/colossus_fist.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://enemies/colossus/colossus_bolt.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://enemies/colossus/colossus_shard.tscn" id="5"]
+
+[sub_resource type="Resource" id="fist"]
+script = ExtResource("2")
+id = &"fist"
+damage_coefficient = 1.0
+proc_coefficient = 1.0
+knockback = 8.0
+range_min = 0.0
+range_max = 60.0
+cooldown = 10.0
+windup = 0.5
+active_time = 1.5
+end_lag = 4.2
+turn_speed = 90.0
+scene = ExtResource("3")
+blast_radius = 5.5
+
+[sub_resource type="Resource" id="beam"]
+script = ExtResource("2")
+id = &"beam"
+damage_coefficient = 0.125
+proc_coefficient = 0.15
+range_min = 20.0
+range_max = 80.0
+needs_line_of_sight = true
+below_health_fraction = 0.95
+cooldown = 20.0
+windup = 3.0
+active_time = 3.0
+end_lag = 1.0
+turn_speed = 60.0
+shots = 24
+shot_interval = 0.125
+
+[sub_resource type="Resource" id="shard"]
+script = ExtResource("2")
+id = &"shard"
+damage_coefficient = 0.3
+proc_coefficient = 1.0
+range_min = 0.0
+range_max = 100.0
+below_health_fraction = 0.6
+cooldown = 40.0
+windup = 1.0
+end_lag = 1.0
+turn_speed = 60.0
+scene = ExtResource("4")
+shots = 13
+shot_interval = 1.5
+projectile_speed = 30.0
+projectile_lifetime = 6.0
+
+[resource]
+script = ExtResource("1")
+fist = SubResource("fist")
+beam = SubResource("beam")
+beam_charge_turn_speed = 60.0
+beam_fire_turn_speed = 20.0
+beam_width = 1.2
+shard = SubResource("shard")
+shard_scene = ExtResource("5")
+shard_lifetime = 25.0
+shard_offset = Vector3(4, 9, 1)
+shard_bolt_turn_rate = 90.0
+acceleration = 15.0
+turn_speed = 90.0
+stop_distance = 15.0
+awareness_range = 60.0
+death_time = 1.5

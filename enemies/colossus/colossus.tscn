@@ -1,0 +1,170 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/colossus/colossus.gd" id="1"]
+[ext_resource type="Resource" path="res://enemies/colossus/colossus_stats.tres" id="2"]
+[ext_resource type="Resource" path="res://enemies/colossus/colossus_tuning.tres" id="3"]
+[ext_resource type="Material" path="res://enemies/fx/telegraph_overlay.tres" id="4"]
+[ext_resource type="Material" path="res://enemies/fx/death_overlay.tres" id="5"]
+
+[sub_resource type="CapsuleShape3D" id="body_shape"]
+radius = 2.0
+height = 9.0
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_color = Color(0.42, 0.43, 0.5, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="dark_stone"]
+albedo_color = Color(0.26, 0.27, 0.32, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="moss"]
+albedo_color = Color(0.3, 0.45, 0.25, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="eye_glow"]
+shading_mode = 0
+albedo_color = Color(1, 0.3, 0.1, 1)
+
+[sub_resource type="StandardMaterial3D" id="crystal"]
+shading_mode = 0
+albedo_color = Color(1, 0.5, 0.2, 1)
+
+[sub_resource type="StandardMaterial3D" id="beam_mat"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.25, 0.1, 0.75)
+
+[sub_resource type="BoxMesh" id="leg_mesh"]
+material = SubResource("dark_stone")
+size = Vector3(1.4, 4.0, 1.6)
+
+[sub_resource type="BoxMesh" id="torso_mesh"]
+material = SubResource("stone")
+size = Vector3(4.6, 3.6, 2.6)
+
+[sub_resource type="BoxMesh" id="moss_mesh"]
+material = SubResource("moss")
+size = Vector3(4.7, 0.5, 2.7)
+
+[sub_resource type="BoxMesh" id="head_mesh"]
+material = SubResource("stone")
+size = Vector3(1.8, 1.6, 1.7)
+
+[sub_resource type="SphereMesh" id="eye_mesh"]
+material = SubResource("eye_glow")
+radius = 0.35
+height = 0.7
+
+[sub_resource type="BoxMesh" id="arm_mesh"]
+material = SubResource("dark_stone")
+size = Vector3(1.2, 4.2, 1.2)
+
+[sub_resource type="BoxMesh" id="hand_mesh"]
+material = SubResource("stone")
+size = Vector3(1.7, 1.6, 1.7)
+
+[sub_resource type="PrismMesh" id="crystal_mesh"]
+material = SubResource("crystal")
+size = Vector3(0.6, 1.4, 0.6)
+
+[sub_resource type="CylinderMesh" id="beam_mesh"]
+material = SubResource("beam_mat")
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 12
+rings = 1
+
+[node name="Colossus" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 1
+floor_snap_length = 0.3
+script = ExtResource("1")
+tuning = ExtResource("3")
+telegraph_overlay = ExtResource("4")
+death_overlay = ExtResource("5")
+display_name = "Tor Colossus"
+base_stats = ExtResource("2")
+aim_height = 5.0
+is_boss = true
+
+[node name="BodyShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0)
+shape = SubResource("body_shape")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="LegL" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 2.0, 0)
+mesh = SubResource("leg_mesh")
+
+[node name="LegR" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 2.0, 0)
+mesh = SubResource("leg_mesh")
+
+[node name="Torso" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.7, 0)
+mesh = SubResource("torso_mesh")
+
+[node name="Moss" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.4, 0)
+mesh = SubResource("moss_mesh")
+
+[node name="CrystalL" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.94, 0.34, 0, -0.34, 0.94, 0, 0, 0, 1, -1.9, 8.1, 0.4)
+cast_shadow = 0
+mesh = SubResource("crystal_mesh")
+
+[node name="CrystalR" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.94, -0.34, 0, 0.34, 0.94, 0, 0, 0, 1, 1.9, 8.1, 0.4)
+cast_shadow = 0
+mesh = SubResource("crystal_mesh")
+
+[node name="Head" type="Node3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.3, -0.4)
+
+[node name="HeadMesh" type="MeshInstance3D" parent="Model/Head"]
+mesh = SubResource("head_mesh")
+
+[node name="EyeMesh" type="MeshInstance3D" parent="Model/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -0.75)
+cast_shadow = 0
+mesh = SubResource("eye_mesh")
+
+[node name="Eye" type="Marker3D" parent="Model/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -1.15)
+
+[node name="ArmL" type="Node3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, 7.0, 0)
+
+[node name="Arm" type="MeshInstance3D" parent="Model/ArmL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.1, 0)
+mesh = SubResource("arm_mesh")
+
+[node name="Hand" type="MeshInstance3D" parent="Model/ArmL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4.6, 0)
+mesh = SubResource("hand_mesh")
+
+[node name="ArmR" type="Node3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 7.0, 0)
+
+[node name="Arm" type="MeshInstance3D" parent="Model/ArmR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.1, 0)
+mesh = SubResource("arm_mesh")
+
+[node name="Hand" type="MeshInstance3D" parent="Model/ArmR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4.6, 0)
+mesh = SubResource("hand_mesh")
+
+[node name="Beam" type="Node3D" parent="."]
+top_level = true
+
+[node name="BeamMesh" type="MeshInstance3D" parent="Beam"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.5)
+cast_shadow = 0
+mesh = SubResource("beam_mesh")
+
+[node name="NavigationAgent" type="NavigationAgent3D" parent="."]
+path_desired_distance = 1.5
+target_desired_distance = 1.5

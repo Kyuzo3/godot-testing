@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/colossus/colossus_fist.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="warning"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.3, 0.1, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="locked"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.15, 0.05, 0.6)
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_color = Color(0.45, 0.45, 0.5, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="ring_mesh"]
+material = SubResource("warning")
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.05
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="locked_mesh"]
+material = SubResource("locked")
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.06
+radial_segments = 32
+rings = 1
+
+[sub_resource type="BoxMesh" id="knuckles_mesh"]
+material = SubResource("stone")
+size = Vector3(2.6, 3.2, 2.2)
+
+[sub_resource type="CylinderMesh" id="wrist_mesh"]
+material = SubResource("stone")
+top_radius = 0.9
+bottom_radius = 1.1
+height = 2.0
+
+[node name="ColossusFist" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("ring_mesh")
+
+[node name="LockedRing" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("locked_mesh")
+
+[node name="Spike" type="Node3D" parent="."]
+
+[node name="Knuckles" type="MeshInstance3D" parent="Spike"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+mesh = SubResource("knuckles_mesh")
+
+[node name="Wrist" type="MeshInstance3D" parent="Spike"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("wrist_mesh")
