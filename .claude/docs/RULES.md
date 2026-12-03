@@ -6,6 +6,7 @@ Every session loads this file through `CLAUDE.md`. Change a rule here when it sl
 
 - Build what the game needs now. If the game needs a weight-only inventory, build a weight-only inventory, with no extra modes nobody asked for.
 - Keep it easy to extend. Data goes in Resources, behaviour in small nodes, and nodes talk through signals. A system grows through these clean seams, not through extra features up front.
+- Before writing a system from scratch, check `.claude/docs/ADDONS.md` for an open-source addon that already does it.
 - Reuse in other projects is a bonus, not the goal. Keep each system in its own folder (for example `systems/inventory/`) with few ties to the rest of the game, so it can be copied into another project when one needs it.
 
 ## Tunable and easy to find
