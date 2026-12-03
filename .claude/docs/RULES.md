@@ -51,4 +51,6 @@ Being fast does not mean dropping good practice. The log tells the story of a ru
 
 - Claude does most of the work. The developer has the final say on feel and design.
 - Decide internals yourself. Ask only when the answer changes behaviour, design or scope.
+- When the next step is clear, such as closing a dialog, restarting the editor or reloading files, do it. Don't ask first and don't hand it to the developer.
+- When the developer asks a question, answer it. Don't start work they did not ask for.
 - Keep answers short and plain.
