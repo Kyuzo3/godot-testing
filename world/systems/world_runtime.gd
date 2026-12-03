@@ -155,7 +155,8 @@ func fight(request: BattleRequest) -> Battles.Result:
 
 func _white_out() -> void:
 	World.busy_count += 1
-	await Dialog.say(["{player} is out of creatures that can fight!", "{player} hurried back to safety..."])
+	# The battle already said "...whited out!"; this is the trip back.
+	await Dialog.say(["{player} hurried back to safety..."])
 	if GameState.heal_map.is_empty():
 		push_error("[world] whited out with no heal point")
 	else:

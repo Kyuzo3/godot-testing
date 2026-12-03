@@ -55,7 +55,7 @@ func run() -> void:
 	check(GameState.flag(&"prof_intro"), "the professor explained")
 	await talk_to(cell_of("CapsuleLeafawn"), Vector2i.DOWN)
 	check(GameState.flag(&"got_starter") and str(GameState.flag(&"starter")) == "leafawn", "took the grass starter")
-	check(GameState.party.size() == 1 and GameState.party[0].level == 5, "party: %s" % [GameState.party.map(func(c: Creature) -> String: return c.describe())])
+	check(GameState.party.size() == 1 and GameState.party[0].level == 5 and not GameState.party[0].moves.is_empty(), "party: %s" % [GameState.party.map(func(c: Creature) -> String: return c.describe())])
 	check(GameState.bag.get(&"capsule", 0) == 5 and GameState.bag.get(&"potion", 0) > 0, "bag: %s" % GameState.bag)
 	check((World.map.find_child("Rival", true, false) as Node2D).visible, "the rival came in")
 
@@ -67,6 +67,12 @@ func run() -> void:
 	check(rival_battle.size() == 1 and rival_battle[0].foes[0].species.id == &"emberkit", "the rival took the fire starter")
 	check(GameState.flag(&"rival_battled"), "rival_battled set")
 	check(World.map.map_name == "Fernhollow Town", "back in town")
+
+	# The route battles run on autopilot; a strong starter makes their outcome certain.
+	var starter := GameState.party[0]
+	starter.level = 40
+	starter.heal_fully()
+	Log.info("scenario", "starter raised to %s for the route battles" % starter.describe())
 
 	step("the partner follows")
 	await walk_to(cell_of("FromLab") + Vector2i(2, 1))
@@ -139,7 +145,7 @@ func run() -> void:
 	await frames(3)
 	check(menu.is_open and World.busy_count > 0, "menu open, busy %d" % World.busy_count)
 	await tap(&"a")
-	check(menu.page == "PARTY" and menu.page_text("PARTY").contains("Lv5"), "party page: %s" % menu.page_text("PARTY").replace("\n", " | "))
+	check(menu.page == "PARTY" and menu.page_text("PARTY").contains("Leafawn  Lv40"), "party page: %s" % menu.page_text("PARTY").replace("\n", " | "))
 	await tap(&"b")
 	await tap(&"move_down")
 	await tap(&"a")
