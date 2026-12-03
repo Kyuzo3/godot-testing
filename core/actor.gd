@@ -1,0 +1,100 @@
+class_name Actor
+extends CharacterBody3D
+## Anything that has health and a team: the hero, monsters, the test dummy.
+## Its BodyShape is also what attacks hit. Damage goes through Combat.deal, never straight to health.
+## Regen is ticked by the Combat autoload, so subclasses don't need to call super in their process functions.
+
+signal health_changed(current: float, maximum: float)
+signal died(info: DamageInfo)
+
+enum Team { HERO, MONSTER }
+
+@export var team: Team = Team.MONSTER
+## Name shown in logs and on the HUD.
+@export var display_name: String = "Actor"
+@export var base_stats: BaseStats
+## Height above the feet that attacks aim at, in meters.
+@export_range(0.0, 10.0, 0.05) var aim_height: float = 1.0
+## Bosses show on the boss health bar and count for the teleporter event.
+@export var is_boss: bool = false
+
+@export_group("Rewards")
+## Gold the hero gets for the kill. The director sets this for spawned monsters.
+@export var gold_reward: int = 0
+## Experience the hero gets for the kill. The director sets this for spawned monsters.
+@export var xp_reward: int = 0
+
+var stats: Stats
+var health: float = 0.0
+var alive: bool = true
+var last_hit: DamageInfo
+
+
+func _enter_tree() -> void:
+	if stats == null:
+		stats = Stats.new(base_stats)
+		health = stats.value(Stats.MAX_HEALTH)
+		stats.changed.connect(_on_stats_changed)
+	add_to_group(&"actors")
+
+
+func max_health() -> float:
+	return stats.value(Stats.MAX_HEALTH)
+
+
+## Point attacks aim at and projectiles home in on.
+func center() -> Vector3:
+	return global_position + Vector3.UP * aim_height
+
+
+func is_enemy_of(other: Actor) -> bool:
+	return other != null and other.team != team
+
+
+## Restores health. Returns the amount actually healed.
+func heal(amount: float, reason: String) -> float:
+	if not alive or amount <= 0.0:
+		return 0.0
+	var before := health
+	health = minf(health + amount, max_health())
+	if health > before:
+		health_changed.emit(health, max_health())
+	if reason != "regen":
+		Log.info("health", "%s healed %.1f (%s), %.0f/%.0f" % [display_name, health - before, reason, health, max_health()])
+	return health - before
+
+
+## Called only by Combat.deal. Returns the damage taken after armor.
+func apply_damage(info: DamageInfo) -> float:
+	if not alive:
+		return 0.0
+	var armor := stats.value(Stats.ARMOR)
+	var taken := info.amount * (100.0 / (100.0 + armor) if armor >= 0.0 else 2.0 - 100.0 / (100.0 - armor))
+	health = maxf(health - taken, 0.0)
+	last_hit = info
+	if info.force != Vector3.ZERO:
+		velocity += info.force
+	health_changed.emit(health, max_health())
+	if health <= 0.0:
+		alive = false
+		_on_death(info)
+		died.emit(info)
+	return taken
+
+
+## Override for death behaviour (animation, drop). The default removes the actor.
+func _on_death(_info: DamageInfo) -> void:
+	queue_free()
+
+
+## Called by Combat every physics frame while alive.
+func tick_regen(delta: float) -> void:
+	if health < max_health():
+		heal(stats.value(Stats.REGEN) * delta, "regen")
+
+
+func _on_stats_changed() -> void:
+	# Max health may have grown (level up, an item): keep the same missing health, like the game we follow.
+	var maximum := max_health()
+	health = minf(health, maximum)
+	health_changed.emit(health, maximum)
