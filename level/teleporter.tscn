@@ -1,0 +1,153 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://level/teleporter.gd" id="1_002uh"]
+[ext_resource type="Resource" path="res://level/teleporter_tuning.tres" id="2_m8m8g"]
+[ext_resource type="Material" path="res://level/props/materials/obsidian.tres" id="3_d54by"]
+[ext_resource type="Material" path="res://level/props/materials/rune_glow.tres" id="4_qgfar"]
+[ext_resource type="Shader" path="res://level/teleporter_zone.gdshader" id="5_eit6i"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_ur2rm"]
+radius = 3.5
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_iqgjx"]
+top_radius = 3.6
+bottom_radius = 4.0
+height = 0.6
+radial_segments = 24
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_qjj3f"]
+height = 0.6
+radius = 4.0
+
+[sub_resource type="TorusMesh" id="TorusMesh_8xa2b"]
+inner_radius = 2.3
+outer_radius = 2.6
+rings = 32
+ring_segments = 6
+
+[sub_resource type="BoxMesh" id="BoxMesh_0w3ic"]
+size = Vector3(0.6, 4.6, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6fw82"]
+size = Vector3(0.6, 4.6, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bdtip"]
+size = Vector3(0.6, 4.6, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_naw7h"]
+size = Vector3(0.6, 4.6, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_btx33"]
+size = Vector3(0.6, 4.6, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_f0tu1"]
+size = Vector3(0.6, 4.6, 1.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jamp6"]
+resource_local_to_scene = true
+albedo_color = Color(0.1, 0.1, 0.12, 1)
+emission_enabled = true
+emission = Color(0.45, 0.85, 1, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="SphereMesh" id="SphereMesh_7gs4i"]
+radius = 0.55
+height = 1.1
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_vs6sr"]
+resource_local_to_scene = true
+radius = 60.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gr682"]
+render_priority = 0
+shader = ExtResource("5_eit6i")
+shader_parameter/zone_color = null
+shader_parameter/base_alpha = null
+shader_parameter/rim_alpha = null
+shader_parameter/rim_power = null
+shader_parameter/contact_width = null
+shader_parameter/contact_alpha = null
+
+[sub_resource type="SphereMesh" id="SphereMesh_4mhbj"]
+resource_local_to_scene = true
+radius = 60.0
+height = 120.0
+
+[node name="Teleporter" type="Area3D" unique_id=198760624]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_002uh")
+tuning = ExtResource("2_m8m8g")
+prompt = "Charge teleporter"
+
+[node name="InteractShape" type="CollisionShape3D" parent="." unique_id=307236035]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("SphereShape3D_ur2rm")
+
+[node name="Base" type="StaticBody3D" parent="." unique_id=905438917]
+collision_mask = 0
+
+[node name="MeshPlate" type="MeshInstance3D" parent="Base" unique_id=1224789364]
+material_override = ExtResource("3_d54by")
+mesh = SubResource("CylinderMesh_iqgjx")
+
+[node name="BodyShape" type="CollisionShape3D" parent="Base" unique_id=420403271]
+shape = SubResource("CylinderShape3D_qjj3f")
+
+[node name="MeshRune" type="MeshInstance3D" parent="Base" unique_id=1140316225]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 0.3, 0)
+material_override = ExtResource("4_qgfar")
+mesh = SubResource("TorusMesh_8xa2b")
+
+[node name="MeshFin1" type="MeshInstance3D" parent="Base" unique_id=669905123]
+transform = Transform3D(1, 0, 0, 0, 0.9702957, 0.2419219, 0, -0.2419219, 0.9702957, 0, 2.3, 3)
+material_override = ExtResource("3_d54by")
+mesh = SubResource("BoxMesh_0w3ic")
+
+[node name="BodyShapeFin1" type="CollisionShape3D" parent="Base" unique_id=2018900547]
+transform = Transform3D(1, 0, 0, 0, 0.9702957, 0.2419219, 0, -0.2419219, 0.9702957, 0, 2.3, 3)
+shape = SubResource("BoxShape3D_6fw82")
+
+[node name="MeshFin2" type="MeshInstance3D" parent="Base" unique_id=212043431]
+transform = Transform3D(-0.50000006, -0.2095105, 0.84030074, 0, 0.9702957, 0.2419219, -0.8660254, 0.120960966, -0.48514792, 2.598076, 2.3, -1.5)
+material_override = ExtResource("3_d54by")
+mesh = SubResource("BoxMesh_bdtip")
+
+[node name="BodyShapeFin2" type="CollisionShape3D" parent="Base" unique_id=1567809655]
+transform = Transform3D(-0.50000006, -0.2095105, 0.84030074, 0, 0.9702957, 0.2419219, -0.8660254, 0.120960966, -0.48514792, 2.598076, 2.3, -1.5)
+shape = SubResource("BoxShape3D_naw7h")
+
+[node name="MeshFin3" type="MeshInstance3D" parent="Base" unique_id=986983386]
+transform = Transform3D(-0.4999999, 0.20951052, -0.8403008, 0, 0.9702957, 0.2419219, 0.86602545, 0.12096093, -0.48514777, -2.598076, 2.3, -1.5)
+material_override = ExtResource("3_d54by")
+mesh = SubResource("BoxMesh_btx33")
+
+[node name="BodyShapeFin3" type="CollisionShape3D" parent="Base" unique_id=1877982632]
+transform = Transform3D(-0.4999999, 0.20951052, -0.8403008, 0, 0.9702957, 0.2419219, 0.86602545, 0.12096093, -0.48514777, -2.598076, 2.3, -1.5)
+shape = SubResource("BoxShape3D_f0tu1")
+
+[node name="Core" type="MeshInstance3D" parent="." unique_id=1924887191]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+material_override = SubResource("StandardMaterial3D_jamp6")
+mesh = SubResource("SphereMesh_7gs4i")
+
+[node name="CoreLight" type="OmniLight3D" parent="." unique_id=342576919]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+light_color = Color(0.45, 0.85, 1, 1)
+light_energy = 1.2
+omni_range = 12.0
+
+[node name="ChargeZone" type="Area3D" parent="." unique_id=639271851]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="ChargeZoneShape" type="CollisionShape3D" parent="ChargeZone" unique_id=1522556723]
+shape = SubResource("SphereShape3D_vs6sr")
+
+[node name="RadiusMesh" type="MeshInstance3D" parent="." unique_id=667002559]
+visible = false
+material_override = SubResource("ShaderMaterial_gr682")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_4mhbj")

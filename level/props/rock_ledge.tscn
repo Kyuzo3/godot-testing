@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://level/props/materials/stone_dark.tres" id="1_vpbsb"]
+[ext_resource type="Material" path="res://level/props/materials/stone.tres" id="2_jqoe2"]
+[ext_resource type="Material" path="res://level/props/materials/moss.tres" id="3_8uwfo"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_54flx"]
+size = Vector3(3.6, 20, 3.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_v3tpr"]
+size = Vector3(3.6, 20, 3.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_36h6h"]
+size = Vector3(5, 0.9, 4.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0txrs"]
+size = Vector3(5, 0.9, 4.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5bcwu"]
+size = Vector3(4.2, 0.2, 3.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_covo1"]
+size = Vector3(4.2, 0.2, 3.8)
+
+[node name="RockLedge" type="StaticBody3D" unique_id=1061178826]
+collision_mask = 0
+
+[node name="MeshColumn" type="MeshInstance3D" parent="." unique_id=1203322821]
+transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, 0, -10.4, 0)
+material_override = ExtResource("1_vpbsb")
+mesh = SubResource("BoxMesh_54flx")
+
+[node name="BodyShapeColumn" type="CollisionShape3D" parent="." unique_id=1417058912]
+transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, 0, -10.4, 0)
+shape = SubResource("BoxShape3D_v3tpr")
+
+[node name="MeshSlab" type="MeshInstance3D" parent="." unique_id=652252189]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.45, 0)
+material_override = ExtResource("2_jqoe2")
+mesh = SubResource("BoxMesh_36h6h")
+
+[node name="BodyShapeSlab" type="CollisionShape3D" parent="." unique_id=1131632505]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.45, 0)
+shape = SubResource("BoxShape3D_0txrs")
+
+[node name="MeshMoss" type="MeshInstance3D" parent="." unique_id=678040676]
+transform = Transform3D(0.99026805, 0, -0.1391731, 0, 1, 0, 0.1391731, 0, 0.99026805, 0.2, 0.05, -0.1)
+material_override = ExtResource("3_8uwfo")
+mesh = SubResource("BoxMesh_5bcwu")
+
+[node name="BodyShapeMoss" type="CollisionShape3D" parent="." unique_id=1848764240]
+transform = Transform3D(0.99026805, 0, -0.1391731, 0, 1, 0, 0.1391731, 0, 0.99026805, 0.2, 0.05, -0.1)
+shape = SubResource("BoxShape3D_covo1")

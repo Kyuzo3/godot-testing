@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TeleporterTuning" format=3]
+
+[ext_resource type="Script" path="res://level/teleporter_tuning.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+charge_seconds = 90.0
+radius = 60.0
+milestones = PackedInt32Array(25, 50, 75)
+boss_grace_seconds = 5.0
+xp_per_gold = 0.5
