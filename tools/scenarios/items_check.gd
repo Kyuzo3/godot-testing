@@ -12,6 +12,7 @@ func run() -> void:
 	check(inv != null, "the hero has an Inventory")
 	var spawner := main().get_node(^"InteractableSpawner") as InteractableSpawner
 	var hud := main().get_node(^"Hud") as Hud
+	_quiet_the_stage()
 
 	step("the spawner placed chests")
 	var spots := get_tree().get_nodes_in_group(&"chest_spot").size()
@@ -129,6 +130,33 @@ func run() -> void:
 	check(hud.run_end.visible, "the run-end screen shows")
 	check(hud.run_end_items.get_child_count() == inv.items().size(), "it lists the %d carried items" % hud.run_end_items.get_child_count())
 
+	step("the restart key reloads the stage and starts a fresh run")
+	var old_id := main().get_instance_id()
+	var press := InputEventKey.new()
+	press.physical_keycode = hud.restart_key
+	press.pressed = true
+	Input.parse_input_event(press)
+	var reloaded := await wait_until(func() -> bool: return get_tree().current_scene != null and get_tree().current_scene.get_instance_id() != old_id and main() != null and main().is_node_ready(), 5.0)
+	check(reloaded, "the stage reloaded")
+	if reloaded:
+		var new_inv := hero().get_node(^"Inventory") as Inventory
+		var new_hud := main().get_node(^"Hud") as Hud
+		check(Run.running and Run.hero == hero(), "a new run is running with the new hero")
+		check(new_inv.total_items() == 0, "the new hero carries nothing")
+		check(not new_hud.run_end.visible, "the run-end screen is gone")
+
+
+## Turns off the monster director and removes monsters, so only this scenario's hits land.
+func _quiet_the_stage() -> void:
+	var director := main().get_node_or_null(^"Director")
+	if director != null:
+		director.process_mode = Node.PROCESS_MODE_DISABLED
+	for node in get_tree().get_nodes_in_group(&"actors"):
+		var actor := node as Actor
+		if actor != null and actor.team == Actor.Team.MONSTER:
+			actor.queue_free()
+	Log.info("scenario", "director off, monsters removed")
+
 
 ## Runs every other effect once, with copies of the defs whose chances are forced to 100%,
 ## and checks each did its job without proccing itself again.
@@ -158,8 +186,13 @@ func _check_every_effect(inv: Inventory, near: Vector3) -> void:
 	pod.chance = 100.0
 	inv.add_item(pod)
 	_hits.clear()
+	# Close in: a fast missile that turns too slowly circles a near target forever.
+	h.global_position = group[1].global_position + Vector3(0, 0, 3)
+	h.velocity = Vector3.ZERO
+	await frames(1)
 	Combat.deal(DamageInfo.from_attacker(h, 1.5, &"scenario_hit", 1.0), group[1])
-	await wait_until(func() -> bool: return _hits.any(func(hit: Array) -> bool: return hit[0] == pod.id), 3.0)
+	var landed_missile := await wait_until(func() -> bool: return _hits.any(func(hit: Array) -> bool: return hit[0] == pod.id), 2.0)
+	check(landed_missile, "the missile reached a target 3 m away")
 	await seconds(1.0)
 	var missiles := _hits.filter(func(hit: Array) -> bool: return hit[0] == pod.id).size()
 	check(missiles == 1, "one missile hit (%d)" % missiles)
@@ -171,8 +204,9 @@ func _check_every_effect(inv: Inventory, near: Vector3) -> void:
 	inv.add_item(charge)
 	_hits.clear()
 	Combat.deal(DamageInfo.from_attacker(h, 1.5, &"scenario_hit", 1.0), group[2])
-	# The charge fuse is 1.5 s in sticky_bomb.tscn.
-	await seconds(2.0)
+	var bombs := main().find_children("*", "StickyBomb", true, false)
+	check(bombs.size() == 1, "a charge stuck to the target")
+	await seconds((bombs[0] as StickyBomb).fuse + 0.3 if bombs.size() == 1 else 0.1)
 	check(_hits.any(func(hit: Array) -> bool: return hit[0] == charge.id), "the charge blew up (%d blast hits)" % _hits.filter(func(hit: Array) -> bool: return hit[0] == charge.id).size())
 	inv.remove_item(charge)
 
@@ -191,7 +225,8 @@ func _check_every_effect(inv: Inventory, near: Vector3) -> void:
 	if orbs.size() == 1:
 		h.global_position = (orbs[0] as Node3D).global_position - Vector3.UP * 1.0
 		h.velocity = Vector3.ZERO
-		check(await wait_until(func() -> bool: return h.health > hurt + 5.0, 3.0), "the orb healed the hero (%.0f -> %.0f)" % [hurt, h.health])
+		var orb_heal := (_def(&"hunters_trophy") as HealOrbItem).heal_for(inv, 1)
+		check(await wait_until(func() -> bool: return h.health >= hurt + orb_heal - 0.01, 3.0), "the orb healed the hero by %.1f (%.1f -> %.1f)" % [orb_heal, hurt, h.health])
 	inv.remove_item(_def(&"pitch_jar"))
 	inv.remove_item(_def(&"hunters_trophy"))
 
@@ -204,7 +239,8 @@ func _check_every_effect(inv: Inventory, near: Vector3) -> void:
 	var crit_hit := DamageInfo.from_attacker(h, 1.5, &"scenario_hit", 1.0)
 	crit_hit.crit = true
 	Combat.deal(crit_hit, group[0])
-	check(h.health > before_heal + 5.0, "hit and crit heals (%.1f -> %.1f)" % [before_heal, h.health])
+	var heals := _def(&"leech_vine").stacked(1) * crit_hit.proc_coefficient + _def(&"bloodthirst_hook").stacked(1) * crit_hit.proc_coefficient
+	check(h.health >= before_heal + heals - 0.01, "hit and crit heal %.1f (%.1f -> %.1f)" % [heals, before_heal, h.health])
 	check(h.stats.value(Stats.ATTACK_SPEED) > speed_before, "a crit stacked attack speed (%.2f -> %.2f)" % [speed_before, h.stats.value(Stats.ATTACK_SPEED)])
 	var frenzy := _def(&"frenzy_totem") as CritFrenzyItem
 	await seconds(frenzy.buff_duration + 0.3)

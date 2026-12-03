@@ -14,6 +14,9 @@ extends ItemDef
 @export_range(0.0, 1.0, 0.05) var missile_proc: float = 1.0
 ## Meters above the hero the missile starts.
 @export_range(0.0, 5.0, 0.1) var launch_height: float = 1.0
+## How steeply it leaves: upward part of the launch direction per unit toward the target.
+## Higher arcs look better but miss close targets if the missile can't turn fast enough.
+@export_range(0.0, 5.0, 0.05) var launch_lift: float = 0.6
 
 
 func on_hit(inv: Inventory, info: DamageInfo, victim: Actor, _dealt: float, count: int) -> void:
@@ -24,8 +27,9 @@ func on_hit(inv: Inventory, info: DamageInfo, victim: Actor, _dealt: float, coun
 	hero.get_parent().add_child(missile)
 	var from := hero.center() + Vector3.UP * launch_height
 	var damage := inv.item_hit(self, info, info.amount * stacked(count) / 100.0, missile_proc)
-	# Starts straight up and curves onto the target.
-	missile.launch(from, from + Vector3.UP, damage, victim)
+	# Leaves upward and toward the target, then curves onto it.
+	var toward := (victim.center() - from).normalized() + Vector3.UP * launch_lift
+	missile.launch(from, from + toward, damage, victim)
 	missile.hit.connect(_on_missile_hit.bind(missile))
 	Log.info("item", "%s procs on %s: missile for %.1f" % [display_name, victim.display_name, damage.amount])
 

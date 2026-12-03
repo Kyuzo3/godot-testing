@@ -28,7 +28,7 @@ height = 0.2
 script = ExtResource("1")
 speed = 45.0
 lifetime = 5.0
-homing_turn_rate = 360.0
+homing_turn_rate = 720.0
 passes_through_world = true
 
 [node name="Body" type="MeshInstance3D" parent="."]

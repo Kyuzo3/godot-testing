@@ -11,6 +11,8 @@ const SKILL_ICONS := { &"primary": ^"Root/SkillBar/Primary", &"secondary": ^"Roo
 
 @export var tuning: HudTuning
 @export var catalog: ItemCatalog
+## Key that restarts the run from the run-end screen (the pad's start button also does).
+@export var restart_key: Key = KEY_ENTER
 
 var hero: Hero
 var inventory: Inventory
@@ -54,7 +56,7 @@ func _ready() -> void:
 	boss_bar.visible = false
 	interact_prompt.visible = false
 	lock_marker.visible = false
-	run_end_hint.text = "Press %s to try again" % _key_name(&"ui_accept")
+	run_end_hint.text = "Press %s to try again" % OS.get_keycode_string(restart_key)
 	Run.gold_changed.connect(_on_gold_changed)
 	Run.xp_changed.connect(_on_xp_changed)
 	Run.difficulty_changed.connect(_on_difficulty_changed)
@@ -96,15 +98,26 @@ func _process(_delta: float) -> void:
 	timer_label.text = _clock(Run.elapsed)
 	tier_bar.value = fposmod((Run.difficulty - 1.0) / Run.RULES.coefficient_per_tier, 1.0)
 	_place_lock_marker()
-	if interact_prompt.visible:
+	# Every frame while something is in reach: price and refusal (a charging teleporter) change on their own.
+	if interact_prompt.visible or (is_instance_valid(hero) and is_instance_valid(hero.focused)):
 		_refresh_prompt()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if run_end.visible and event.is_action_pressed(&"ui_accept"):
+	if run_end.visible and _is_restart(event):
 		Log.info("hud", "restart pressed on the run-end screen: reloading the scene")
 		get_viewport().set_input_as_handled()
 		get_tree().reload_current_scene()
+
+
+## Enter or the pad's start button. Not ui_accept: it holds Space and pad A, which are jump.
+func _is_restart(event: InputEvent) -> bool:
+	if event is InputEventKey and event.pressed and not event.is_echo():
+		var key := (event as InputEventKey).physical_keycode
+		return key == restart_key or key == KEY_KP_ENTER
+	if event is InputEventJoypadButton and event.pressed:
+		return (event as InputEventJoypadButton).button_index == JOY_BUTTON_START
+	return false
 
 
 # --- Run state -----------------------------------------------------------------

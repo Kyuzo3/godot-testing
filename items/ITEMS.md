@@ -21,7 +21,7 @@ Numbers live in `items/data/<id>.tres`; the effect code is in `items/effects/`.
 | Storm Lyre | uncommon | 25% on-hit chance: lightning to 3 (+2) enemies in 20 m (+2 m) for 80% of the hit, proc 0.2 | linear | `chain_lightning_item.gd` |
 | Seeker Pod | uncommon | 10% on-hit chance: missile for 300% (+300%) of the hit, proc 1.0 | linear | `missile_item.gd` |
 | Bloodthirst Hook | uncommon | +5% crit; crits heal 8 (+4) x proc | linear | `crit_heal_item.gd` |
-| Leech Vine | uncommon | Hits heal 1 (+1) x proc | linear | `heal_on_hit_item.gd` |
+| Bloodroot | uncommon | Hits heal 1 (+1) x proc | linear | `heal_on_hit_item.gd` |
 | Frenzy Totem | uncommon | +5% crit; crits stack +12% attack speed, up to 36% (+24%) | linear | `crit_frenzy_item.gd` |
 
 Chests: **Supply Cache** ($25, 79.2 / 19.8 / 0.99%) and **Sealed Strongbox** ($50, 0 / 80 / 20%).

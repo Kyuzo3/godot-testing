@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 id = &"leech_vine"
-display_name = "Leech Vine"
+display_name = "Bloodroot"
 description = "Every hit heals 1 health (+1 per stack)."
 rarity = 1
 icon_color = Color(0.3, 0.75, 0.35, 1)
