@@ -16,13 +16,23 @@ Every session loads this file through `CLAUDE.md`. Change a rule here when it sl
 
 ## Code that explains itself
 
-Being fast does not mean dropping good practice. When the developer says "the inventory stopped opening", the log should already say why.
+Being fast does not mean dropping good practice. The log tells the story of a run: when the developer says what happened in play, the log alone shows what the game did and why, with no need to play again.
 
-- Every refusal or failure path logs its reason with a system tag, for example `[inventory] open refused: a dialog holds input`. A function never silently returns when it was asked to do something it cannot do.
-- Log the state changes that matter (opened, closed, item added, state entered). Never log every frame.
-- A broken assumption is loud: `push_error` when something that should be set up is missing, `push_warning` for a strange but survivable state. A legitimate empty case is a plain return.
-- When a bug is reported, read the log first (see `GODOT.md`), then the code.
-- Clear names, short comments that say why, small functions. Clean code is still the default.
+- Log every decision a system makes, with its reason and a system tag, whether it goes through or not:
+  - `[inventory] opened: key I, no dialog holds input`
+  - `[inventory] item added: sword (weight 4, total 12/20)`
+  - `[inventory] pickup refused: over weight (24/20)`
+- Log the inputs and events that start things (an action pressed, a body entered, a timer fired), and the state changes that follow.
+- Things that happen every frame are not logged one by one. Log when they start, stop or change.
+- A broken assumption is loud: `push_error` when something that should be set up is missing, and `push_warning` for a strange but survivable state.
+- When a bug is reported, read the log first (see `GODOT.md`), then the code. If the log cannot explain it, the logging was missing: add it as part of the fix.
+- Clean code is still the default: clear names, short comments that say why, small functions.
+
+## Claude runs the game itself
+
+- Never ask the developer to press play to check something. Run the game headless with `powershell -File .claude/scripts/play.ps1` and read its log.
+- To reproduce a bug or check a change, write a short scenario script that calls the game's own functions (open the inventory, add an item, move the player), run it with `play.ps1 -Scenario res://tools/scenarios/<name>.gd`, and read the log. `tools/scenarios/example.gd` shows the shape. Keep a scenario that is worth running again, and delete one-off ones.
+- The developer plays for feel, not to collect information for Claude.
 
 ## Git
 
