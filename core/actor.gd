@@ -28,12 +28,14 @@ var stats: Stats
 var health: float = 0.0
 var alive: bool = true
 var last_hit: DamageInfo
+var _last_max_health: float = 0.0
 
 
 func _enter_tree() -> void:
 	if stats == null:
 		stats = Stats.new(base_stats)
 		health = stats.value(Stats.MAX_HEALTH)
+		_last_max_health = health
 		stats.changed.connect(_on_stats_changed)
 	add_to_group(&"actors")
 
@@ -94,7 +96,10 @@ func tick_regen(delta: float) -> void:
 
 
 func _on_stats_changed() -> void:
-	# Max health may have grown (level up, an item): keep the same missing health, like the game we follow.
+	# When max health grows (level up, an item), current health grows by the same amount.
 	var maximum := max_health()
+	if maximum > _last_max_health:
+		health += maximum - _last_max_health
+	_last_max_health = maximum
 	health = minf(health, maximum)
 	health_changed.emit(health, maximum)

@@ -45,7 +45,7 @@ All names, art and maps in our game are our own. This sheet holds the real game'
 | Gravity | ~30 m/s² | – | **unconfirmed** (RoR2 uses gravity much stronger than 9.81) | – |
 | Jump height | ~3.75 m (= 15² / (2·30)) | – | **unconfirmed** (derived from the two values above) | – |
 
-- Huntress is the only survivor that can sprint forward-diagonally while firing (Agile skills; see §2). Like every survivor, she cannot sprint backward (wiki tip, H).
+- Huntress can fire while sprinting (Agile skills; see §2). Sprint works only forward or forward-to-the-side, never backward (wiki tip, H).
 - Armor formula: damage taken × `1 − armor/(100+|armor|)`. For negative armor, damage taken × `2 − 100/(100 − armor)` (wiki/Armor).
 
 ## 2. Huntress skills
@@ -59,10 +59,10 @@ Defaults: **Strafe**, **Laser Glaive**, **Blink**, **Arrow Rain**. The alternate
 | **Strafe** (primary, default) | 150% per arrow | 1.0 | none. Fires once per **0.5 s** at base attack speed (= 2/s) | – | Auto-locks the closest enemy within **60 m**. Arrow homes on the target and ignores terrain and cover. Can only fire while locked on. | wiki (H). MOD1 also gives vanilla as "2/s". |
 | Flurry (primary) | 3 × 100% (6 arrows on a crit) | 0.7 per arrow | none. Fires once per **1.3 s** at base attack speed | – | Same 60 m lock-on; arrows home. Crit is rolled once, before firing. | wiki (H). **Conflict:** MOD1 gives vanilla fire rate as 0.7/s (≈1.43 s). MOD2 agrees with 1.3 s. |
 | **Laser Glaive** (secondary, default) | 250% on first hit, then +10% per bounce | 0.8 per hit | **7 s** | 1 (stock count unconfirmed; the wiki lists none) | Needs a lock-on (60 m). Bounces **up to 6 times**. Passes through terrain. Bounce search range **35 m** (mod-page, MOD2). | wiki (H), mod-page for bounce range |
-| **Blink** (utility, default) | – | – | **7 s** | 1 | Teleports in the **camera** direction, straight up and down included. Resets vertical momentum. | wiki (H) |
+| **Blink** (utility, default) | – | – | **7 s** | 1 (unconfirmed) | Teleports in the **camera** direction, straight up and down included. Resets vertical momentum. | wiki (H) |
 | Phase Blink (utility) | – | – | **2 s per charge** | **3** | Horizontal only, in the facing direction. Shorter than Blink. Resets vertical momentum. | wiki (H) |
-| **Arrow Rain** (special, default) | 110% per hit × 19 hits = 2090% over 6 s. (The in-game "225%/s" text is wrong, per the wiki.) | **Conflict:** infobox 0.7; wiki tips 0.5; MOD1 vanilla 0.2; MOD2 vanilla 0.2 (raised to 0.5 by the mod) | **12 s** | 1 | Zone radius **7.5 m**; must target solid terrain. Slows enemies. | wiki (H). Use **0.5** (the latest patch note on the wiki). |
-| Ballista (special) | 3 × 900% | 1.0 per bolt | **12 s** | 1 | Teleports backward into the sky, then fires up to 3 energy bolts. | wiki (H) |
+| **Arrow Rain** (special, default) | 110% per hit × 19 hits = 2090% over 6 s. (The in-game "225%/s" text is wrong, per the wiki.) | **Conflict:** infobox 0.7; wiki tips 0.5; MOD1 vanilla 0.2; MOD2 vanilla 0.2 (raised to 0.5 by the mod) | **12 s** | 1 (unconfirmed) | Zone radius **7.5 m**; must target solid terrain. Slows enemies. | wiki (H). Pick **0.5** (**unconfirmed**): the wiki version history lists a 0.2 → 0.5 change, but the infobox says 0.7. |
+| Ballista (special) | 3 × 900% | 1.0 per bolt | **12 s** | 1 (unconfirmed) | Teleports backward into the sky, then fires up to 3 energy bolts. | wiki (H) |
 
 ### 2b. Detailed behaviour
 
@@ -71,10 +71,10 @@ Defaults: **Strafe**, **Laser Glaive**, **Blink**, **Arrow Rain**. The alternate
 | Lock-on range (Strafe, Flurry, Glaive) | 60 m, nearest enemy | wiki |
 | Lock-on cone angle | **20°** half-angle around the aim direction; the closest enemy inside the cone is picked | **unconfirmed**. The wiki says only "closest enemy within 60m". A guide calls the cone "pretty small". |
 | Strafe / Flurry projectile | Homing arrow; ignores terrain on the way to the target | wiki |
-| Arrow projectile speed | ~ very fast (reads as near-instant at range) | **unconfirmed** |
-| Glaive bounce damage growth | +10% per bounce. The wiki text does not say whether this is additive (250, 275, 300 ...) or multiplicative (250, 275, 302.5 ...). Use **multiplicative ×1.1 per bounce**: last (7th) hit ≈ 443%. | wiki (rule) / **unconfirmed** (mode) |
+| Arrow projectile speed | ~**150 m/s** (reads as near-instant at range) | **unconfirmed** |
+| Glaive bounce damage growth | +10% per bounce. The wiki text does not say whether this is additive (250, 275, 300 ...) or multiplicative (250, 275, 302.5 ...). Use **multiplicative ×1.1 per bounce**. If 6 bounces means 7 hits in total (also an assumption), the last hit ≈ 443%. | wiki (rule) / **unconfirmed** (mode and hit count) |
 | Glaive throw animation | 1.1 s (vanilla per MOD1 and MOD2). Blink or Arrow Rain can cancel its startup (wiki). | mod-page / wiki |
-| Glaive travel speed | ~ fast, seeks | **unconfirmed** |
+| Glaive travel speed | ~**60 m/s**, seeking | **unconfirmed** |
 | Blink speed coefficient | 14 × move speed (vanilla per MOD1) | mod-page |
 | Blink duration | **~0.2 s** → distance ≈ 14 × 7 × 0.2 ≈ **20 m** at base speed; it scales with move speed (wiki) | **unconfirmed** (duration) |
 | Phase Blink distance | ~**10–12 m**, scales with move speed | **unconfirmed** |
@@ -83,7 +83,7 @@ Defaults: **Strafe**, **Laser Glaive**, **Blink**, **Arrow Rain**. The alternate
 | Arrow Rain aim | Enters targeting mode with a ground reticle and **auto-casts after 2 s**. Max aim range is unconfirmed (~**60 m**). | wiki / **unconfirmed** (range) |
 | Arrow Rain zone | radius 7.5 m, lasts 6 s, 19 hits → one hit per ~**0.32 s** (6 / 19) | wiki / derived (tick) |
 | Arrow Rain hitbox | A tall box aligned to the hit surface's normal (it stretches sideways if aimed at a wall) | wiki |
-| Ballista window | Fire the 3 bolts within ~**3 s** or lose them. Bolts are hitscan. Range ~**long (≥ 100 m)**. | **unconfirmed** |
+| Ballista window | Fire the 3 bolts within ~**3 s** or lose them. Bolts are hitscan. Range ~**200 m**. | **unconfirmed** |
 | Attack speed effect | Shortens the Strafe interval (0.5 / AS) and the Flurry interval (1.3 / AS). Also speeds animations. **Does not** shorten cooldowns. | wiki (Attack_Speed: AS "mainly controls the animation duration"; cooldowns are only changed by cooldown items) |
 
 ### 2c. Sprinting
@@ -182,7 +182,8 @@ creditsPerSecond = creditMultiplier × (1 + 0.4 × coeff) × (playerCount + 1) /
 | Slow | 0.75 | 0.1–1 s | 22.5–30 s | 0.2 | 0 |
 | Teleporter (during the event) | 2.0 | – | – | 0.11 | 0 |
 
-- Fast and Slow run at the same time. Solo at coeff 1, each earns 0.75 × 1.4 = **1.05 credits/s**, so **~2.1/s combined**. At coeff 2 that becomes ~2.7/s combined.
+- Solo at coeff 1, each director earns 0.75 × 1.4 = **1.05 credits/s** (derived).
+- If Fast and Slow run at the same time (assumed, **unconfirmed**), that is **~2.1/s combined**. At coeff 2 it becomes ~2.7/s combined.
 - Card selection:
   - Spawns only cards it can afford, and picks the highest elite tier it can afford.
   - Rejects a card as "too cheap" if its credits exceed 6 × the elite-tier cost of that card, unless it is the most expensive card available.
@@ -239,14 +240,16 @@ enemyGoldReward = 2 × coeff × monsterValue × rewardMultiplier
 
 | Tier | Cost mult | HP mult | Damage mult | When |
 |---|---|---|---|---|
-| Tier 1 (Blazing, Overloading, Glacial ...) | ×6 | ×4 (listed 3/4/5) | ×2 | Any stage, once the director can afford 6 × cost (Beetle elite = 48 credits) |
+| Tier 1 | ×6 | 3, 4 or 5 (wiki lists all three) | ×2 | Any stage, once the director can afford 6 × cost (Beetle elite = 48 credits) |
+| Tier 1 (Honor artifact) | ×3.5 | 1.5, 2.5 or 3.5 | ×1.5 | Only with the Honor artifact |
 | Tier 2 | ×36 | ×18 | ×6 | Stage 6+ (second loop) |
 
-On stage 1, elites appear once the director bank grows large, typically from a few minutes in and during the teleporter event.
+- Elite affix names were not looked up.
+- On stage 1, elites appear once the director bank can pay 6× a card's cost. Inferred: that means a few minutes in, and during the teleporter event (**unconfirmed**).
 
 ## 5. Stage 1 enemies
 
-The first-stage maps (Titanic Plains, Distant Roost) both list Beetle, Lemurian, Lesser Wisp, Stone Golem, Greater Wisp and Jellyfish. Titanic Plains also has Hermit Crab. Beetle Guard comes only with the Beetle Queen.
+The first-stage maps (Titanic Plains, Distant Roost) both list Beetle, Lemurian, Lesser Wisp, Stone Golem, Greater Wisp and Jellyfish. Titanic Plains also has Hermit Crab (its stats are not covered here). Beetle Guard comes only with the Beetle Queen.
 
 What can appear on stage 1:
 - **At stage start** (scene director, 100 credits): Beetle, Lemurian, Lesser Wisp and Stone Golem. Jellyfish is **stage 2+ on Distant Roost** (wiki); its Titanic Plains timing is unconfirmed.
@@ -289,7 +292,7 @@ Source: TP and DIR.
 |---|---|---|
 | Charge time | **90 s** minimum, with all living players inside | wiki |
 | Radius | ~120 m diameter = **60 m radius**. Eclipse 2 and Focused Convergence shrink it by 50%. | wiki |
-| Leaving the radius | Charge rate = fraction of living players inside. Solo and outside means the charge **pauses**; progress is kept. | wiki |
+| Leaving the radius | Charge rate = fraction of living players inside. Solo and outside means the charge **pauses** (wiki: "does not charge"). Progress is kept (inferred, **unconfirmed**). | wiki / inferred |
 | At 99% | Natural monster spawning stops for the stage | wiki |
 | Boss director | One burst of `600 × sqrt(coeff) × (1 + mountainShrines)` credits. Ignores the enemy cap; max 6 spawns. Boss HP × number of living players. | wiki |
 | Continuous teleporter director | Credit mult 2.0 → solo ~2.8 credits/s at coeff 1 | wiki / derived |
@@ -333,7 +336,7 @@ Source: TP and DIR.
 |---|---|---|---|---|---|
 | Chest (small) | 25 | 79.2% | 19.8% | 0.99% | wiki/Chest |
 | Large Chest | 50 | 0% | 80% | 20% | wiki/Chest |
-| Legendary Chest | 400 (stage 4+) | – | – | 100% | search snippet; **unconfirmed** |
+| Legendary Chest | 400 (stage 4+) | – | – | 100% | search snippet whose source game is uncertain (the same snippet gave small chests as $30); **unconfirmed** |
 
 - Cost scaling: `cost = baseCost × coeff^1.25` (DIF).
   - At coeff 1.5 (~5 min): small chest $41, large chest $83.
@@ -349,7 +352,7 @@ Source: TP and DIR.
 | Lens-Maker's Glasses | +10% crit chance (+10%) | linear | no |
 | Paul's Goat Hoof | +14% move speed (+14%) | linear | no |
 | Tougher Times | 15% (+15%) block chance. Real chance = `1 − 1/(1 + 0.15n)`. | hyperbolic | no |
-| Bustling Fungus | After standing still, heal 4.5% (+2.25%) max HP/s in a 3 m (+1.5 m) zone | linear | no |
+| Bustling Fungus | (Trigger condition, standing still, is unconfirmed.) Heal 4.5% (+2.25%) max HP/s in a 3 m (+1.5 m) zone | linear | no |
 | Monster Tooth | On kill: healing orb for 8 HP + 2% (+2%) max HP | linear | no (on kill) |
 | Crowbar | +75% (+75%) damage to enemies above 90% HP | linear | no (conditional) |
 | Tri-Tip Dagger | 10% (+10%) chance to bleed for 240% base damage over 3 s | linear | **yes** |
@@ -373,7 +376,7 @@ Source: TP and DIR.
 | Hopoo Feather | +1 (+1) jump | linear | no |
 | Ukulele | 25% chance: chain lightning for 80% TOTAL to 3 (+2) targets within 20 m (+2 m). Lightning proc 0.2. | linear | **yes** |
 | AtG Missile Mk. 1 | 10% chance: missile for 300% (+300%) TOTAL. Missile proc 1.0. | linear | **yes** |
-| Predatory Instincts | +5% crit. Crits give +12% attack speed, capped at 36% (+24%). | linear | crit-trigger |
+| Predatory Instincts | +5% crit (unconfirmed). Crits give +12% attack speed, capped at 36% (+24%). | linear | crit-trigger |
 | Harvester's Scythe | +5% crit. Crits heal 8 (+4) HP. | linear | crit-trigger |
 | Kjaro's Band | Hits that deal ≥400% damage spawn a fire tornado for 300% (+300%) TOTAL. 10 s recharge. | linear | **yes** (threshold) |
 | Runald's Band | Hits that deal ≥400% damage: ice blast, 80% slow for 3 s (+3 s), 250% (+250%) TOTAL. 10 s recharge. | linear | **yes** (threshold) |
@@ -384,7 +387,7 @@ Source: TP and DIR.
 | Will-o'-the-wisp | On kill: lava pillar, 12 m (+2.4 m) radius, 350% (+280%) base damage | linear | no (on kill) |
 | Berzerker's Pauldron | 4 kills within 1 s: frenzy for 6 s (+4 s), +50% move speed, +100% attack speed | linear | no |
 | Infusion | +1 (+1) permanent max HP per kill, up to 100 (+100) | linear | no |
-| Death Mark | Enemies with 4+ debuffs take +50% damage for 7 s (+7 s) | linear | no |
+| Death Mark | Enemies with 4+ debuffs (threshold unconfirmed) take +50% damage for 7 s (+7 s) | linear | no |
 | Chronobauble | On hit: −60% move speed for 2 s (+2 s) | linear | **yes** |
 
 - Kjaro's Band and Runald's Band: the ≥400% trigger threshold is from the item text, which was only partly quoted. Confirm on wiki/Kjaro's_Band and wiki/Runald's_Band.
@@ -429,7 +432,7 @@ Source: TP and DIR.
    - Stone Golem laser: 3 s track, then a 4 m blast.
    - Jellyfish: 1200% detonation, which hurts at 90 HP.
 4. **Director rate:**
-   - About 2 credits/s solo at the start, so roughly one Beetle every 4 s, arriving in waves.
+   - About 2 credits/s solo at the start, if both directors run. That is roughly one Beetle every 4 s, arriving in waves (derived).
    - Difficulty climbs ~10% per minute on Rainstorm, and enemy level rises by 1 every ~3.3 min.
 5. **Chest pacing:** $25 chests against ~3–4 gold per early kill means roughly one chest per 6–8 kills. Cost scales as coeff^1.25, slightly faster than gold (coeff¹), which pushes the player to keep moving.
 

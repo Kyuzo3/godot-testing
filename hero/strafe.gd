@@ -1,9 +1,13 @@
 class_name Strafe
 extends Ability
-## Fires StrafeDef.arrows seeking arrows at the hero's tracked target, or at the crosshair with none.
+## Fires StrafeDef.arrows seeking arrows at the hero's tracked target. Needs a target, like the game we follow.
 
 var _queued: int = 0
 var _interval_left: float = 0.0
+
+
+func _extra_refusal() -> String:
+	return "" if (user as Hero).target != null else "no target in range"
 
 
 func _activate() -> void:
@@ -31,6 +35,8 @@ func _fire_one() -> void:
 	var arrow := strafe.arrow_scene.instantiate() as Projectile
 	hero.get_parent().add_child(arrow)
 	var target := hero.target
-	var toward := target.center() if target != null else hero.crosshair_point()
-	arrow.launch(hero.muzzle_position(), toward, make_damage(), target)
-	Log.info("skill", "%s arrow at %s" % [def.display_name, target.display_name if target != null else "crosshair (no target)"])
+	if target == null:
+		Log.info("skill", "%s arrow dropped: target lost" % def.display_name)
+		return
+	arrow.launch(hero.muzzle_position(), target.center(), make_damage(), target)
+	Log.info("skill", "%s arrow at %s" % [def.display_name, target.display_name])

@@ -14,9 +14,9 @@ extends Resource
 
 @export_group("Air")
 ## Height of a full jump in meters.
-@export_range(0.1, 20.0, 0.1) var jump_height: float = 2.6
+@export_range(0.1, 20.0, 0.05) var jump_height: float = 3.75
 ## Seconds to reach the top of a jump.
-@export_range(0.1, 2.0, 0.01) var time_to_apex: float = 0.42
+@export_range(0.1, 2.0, 0.01) var time_to_apex: float = 0.5
 ## Falling gravity as a multiple of rising gravity. Above 1 falls faster than it rises.
 @export_range(0.5, 4.0, 0.05) var fall_gravity_multiplier: float = 1.0
 ## Fastest fall in meters per second.

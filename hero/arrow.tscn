@@ -14,9 +14,10 @@ size = Vector3(0.05, 0.05, 0.9)
 
 [node name="Arrow" type="Node3D"]
 script = ExtResource("1")
-speed = 90.0
+speed = 150.0
 lifetime = 2.0
-homing_turn_rate = 720.0
+homing_turn_rate = 1440.0
+passes_through_world = true
 
 [node name="Shaft" type="MeshInstance3D" parent="."]
 cast_shadow = 0

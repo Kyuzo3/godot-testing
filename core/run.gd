@@ -69,10 +69,9 @@ func _player_factor() -> float:
 
 
 func _update_difficulty() -> void:
-	var time_factor := RULES.time_factor_per_minute * RULES.difficulty_value
+	var time_factor := RULES.time_factor_per_minute * RULES.difficulty_value * pow(player_count, 0.2)
 	difficulty = (_player_factor() + time_factor * elapsed / 60.0) * pow(RULES.stage_factor, stages_completed)
-	var minutes_per_tier := RULES.minutes_per_tier * 2.0 / RULES.difficulty_value
-	var tier_index := int(elapsed / 60.0 / minutes_per_tier)
+	var tier_index := int((difficulty - _player_factor()) / RULES.coefficient_per_tier)
 	var tier: String = RULES.tier_names[mini(tier_index, RULES.tier_names.size() - 1)]
 	if tier != _tier:
 		_tier = tier

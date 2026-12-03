@@ -14,6 +14,8 @@ signal hit(target: Actor, point: Vector3)
 @export_range(0, 3600) var homing_turn_rate: float = 0.0
 ## Meters per second squared pulling it down. 0 flies straight.
 @export_range(0, 100) var gravity: float = 0.0
+## Flies through terrain and only stops on enemies (seeking arrows).
+@export var passes_through_world: bool = false
 
 var info: DamageInfo
 var target: Actor
@@ -29,7 +31,9 @@ func launch(from: Vector3, toward: Vector3, damage: DamageInfo, homing_target: A
 	info = damage
 	target = homing_target
 	var shooter_team := damage.attacker.team if damage.attacker != null else Actor.Team.MONSTER
-	_mask = Layers.WORLD | (Layers.MONSTER if shooter_team == Actor.Team.HERO else Layers.HERO)
+	_mask = Layers.MONSTER if shooter_team == Actor.Team.HERO else Layers.HERO
+	if not passes_through_world:
+		_mask |= Layers.WORLD
 	_face()
 
 

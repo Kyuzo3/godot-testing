@@ -14,8 +14,8 @@ extends Resource
 @export_range(0.05, 1.0, 0.01) var coefficient_per_monster_level: float = 0.33
 ## Names shown on the HUD as difficulty rises, one per tier.
 @export var tier_names: PackedStringArray = ["Easy", "Medium", "Hard", "Very Hard", "Insane", "Impossible", "Watching", "Hunting", "Doom"]
-## Minutes per tier on the HUD at difficulty_value 2.
-@export_range(1.0, 20.0, 0.5) var minutes_per_tier: float = 5.0
+## Difficulty coefficient per HUD tier (about 5 minutes each on the middle setting, sooner after each stage).
+@export_range(0.1, 5.0, 0.05) var coefficient_per_tier: float = 0.5
 
 @export_group("Experience")
 ## Experience needed to reach level 2.

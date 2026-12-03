@@ -14,6 +14,9 @@ const SLOTS := { &"primary": ^"Skills/Primary", &"secondary": ^"Skills/Secondary
 
 ## Turned off by cutscenes, menus and death. Scenarios leave it on and press actions.
 var input_enabled: bool = true
+## While true the hero hangs in place: no gravity and no walking (a skill's aiming hop uses this).
+## Skills and camera still work.
+var hovering: bool = false
 ## The enemy auto-aim locked on to, or null.
 var target: Actor
 ## The interactable the interact key would use, or null.
@@ -181,6 +184,9 @@ func _gravity() -> float:
 
 
 func _move(wish: Vector3, delta: float) -> void:
+	if hovering:
+		velocity = Vector3.ZERO
+		return
 	var speed := stats.value(Stats.MOVE_SPEED) * (tuning.sprint_multiplier if sprinting else 1.0)
 	var target_velocity := wish * speed
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
