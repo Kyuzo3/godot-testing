@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MoveData" format=3]
+
+[ext_resource type="Script" path="res://data/move_data.gd" id="1_euekm"]
+
+[resource]
+script = ExtResource("1_euekm")
+id = &"t_mega"
+display_name = "Test Smash"
+power = 250
+accuracy = 0
+pp = 40

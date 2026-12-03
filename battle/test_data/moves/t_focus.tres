@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MoveData" format=3]
+
+[ext_resource type="Script" path="res://data/move_data.gd" id="1_uohxg"]
+
+[resource]
+script = ExtResource("1_uohxg")
+id = &"t_focus"
+display_name = "Focus"
+category = 2
+power = 0
+accuracy = 0
+pp = 30
+crit_stage = 2
+effect_target = 1

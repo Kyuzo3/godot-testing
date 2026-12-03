@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MoveData" format=3]
+
+[ext_resource type="Script" path="res://data/move_data.gd" id="1_wkub5"]
+
+[resource]
+script = ExtResource("1_wkub5")
+id = &"t_seed"
+display_name = "Leech Sprout"
+type = 3
+category = 2
+power = 0
+accuracy = 90
+pp = 10
+effect = 8

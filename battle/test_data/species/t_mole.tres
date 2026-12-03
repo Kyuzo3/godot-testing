@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="Species" format=3]
+
+[ext_resource type="Script" path="res://data/learn_entry.gd" id="1_gi6ah"]
+[ext_resource type="Resource" path="res://battle/test_data/moves/t_strike.tres" id="2_fbbae"]
+[ext_resource type="Script" path="res://data/species.gd" id="3_5k2os"]
+
+[sub_resource type="Resource" id="Resource_u8cyo"]
+script = ExtResource("1_gi6ah")
+move = ExtResource("2_fbbae")
+
+[resource]
+script = ExtResource("3_5k2os")
+id = &"t_mole"
+display_name = "Moletest"
+type_1 = 8
+type_2 = 12
+base_hp = 40
+base_attack = 50
+base_defense = 50
+base_sp_attack = 30
+base_sp_defense = 30
+base_speed = 30
+base_exp = 55
+ev_yield = PackedInt32Array(0, 0, 1, 0, 0, 0)
+catch_rate = 190
+learnset = Array[ExtResource("1_gi6ah")]([SubResource("Resource_u8cyo")])
