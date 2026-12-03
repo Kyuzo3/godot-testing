@@ -1,6 +1,6 @@
 # Godot conventions
 
-The library owns this file. Project-specific additions go in `PROJECT.md`.
+Rules for every script, scene and resource in this project.
 
 ## Engine
 

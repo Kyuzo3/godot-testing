@@ -2,7 +2,7 @@
 # Exits 1 on any failure. Works in Windows PowerShell 5.1 and pwsh.
 param([string]$ProjectPath)
 # $PSScriptRoot is empty inside param() on PowerShell 5.1, so the default is set here.
-if (-not $ProjectPath) { $ProjectPath = (Resolve-Path (Join-Path $PSScriptRoot "../../..")).Path }
+if (-not $ProjectPath) { $ProjectPath = (Resolve-Path (Join-Path $PSScriptRoot "../..")).Path }
 
 function Find-Godot {
     if ($env:GODOT -and (Test-Path $env:GODOT)) { return $env:GODOT }

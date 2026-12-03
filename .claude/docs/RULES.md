@@ -1,12 +1,12 @@
 # Working rules
 
-Every session loads this file through `CLAUDE.md`. The library owns it, so an update overwrites it. A project changes a rule in its own `PROJECT.md`, which wins over this file.
+Every session loads this file through `CLAUDE.md`. Change a rule here when it slows the work down.
 
 ## Build for this game
 
 - Build what the game needs now. If the game needs a weight-only inventory, build a weight-only inventory, with no extra modes nobody asked for.
 - Keep it easy to extend. Data goes in Resources, behaviour in small nodes, and nodes talk through signals. A system grows through these clean seams, not through extra features up front.
-- Reuse in other projects is a bonus, not the goal. A system moves into the library only after a game has built and used it (see `LIBRARY.md`).
+- Reuse in other projects is a bonus, not the goal. Keep each system in its own folder (for example `systems/inventory/`) with few ties to the rest of the game, so it can be copied into another project when one needs it.
 
 ## Tunable and easy to find
 
@@ -22,7 +22,7 @@ Every session loads this file through `CLAUDE.md`. The library owns it, so an up
 
 ## Checks and tests
 
-- Run the smoke check before every commit: `powershell -File .claude/kit/scripts/smoke.ps1` (or `pwsh`). It loads the project headless and fails on any script or loading error.
+- Run the smoke check before every commit: `powershell -File .claude/scripts/smoke.ps1` (or `pwsh`). It loads the project headless and fails on any script or loading error.
 - Write a real test only where a bug would go unnoticed in play: save and load, formulas with limits, or a bug that came back. Nothing else.
 - Never test feel, UI or tuned values, because the developer checks those by playing. A test never pins a number the developer tunes.
 
