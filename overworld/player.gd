@@ -10,9 +10,9 @@ signal menu_requested
 
 @export_group("Movement")
 ## Seconds per tile when walking (REFERENCE §10).
-@export_range(0.05, 1.0, 0.005) var walk_seconds: float = 0.25
+@export_range(0.05, 1.0, 0.005) var walk_seconds: float = 0.266
 ## Seconds per tile when running with B held.
-@export_range(0.05, 1.0, 0.005) var run_seconds: float = 0.125
+@export_range(0.05, 1.0, 0.005) var run_seconds: float = 0.133
 ## Holding a direction this long after a turn starts walking; a shorter tap only turns.
 @export_range(0.0, 0.5, 0.01) var turn_hold_seconds: float = 0.1
 ## Seconds per tile of a ledge hop.

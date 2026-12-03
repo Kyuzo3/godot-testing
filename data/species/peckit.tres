@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Species" format=3]
+
+[ext_resource type="Script" path="res://data/species.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"peckit"
+display_name = "Peckit"
+type_1 = 0
+type_2 = 9
+base_hp = 40
+base_attack = 45
+base_defense = 40
+base_sp_attack = 35
+base_sp_defense = 35
+base_speed = 56
+growth_rate = 2
+catch_rate = 255
+base_exp = 50

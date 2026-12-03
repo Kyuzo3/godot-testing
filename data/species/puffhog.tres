@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Species" format=3]
+
+[ext_resource type="Script" path="res://data/species.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"puffhog"
+display_name = "Puffhog"
+type_1 = 0
+type_2 = 17
+base_hp = 45
+base_attack = 40
+base_defense = 45
+base_sp_attack = 40
+base_sp_defense = 45
+base_speed = 30
+growth_rate = 1
+catch_rate = 225
+base_exp = 55

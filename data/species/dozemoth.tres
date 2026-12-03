@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="Species" format=3]
+
+[ext_resource type="Script" path="res://data/species.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"dozemoth"
+display_name = "Dozemoth"
+type_1 = 11
+type_2 = 7
+base_hp = 40
+base_attack = 35
+base_defense = 30
+base_sp_attack = 50
+base_sp_defense = 50
+base_speed = 45
+growth_rate = 1
+catch_rate = 190
+base_exp = 54
