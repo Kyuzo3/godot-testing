@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MoveData" format=3]
+
+[ext_resource type="Script" path="res://data/move_data.gd" id="1_lmhse"]
+
+[resource]
+script = ExtResource("1_lmhse")
+id = &"t_fury"
+display_name = "Peck Flurry"
+power = 15
+accuracy = 85
+pp = 20
+effect = 7
+effect_amount = 5

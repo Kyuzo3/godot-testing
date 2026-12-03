@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BattleItem" format=3]
+
+[ext_resource type="Script" path="res://battle/battle_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"potion"
+display_name = "Potion"
+description = "A spray that restores 20 HP to one creature."
+kind = 1
+heal_hp = 20
