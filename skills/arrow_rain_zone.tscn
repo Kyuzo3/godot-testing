@@ -1,0 +1,92 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://skills/arrow_rain_zone.gd" id="1"]
+
+[sub_resource type="CylinderShape3D" id="hitbox_shape"]
+height = 10.0
+radius = 7.5
+
+[sub_resource type="StandardMaterial3D" id="field"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.35, 0.75, 1, 0.22)
+
+[sub_resource type="CylinderMesh" id="disc_mesh"]
+material = SubResource("field")
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.04
+radial_segments = 48
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="rim"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.55, 0.9, 1, 0.9)
+emission_enabled = true
+emission = Color(0.3, 0.8, 1, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="TorusMesh" id="rim_mesh"]
+material = SubResource("rim")
+inner_radius = 0.97
+outer_radius = 1.0
+rings = 64
+ring_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="arrow_glow"]
+shading_mode = 0
+albedo_color = Color(0.8, 0.95, 1, 1)
+emission_enabled = true
+emission = Color(0.4, 0.85, 1, 1)
+emission_energy_multiplier = 4.0
+
+[sub_resource type="BoxMesh" id="arrow_mesh"]
+material = SubResource("arrow_glow")
+size = Vector3(0.04, 1.1, 0.04)
+
+[node name="ArrowRainZone" type="Node3D" node_paths=PackedStringArray("hitbox", "hitbox_shape", "ground_disc", "arrows")]
+script = ExtResource("1")
+hitbox = NodePath("Hitbox")
+hitbox_shape = NodePath("Hitbox/HitboxShape")
+ground_disc = NodePath("GroundMarker")
+arrows = NodePath("Arrows")
+
+[node name="Hitbox" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+
+[node name="HitboxShape" type="CollisionShape3D" parent="Hitbox"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
+shape = SubResource("hitbox_shape")
+
+[node name="GroundMarker" type="Node3D" parent="."]
+transform = Transform3D(7.5, 0, 0, 0, 1, 0, 0, 0, 7.5, 0, 0.05, 0)
+
+[node name="Field" type="MeshInstance3D" parent="GroundMarker"]
+cast_shadow = 0
+mesh = SubResource("disc_mesh")
+
+[node name="Rim" type="MeshInstance3D" parent="GroundMarker"]
+cast_shadow = 0
+mesh = SubResource("rim_mesh")
+
+[node name="Arrows" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 0)
+emitting = false
+amount = 90
+lifetime = 0.4
+mesh = SubResource("arrow_mesh")
+particle_flag_align_y = true
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.0
+emission_ring_radius = 7.5
+emission_ring_inner_radius = 0.0
+direction = Vector3(0, -1, 0)
+spread = 4.0
+gravity = Vector3(0, -30, 0)
+initial_velocity_min = 22.0
+initial_velocity_max = 28.0

@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="fill"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+no_depth_test = true
+albedo_color = Color(0.4, 0.85, 1, 0.15)
+
+[sub_resource type="CylinderMesh" id="disc_mesh"]
+material = SubResource("fill")
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.02
+radial_segments = 48
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="edge"]
+transparency = 1
+shading_mode = 0
+no_depth_test = true
+albedo_color = Color(0.6, 0.95, 1, 0.9)
+emission_enabled = true
+emission = Color(0.4, 0.9, 1, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="TorusMesh" id="edge_mesh"]
+material = SubResource("edge")
+inner_radius = 0.95
+outer_radius = 1.0
+rings = 64
+ring_segments = 6
+
+[sub_resource type="TorusMesh" id="center_mesh"]
+material = SubResource("edge")
+inner_radius = 0.06
+outer_radius = 0.1
+rings = 16
+ring_segments = 6
+
+[node name="ArrowRainReticle" type="Node3D"]
+
+[node name="Fill" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("disc_mesh")
+
+[node name="Edge" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("edge_mesh")
+
+[node name="Center" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("center_mesh")
