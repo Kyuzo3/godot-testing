@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="IgniteOnKillItem" format=3]
+
+[ext_resource type="Script" path="res://items/effects/ignite_on_kill_item.gd" id="1"]
+[ext_resource type="PackedScene" path="res://items/fx/blast.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+blast_scene = ExtResource("2")
+burst_damage = 1.5
+burn_damage = 1.5
+burn_damage_per_stack = 0.75
+id = &"pitch_jar"
+display_name = "Pitch Jar"
+description = "Kills burst into flame within 12 m (+4 m per stack) for 150% damage, burning for 150% more (+75% per stack)."
+rarity = 0
+icon_color = Color(0.25, 0.2, 0.15, 1)
+icon_letter = "J"
+stacking = 0
+amount = 12.0
+amount_per_stack = 4.0

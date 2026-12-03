@@ -22,6 +22,8 @@ var rng := RandomNumberGenerator.new()
 var seconds_since_hurt: float = 0.0
 ## Per-run item state, keyed by item id (buff stacks, timers). Defs are shared and hold none.
 var state: Dictionary = {}
+## During on_hit: the victim's health before the hit being handled (core has no pre-hit hook).
+var victim_health_before: float = 0.0
 
 var _counts: Dictionary[StringName, int] = {}
 var _defs: Dictionary[StringName, ItemDef] = {}
@@ -54,6 +56,26 @@ func add_item(def: ItemDef, amount: int = 1) -> void:
 	var effect := def.effect_text(self, count)
 	Log.info("inventory", "item added: %s (%s) x%d%s" % [def.display_name, ItemDef.rarity_name(def.rarity), count, (": " + effect) if not effect.is_empty() else ""])
 	item_added.emit(def, count)
+	items_changed.emit()
+
+
+## Takes away up to `amount` copies of `def` and re-applies its effect at the new count.
+func remove_item(def: ItemDef, amount: int = 1) -> void:
+	var have := count_of(def.id)
+	if have <= 0 or amount <= 0:
+		Log.info("inventory", "remove refused: no %s carried" % def.display_name)
+		return
+	var count := maxi(have - amount, 0)
+	def.apply(self, count)
+	if count == 0:
+		_counts.erase(def.id)
+		_defs.erase(def.id)
+		_order.erase(def.id)
+		state.erase(def.id)
+	else:
+		_counts[def.id] = count
+	var effect := def.effect_text(self, count) if count > 0 else "gone"
+	Log.info("inventory", "item removed: %s x%d left: %s" % [def.display_name, count, effect])
 	items_changed.emit()
 
 
@@ -126,8 +148,10 @@ func _on_hit_landed(info: DamageInfo, victim: Actor, dealt: float) -> void:
 		for def in items():
 			def.on_owner_hit(self, info, dealt, _counts[def.id])
 	elif info.attacker == owner_actor:
-		# A snapshot: item hits inside the loop fire hit_landed again.
+		var before := victim.health + dealt
+		# A snapshot: item hits inside the loop fire hit_landed again (and overwrite the field).
 		for def in items():
+			victim_health_before = before
 			def.on_hit(self, info, victim, dealt, _counts[def.id])
 
 

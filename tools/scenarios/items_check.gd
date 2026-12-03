@@ -62,6 +62,199 @@ func run() -> void:
 	check(hud.objective_label.text == "Scenario objective", "the objective label reads %s" % hud.objective_label.text)
 	check(hud.item_strip.get_child_count() == inv.items().size(), "the item strip shows %d items" % hud.item_strip.get_child_count())
 
+	step("block chance is hyperbolic")
+	var button := _def(&"lucky_button") as BlockItem
+	for n: int in [1, 3]:
+		var expected := 100.0 * (1.0 - 1.0 / (1.0 + button.amount / 100.0 * n))
+		check(is_equal_approx(button.block_chance(n), expected), "%s x%d: block %.2f%% (expected %.2f%%)" % [button.display_name, n, button.block_chance(n), expected])
+
+	step("an on-hit item procs by the proc coefficient")
+	# The chest dropped a random item: take away any that acts on hits, so the checks below only see the item under test.
+	for def in inv.items():
+		if not def is StatItem:
+			inv.remove_item(def, inv.count_of(def.id))
+	Combat.hit_landed.connect(_record_hit)
+	var barb := _def(&"thorn_barb") as BleedItem
+	# Enough copies for a sure proc at proc coefficient 1.
+	var need := ceili(100.0 / barb.amount_per_stack)
+	inv.add_item(barb, maxi(need - inv.count_of(barb.id), 0))
+	var near := h.global_position + Vector3(0, 0, -6)
+	var dummy := spawn_dummy(near, 5000.0)
+	await frames(2)
+	Combat.deal(DamageInfo.from_attacker(h, 1.5, &"scenario_hit", 1.0), dummy)
+	check(dummy.find_children("*", "DamageOverTime", false, false).size() == 1, "a proc coefficient 1 hit made the dummy bleed")
+	await seconds(barb.duration + 0.5)
+	var bled := _dealt_by(dummy, barb.id)
+	var expected_bleed := h.stats.value(Stats.DAMAGE) * barb.total_damage
+	check(is_equal_approx(snappedf(bled, 0.01), snappedf(expected_bleed, 0.01)), "the bleed dealt %.2f (hero damage x %.2f = %.2f)" % [bled, barb.total_damage, expected_bleed])
+	var dummy_zero := spawn_dummy(near + Vector3(4, 0, 0), 5000.0)
+	await frames(2)
+	Combat.deal(DamageInfo.from_attacker(h, 1.5, &"scenario_proc0", 0.0), dummy_zero)
+	check(dummy_zero.find_children("*", "DamageOverTime", false, false).is_empty(), "a proc coefficient 0 hit never bleeds")
+	await seconds(0.5)
+	check(_dealt_by(dummy_zero, barb.id) == 0.0, "no bleed damage from the proc 0 hit")
+
+	step("a conditional damage item adds a bonus hit that procs nothing")
+	var wedge := _def(&"splitting_wedge") as DamageBonusItem
+	inv.add_item(wedge)
+	var fresh := spawn_dummy(near + Vector3(-4, 0, 0), 5000.0)
+	await frames(2)
+	var trigger := DamageInfo.from_attacker(h, 1.5, &"scenario_hit", 1.0)
+	Combat.deal(trigger, fresh)
+	var bonus := _dealt_by(fresh, wedge.id)
+	check(is_equal_approx(bonus, trigger.amount * wedge.amount / 100.0), "a full-health dummy took a %.2f bonus (%.0f%% of %.2f)" % [bonus, wedge.amount, trigger.amount])
+	var bleeds_on_fresh := fresh.find_children("*", "DamageOverTime", false, false).size()
+	check(bleeds_on_fresh == 1, "only the skill hit bled, not the bonus hit (%d bleeds)" % bleeds_on_fresh)
+	Combat.hit_landed.disconnect(_record_hit)
+	for d: Actor in [dummy, dummy_zero, fresh]:
+		if is_instance_valid(d):
+			d.queue_free()
+
+	await _check_every_effect(inv, near)
+
+	step("the boss bar follows a boss")
+	var boss := spawn_dummy(near + Vector3(0, 0, -10), 300.0)
+	boss.is_boss = true
+	boss.display_name = "Scenario Boss"
+	Run.boss_spawned.emit(boss)
+	check(hud.boss_bar.visible and hud.boss_name.text == "Scenario Boss", "the boss bar shows the boss")
+	Combat.deal(DamageInfo.fixed(100.0, &"scenario"), boss)
+	check(is_equal_approx(hud.boss_health.value, boss.health), "the boss bar reads %.0f (boss %.0f)" % [hud.boss_health.value, boss.health])
+	Combat.deal(DamageInfo.fixed(1000.0, &"scenario"), boss)
+	check(not hud.boss_bar.visible, "the boss bar hides when the boss dies")
+
+	step("the run-end screen")
+	Run.end_run(false, "scenario")
+	await frames(1)
+	check(hud.run_end.visible, "the run-end screen shows")
+	check(hud.run_end_items.get_child_count() == inv.items().size(), "it lists the %d carried items" % hud.run_end_items.get_child_count())
+
+
+## Runs every other effect once, with copies of the defs whose chances are forced to 100%,
+## and checks each did its job without proccing itself again.
+func _check_every_effect(inv: Inventory, near: Vector3) -> void:
+	var h := inv.owner_actor as Hero
+	for def in inv.items():
+		if not def is StatItem:
+			inv.remove_item(def, inv.count_of(def.id))
+	_hits.clear()
+	Combat.hit_landed.connect(_record_hit)
+
+	step("chain lightning arcs to the others and never procs itself")
+	var lyre := _def(&"storm_lyre").duplicate() as ChainLightningItem
+	lyre.chance = 100.0
+	inv.add_item(lyre)
+	var group: Array[TargetDummy] = []
+	for i in 4:
+		group.append(spawn_dummy(near + Vector3(-12 + i * 2.5, 0, -8), 5000.0))
+	await frames(2)
+	Combat.deal(DamageInfo.from_attacker(h, 1.5, &"scenario_hit", 1.0), group[0])
+	var arcs := _hits.filter(func(hit: Array) -> bool: return hit[0] == lyre.id).size()
+	check(arcs == mini(int(lyre.stacked(1)), group.size() - 1), "%d lightning arcs from one hit (%d targets at one copy)" % [arcs, int(lyre.stacked(1))])
+	inv.remove_item(lyre)
+
+	step("a seeking missile lands, and its own hit fires no second missile")
+	var pod := _def(&"seeker_pod").duplicate() as MissileItem
+	pod.chance = 100.0
+	inv.add_item(pod)
+	_hits.clear()
+	Combat.deal(DamageInfo.from_attacker(h, 1.5, &"scenario_hit", 1.0), group[1])
+	await wait_until(func() -> bool: return _hits.any(func(hit: Array) -> bool: return hit[0] == pod.id), 3.0)
+	await seconds(1.0)
+	var missiles := _hits.filter(func(hit: Array) -> bool: return hit[0] == pod.id).size()
+	check(missiles == 1, "one missile hit (%d)" % missiles)
+	inv.remove_item(pod)
+
+	step("a sticky charge blows up on the group")
+	var charge := _def(&"clinging_charge").duplicate() as StickyBombItem
+	charge.amount = 100.0
+	inv.add_item(charge)
+	_hits.clear()
+	Combat.deal(DamageInfo.from_attacker(h, 1.5, &"scenario_hit", 1.0), group[2])
+	# The charge fuse is 1.5 s in sticky_bomb.tscn.
+	await seconds(2.0)
+	check(_hits.any(func(hit: Array) -> bool: return hit[0] == charge.id), "the charge blew up (%d blast hits)" % _hits.filter(func(hit: Array) -> bool: return hit[0] == charge.id).size())
+	inv.remove_item(charge)
+
+	step("kills burst into fire and drop a healing orb")
+	inv.add_item(_def(&"pitch_jar"))
+	inv.add_item(_def(&"hunters_trophy"))
+	_hits.clear()
+	Combat.deal(DamageInfo.fixed(20.0, &"scenario_hurt"), h)
+	var hurt := h.health
+	var victim := group[3]
+	Combat.deal(DamageInfo.fixed(victim.health + 1.0, &"scenario_kill", h), victim)
+	check(_hits.any(func(hit: Array) -> bool: return hit[0] == &"pitch_jar"), "the kill burst hit %d neighbours" % _hits.filter(func(hit: Array) -> bool: return hit[0] == &"pitch_jar").size())
+	await frames(2)
+	var orbs := main().find_children("*", "HealOrb", true, false)
+	check(orbs.size() == 1, "the kill dropped a healing orb")
+	if orbs.size() == 1:
+		h.global_position = (orbs[0] as Node3D).global_position - Vector3.UP * 1.0
+		h.velocity = Vector3.ZERO
+		check(await wait_until(func() -> bool: return h.health > hurt + 5.0, 3.0), "the orb healed the hero (%.0f -> %.0f)" % [hurt, h.health])
+	inv.remove_item(_def(&"pitch_jar"))
+	inv.remove_item(_def(&"hunters_trophy"))
+
+	step("heal on hit, crit heal and crit frenzy")
+	for id: StringName in [&"leech_vine", &"bloodthirst_hook", &"frenzy_totem"]:
+		inv.add_item(_def(id))
+	Combat.deal(DamageInfo.fixed(30.0, &"scenario_hurt"), h)
+	var before_heal := h.health
+	var speed_before := h.stats.value(Stats.ATTACK_SPEED)
+	var crit_hit := DamageInfo.from_attacker(h, 1.5, &"scenario_hit", 1.0)
+	crit_hit.crit = true
+	Combat.deal(crit_hit, group[0])
+	check(h.health > before_heal + 5.0, "hit and crit heals (%.1f -> %.1f)" % [before_heal, h.health])
+	check(h.stats.value(Stats.ATTACK_SPEED) > speed_before, "a crit stacked attack speed (%.2f -> %.2f)" % [speed_before, h.stats.value(Stats.ATTACK_SPEED)])
+	var frenzy := _def(&"frenzy_totem") as CritFrenzyItem
+	await seconds(frenzy.buff_duration + 0.3)
+	check(is_equal_approx(h.stats.value(Stats.ATTACK_SPEED), speed_before), "the frenzy wore off (%.2f)" % h.stats.value(Stats.ATTACK_SPEED))
+	for id: StringName in [&"leech_vine", &"bloodthirst_hook", &"frenzy_totem"]:
+		inv.remove_item(_def(id))
+
+	step("safe regen and block")
+	var moss := _def(&"resting_moss") as SafeRegenItem
+	inv.add_item(moss)
+	var regen_before := h.stats.value(Stats.REGEN)
+	inv.seconds_since_hurt = moss.safe_after + 1.0
+	await frames(2)
+	check(is_equal_approx(h.stats.value(Stats.REGEN), regen_before + moss.stacked(1)), "regen rose by %s after %s s safe" % [moss.stacked(1), moss.safe_after])
+	Combat.deal(DamageInfo.fixed(1.0, &"scenario_hurt"), h)
+	await frames(2)
+	check(is_equal_approx(h.stats.value(Stats.REGEN), regen_before), "regen dropped back when hurt")
+	inv.remove_item(moss)
+	var shield := _def(&"lucky_button").duplicate() as BlockItem
+	shield.amount = 1000000.0
+	inv.add_item(shield)
+	var before_block := h.health
+	Combat.deal(DamageInfo.fixed(10.0, &"scenario_hurt"), h)
+	check(is_equal_approx(h.health, before_block), "a near-sure block healed the hit back (%.1f -> %.1f)" % [before_block, h.health])
+	inv.remove_item(shield)
+
+	Combat.hit_landed.disconnect(_record_hit)
+	for d in group:
+		if is_instance_valid(d):
+			d.queue_free()
+
+
+var _hits: Array = []
+
+
+func _record_hit(info: DamageInfo, victim: Actor, dealt: float) -> void:
+	_hits.append([info.source, victim, dealt])
+
+
+func _hits_on(victim: Actor) -> Array:
+	return _hits.filter(func(hit: Array) -> bool: return hit[1] == victim)
+
+
+func _dealt_by(victim: Actor, source: StringName) -> float:
+	var total := 0.0
+	for hit: Array in _hits_on(victim):
+		if hit[0] == source:
+			total += hit[2]
+	return total
+
 
 func _def(id: StringName) -> ItemDef:
 	for def in CATALOG.items:

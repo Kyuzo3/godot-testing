@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HealOnHitItem" format=3]
+
+[ext_resource type="Script" path="res://items/effects/heal_on_hit_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"leech_vine"
+display_name = "Leech Vine"
+description = "Every hit heals 1 health (+1 per stack)."
+rarity = 1
+icon_color = Color(0.3, 0.75, 0.35, 1)
+icon_letter = "V"
+stacking = 0
+amount = 1.0
+amount_per_stack = 1.0

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DamageBonusItem" format=3]
+
+[ext_resource type="Script" path="res://items/effects/damage_bonus_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+condition = 1
+id = &"colossus_bane"
+display_name = "Colossus Bane"
+description = "+20% damage to bosses (+20% per stack)."
+rarity = 0
+icon_color = Color(0.8, 0.5, 0.9, 1)
+icon_letter = "C"
+stacking = 0
+amount = 20.0
+amount_per_stack = 20.0
