@@ -35,6 +35,30 @@ Being fast does not mean dropping good practice. The log tells the story of a ru
 - To reproduce a bug or check a change, write a short scenario script that calls the game's own functions (open the inventory, add an item, move the player), run it with `play.ps1 -Scenario res://tools/scenarios/<name>.gd`, and read the log. `tools/scenarios/example.gd` shows the shape. Keep a scenario that is worth running again, and delete one-off ones.
 - The developer plays for feel, not to collect information for Claude.
 
+## Agents
+
+Claude leads, and sub-agents build parts in parallel when that is faster. Small work, and work that has to feel right as one piece (the hero's movement, camera and main attack), stays with the lead.
+
+- **Skeleton first.** Before splitting, the lead builds the contracts every part shares and proves one full chain with a scenario (input, ability, hit, damage, death, reward). The contracts are code, not prose: damage and health, stats, abilities, targeting, interactables, run state signals, physics layers, input actions and autoloads. The lead also builds a test arena where each part can be checked on its own.
+- **Split by folder.** Each agent owns one folder (`enemies/`, `items/`, `level/` ...). Two agents never edit the same file. Shared files (`project.godot`, `core/`, autoloads, layers, inputs) belong to the lead: an agent that needs a change there asks in its report and works around it.
+- **Its own worktree.** Each agent runs in its own git worktree on its own branch (`git worktree add ../<project>-<part> -b agent/<part>`), so headless imports never share a `.godot/` folder. It commits on that branch only. It never pushes and never merges.
+- **The brief.** The agent knows only what its brief says. A brief names:
+  - the goal
+  - the folder the agent owns
+  - the contracts to use and the files that hold them
+  - the reference numbers to follow
+  - how to check its work: smoke check, plus a scenario in its own folder
+  - what not to touch
+  - these rules
+- **The report.** It is short and lists:
+  - what was built
+  - where each value is tuned (file and property)
+  - what the log shows when it works
+  - what failed or is missing
+  - what it needs from the lead
+- **The machine rules travel with every brief.** Godot runs headless only and never opens a window. The agent never lists all processes, and stops a process only by its PID after checking the command line. It never pushes.
+- **The lead checks.** A report is not proof. The lead merges the branches, runs the smoke check and every scenario, reads the diffs, and removes the worktrees.
+
 ## Git
 
 - Small work is committed straight to `main`. Open a branch only for big or risky work, such as several days of work, many files, or something that may be thrown away.
