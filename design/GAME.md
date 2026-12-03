@@ -50,5 +50,6 @@ Monster and item names are chosen by the agent that builds them, and listed in t
   - Teleporter events: `teleporter_event_started` → `boss_spawned` → `bosses_defeated` → `teleporter_charged` → `stage_cleared`.
 - **Stage** (`level/stage.gd`): navigation and markers.
   - `HeroSpawn`, plus groups `chest_spot` and `teleporter_spot`.
+- **Test arena** (`tools/arena/arena_main.tscn`): the full game on a flat stage with known blocks. A scenario that relies on exact positions runs there with `play.ps1 -Scene res://tools/arena/arena_main.tscn`.
 - **Scenario** (`tools/scenarios/scenario.gd`): the base for headless checks.
   - `tools/scenarios/core_chain.gd` proves the whole chain.

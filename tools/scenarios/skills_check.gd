@@ -1,6 +1,7 @@
 ## Checks the Ranger's secondary, utility and special skills: Laser Glaive damage and bounces,
 ## Blink distance and walls, Arrow Rain hits and slow, auto-cast, and logged refusals.
-##   powershell -File .claude/scripts/play.ps1 -Scenario res://tools/scenarios/skills_check.gd -Seconds 60
+## Runs on the flat test arena, whose layout it relies on:
+##   powershell -File .claude/scripts/play.ps1 -Scene res://tools/arena/arena_main.tscn -Scenario res://tools/scenarios/skills_check.gd -Seconds 120
 extends Scenario
 
 ## Where the hero stands for open-ground checks (the stage's spawn).
