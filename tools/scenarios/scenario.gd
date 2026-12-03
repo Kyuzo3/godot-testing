@@ -3,13 +3,15 @@ extends Node
 ## Base for scenario scripts: helpers to wait, press buttons, walk the player and check results.
 ## A scenario extends this, writes its steps in run(), and the base quits with 1 if any check failed.
 ##   powershell -File .claude/scripts/play.ps1 -Scenario res://tools/scenarios/<name>.gd -Seconds 60
-## Text boxes advance by themselves during scenarios (Dialog.auto_advance).
+## Text boxes advance by themselves during scenarios (Dialog.auto_advance), and battles run on BattleScene.autopilot().
 
 var failures: int = 0
 
 
 func _ready() -> void:
 	Dialog.auto_advance = true
+	# Battles pick moves themselves unless a scenario sets its own driver.
+	BattleScene.driver = BattleScene.autopilot()
 	await frames(10)
 	while World.map == null:
 		await frames(1)

@@ -376,7 +376,7 @@ func _use_move(user: Battler, target: Battler, move: MoveData) -> void:
 		await _use_status_move(user, target, move)
 	else:
 		await _use_damaging_move(user, target, move, is_struggle)
-	if move.id == &"defense_curl":
+	if move.id in [&"defense_curl", &"curl_up"]:
 		user.curled = true
 
 
