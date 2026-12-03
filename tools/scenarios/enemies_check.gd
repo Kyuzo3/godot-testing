@@ -8,7 +8,13 @@ const MONSTER_CARDS: Array[String] = [
 	"res://enemies/shellback/shellback_card.tres",
 	"res://enemies/scalefang/scalefang_card.tres",
 	"res://enemies/ashwisp/ashwisp_card.tres",
+	"res://enemies/cairnguard/cairnguard_card.tres",
 ]
+## Monsters whose first hit is usually ranged: after it, the hero is put next to them to check the close attack.
+const CLOSE_ATTACKS: Dictionary = {
+	"Scalefang": &"bite",
+	"Cairnguard": &"clap",
+}
 ## Game time runs this many times faster during the checks, so the run fits in its time limit.
 const TIME_SCALE := 3.0
 
@@ -136,15 +142,19 @@ func _check_monster(card: SpawnCard) -> void:
 	if monster == null:
 		return
 	var start_distance := monster.global_position.distance_to(h.global_position)
-	var hits: Array[float] = []
+	var hits: Dictionary = {}
 	var on_hit := func(info: DamageInfo, victim: Actor, dealt: float) -> void:
 		if info.attacker == monster and victim == h:
-			hits.append(dealt)
+			hits[info.source] = float(hits.get(info.source, 0.0)) + dealt
 	Combat.hit_landed.connect(on_hit)
 	var hit := await wait_until(func() -> bool: return not hits.is_empty(), 40.0)
-	Combat.hit_landed.disconnect(on_hit)
 	check(hit, "%s hit the hero (started %.0f m away, now %.1f m, damage %s)" % [
 		name, start_distance, monster.global_position.distance_to(h.global_position), str(hits)])
+	if CLOSE_ATTACKS.has(name) and not hits.has(CLOSE_ATTACKS[name]):
+		var close: StringName = CLOSE_ATTACKS[name]
+		h.global_position = monster.global_position + monster.facing() * 2.0 + Vector3.UP * 0.2
+		check(await wait_until(func() -> bool: return hits.has(close), 15.0), "%s %s hit the hero up close (%s)" % [name, close, str(hits)])
+	Combat.hit_landed.disconnect(on_hit)
 
 	step("%s: the kill pays its rewards" % name)
 	# REFERENCE.md §4f: xp = difficulty x cost x reward multiplier, gold = 2 x that.

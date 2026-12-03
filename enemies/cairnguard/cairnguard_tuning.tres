@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="CairnguardTuning" format=3]
+
+[ext_resource type="Script" path="res://enemies/cairnguard/cairnguard_tuning.gd" id="1"]
+[ext_resource type="Script" path="res://enemies/monster_attack.gd" id="2"]
+
+[sub_resource type="Resource" id="clap"]
+script = ExtResource("2")
+id = &"clap"
+damage_coefficient = 3.0
+proc_coefficient = 1.0
+knockback = 6.0
+range_min = 0.0
+range_max = 6.0
+cooldown = 1.0
+windup = 1.3
+end_lag = 0.7
+turn_speed = 90.0
+
+[sub_resource type="Resource" id="laser"]
+script = ExtResource("2")
+id = &"laser"
+damage_coefficient = 2.5
+proc_coefficient = 1.0
+knockback = 15.0
+range_min = 10.0
+range_max = 45.0
+needs_line_of_sight = true
+cooldown = 5.0
+windup = 3.0
+end_lag = 2.0
+turn_speed = 90.0
+blast_radius = 4.0
+
+[resource]
+script = ExtResource("1")
+clap = SubResource("clap")
+laser = SubResource("laser")
+laser_turn_speed = 45.0
+laser_lock_time = 0.3
+laser_width = 0.12
+acceleration = 25.0
+turn_speed = 180.0
+stop_distance = 3.0
+death_time = 0.9

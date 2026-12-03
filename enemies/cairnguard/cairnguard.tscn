@@ -1,0 +1,151 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/cairnguard/cairnguard.gd" id="1"]
+[ext_resource type="Resource" path="res://enemies/cairnguard/cairnguard_stats.tres" id="2"]
+[ext_resource type="Resource" path="res://enemies/cairnguard/cairnguard_tuning.tres" id="3"]
+[ext_resource type="Material" path="res://enemies/fx/telegraph_overlay.tres" id="4"]
+[ext_resource type="Material" path="res://enemies/fx/death_overlay.tres" id="5"]
+
+[sub_resource type="CapsuleShape3D" id="body_shape"]
+radius = 0.9
+height = 3.4
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_color = Color(0.55, 0.5, 0.42, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="dark_stone"]
+albedo_color = Color(0.36, 0.33, 0.28, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="eye_glow"]
+shading_mode = 0
+albedo_color = Color(1, 0.2, 0.1, 1)
+
+[sub_resource type="StandardMaterial3D" id="line_mat"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.1, 0.05, 0.8)
+
+[sub_resource type="BoxMesh" id="leg_mesh"]
+material = SubResource("dark_stone")
+size = Vector3(0.6, 1.3, 0.7)
+
+[sub_resource type="BoxMesh" id="torso_mesh"]
+material = SubResource("stone")
+size = Vector3(1.8, 1.5, 1.2)
+
+[sub_resource type="BoxMesh" id="head_mesh"]
+material = SubResource("stone")
+size = Vector3(0.9, 0.8, 0.8)
+
+[sub_resource type="SphereMesh" id="eye_mesh"]
+material = SubResource("eye_glow")
+radius = 0.2
+height = 0.4
+
+[sub_resource type="BoxMesh" id="arm_mesh"]
+material = SubResource("dark_stone")
+size = Vector3(0.5, 1.5, 0.5)
+
+[sub_resource type="BoxMesh" id="hand_mesh"]
+material = SubResource("stone")
+size = Vector3(0.75, 0.7, 0.75)
+
+[sub_resource type="CylinderMesh" id="line_mesh"]
+material = SubResource("line_mat")
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 8
+rings = 1
+
+[sub_resource type="SphereShape3D" id="clap_shape"]
+radius = 5.5
+
+[node name="Cairnguard" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 1
+floor_snap_length = 0.3
+script = ExtResource("1")
+tuning = ExtResource("3")
+telegraph_overlay = ExtResource("4")
+death_overlay = ExtResource("5")
+display_name = "Cairnguard"
+base_stats = ExtResource("2")
+aim_height = 2.0
+
+[node name="BodyShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+shape = SubResource("body_shape")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="LegL" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.65, 0)
+mesh = SubResource("leg_mesh")
+
+[node name="LegR" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.65, 0)
+mesh = SubResource("leg_mesh")
+
+[node name="Torso" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, 0)
+mesh = SubResource("torso_mesh")
+
+[node name="Head" type="Node3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, -0.15)
+
+[node name="HeadMesh" type="MeshInstance3D" parent="Model/Head"]
+mesh = SubResource("head_mesh")
+
+[node name="EyeMesh" type="MeshInstance3D" parent="Model/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.35)
+cast_shadow = 0
+mesh = SubResource("eye_mesh")
+
+[node name="Eye" type="Marker3D" parent="Model/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.6)
+
+[node name="ArmL" type="Node3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 2.6, 0)
+
+[node name="Arm" type="MeshInstance3D" parent="Model/ArmL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, 0)
+mesh = SubResource("arm_mesh")
+
+[node name="Hand" type="MeshInstance3D" parent="Model/ArmL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.7, 0)
+mesh = SubResource("hand_mesh")
+
+[node name="ArmR" type="Node3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 2.6, 0)
+
+[node name="Arm" type="MeshInstance3D" parent="Model/ArmR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, 0)
+mesh = SubResource("arm_mesh")
+
+[node name="Hand" type="MeshInstance3D" parent="Model/ArmR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.7, 0)
+mesh = SubResource("hand_mesh")
+
+[node name="Clap" type="Area3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="ClapShape" type="CollisionShape3D" parent="Model/Clap"]
+shape = SubResource("clap_shape")
+
+[node name="AimLine" type="Node3D" parent="."]
+top_level = true
+
+[node name="LineMesh" type="MeshInstance3D" parent="AimLine"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.5)
+cast_shadow = 0
+mesh = SubResource("line_mesh")
+
+[node name="NavigationAgent" type="NavigationAgent3D" parent="."]
+path_desired_distance = 1.0
+target_desired_distance = 1.0
