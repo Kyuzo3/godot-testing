@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ChestDef" format=3]
+
+[ext_resource type="Script" path="res://items/chest_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Sealed Strongbox"
+base_cost = 50
+common_weight = 0.0
+uncommon_weight = 80.0
+legendary_weight = 20.0

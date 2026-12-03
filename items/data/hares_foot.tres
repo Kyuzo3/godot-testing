@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="StatItem" format=3]
+
+[ext_resource type="Script" path="res://items/effects/stat_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+stat = &"move_speed"
+as_percent = true
+id = &"hares_foot"
+display_name = "Hare's Foot"
+description = "Move speed +14% (+14% per stack)."
+rarity = 0
+icon_color = Color(0.55, 0.85, 1, 1)
+icon_letter = "H"
+amount = 14.0
+amount_per_stack = 14.0

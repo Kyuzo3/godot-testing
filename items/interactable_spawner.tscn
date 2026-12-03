@@ -1,6 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://items/interactable_spawner.gd" id="1"]
+[ext_resource type="PackedScene" path="res://items/chest.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://items/large_chest.tscn" id="3"]
 
 [node name="InteractableSpawner" type="Node3D"]
 script = ExtResource("1")
+chest_scene = ExtResource("2")
+large_chest_scene = ExtResource("3")

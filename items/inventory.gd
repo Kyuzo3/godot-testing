@@ -1,3 +1,147 @@
 class_name Inventory
 extends Node
-## The items the hero carries and what they do. Not built yet: the items agent fills this in.
+## The items the hero carries and what they do. A child of the hero (hero/hero.tscn).
+## Counts items, calls each item's apply() when its count changes, and passes combat events
+## (Combat.hit_landed, Combat.actor_killed) to the items' hooks with their counts.
+##
+## Proc chains: hits made by items carry the ids of the items in their chain (DamageInfo meta
+## `proc_chain`), so an item never procs from a hit its own effect started, and proc coefficient 0
+## hits never proc anything (design/REFERENCE.md §7d).
+
+signal items_changed
+signal item_added(def: ItemDef, count: int)
+
+const CHAIN_META := &"proc_chain"
+const BONUS_META := &"damage_bonus"
+
+## The actor that carries the items (the hero).
+var owner_actor: Actor
+## Rolls for every chance-based item. Scenarios may seed it.
+var rng := RandomNumberGenerator.new()
+## Seconds since the owner last took damage. Items that wait for safety read it.
+var seconds_since_hurt: float = 0.0
+## Per-run item state, keyed by item id (buff stacks, timers). Defs are shared and hold none.
+var state: Dictionary = {}
+
+var _counts: Dictionary[StringName, int] = {}
+var _defs: Dictionary[StringName, ItemDef] = {}
+## Item ids in the order they were first picked up (the HUD strip shows them in this order).
+var _order: Array[StringName] = []
+
+
+func _ready() -> void:
+	owner_actor = get_parent() as Actor
+	if owner_actor == null:
+		push_error("[inventory] %s must be a child of an Actor" % get_path())
+		return
+	rng.randomize()
+	Combat.hit_landed.connect(_on_hit_landed)
+	Combat.actor_killed.connect(_on_actor_killed)
+	Log.info("inventory", "ready on %s, rng seed %d" % [owner_actor.display_name, rng.seed])
+
+
+## Adds `amount` copies of `def`, re-applies its effect and logs the new numbers.
+func add_item(def: ItemDef, amount: int = 1) -> void:
+	if def == null or def.id == &"":
+		push_error("[inventory] add_item got an item with no id")
+		return
+	if not _counts.has(def.id):
+		_order.append(def.id)
+		_defs[def.id] = def
+	_counts[def.id] = _counts.get(def.id, 0) + amount
+	var count := _counts[def.id]
+	def.apply(self, count)
+	var effect := def.effect_text(self, count)
+	Log.info("inventory", "item added: %s (%s) x%d%s" % [def.display_name, ItemDef.rarity_name(def.rarity), count, (": " + effect) if not effect.is_empty() else ""])
+	item_added.emit(def, count)
+	items_changed.emit()
+
+
+func count_of(id: StringName) -> int:
+	return _counts.get(id, 0)
+
+
+## Carried items in pickup order.
+func items() -> Array[ItemDef]:
+	var list: Array[ItemDef] = []
+	for id in _order:
+		list.append(_defs[id])
+	return list
+
+
+func total_items() -> int:
+	var total := 0
+	for count: int in _counts.values():
+		total += count
+	return total
+
+
+# --- Helpers for item effects ------------------------------------------------
+
+## Rolls a chance in percent, scaled by the hit's proc coefficient (§7d).
+func roll(chance_percent: float, proc: float = 1.0) -> bool:
+	return rng.randf() * 100.0 < chance_percent * proc
+
+
+## Item ids that led to this hit.
+func chain_of(info: DamageInfo) -> PackedStringArray:
+	return info.get_meta(CHAIN_META, PackedStringArray()) if info.has_meta(CHAIN_META) else PackedStringArray()
+
+
+## True when `def` may proc from this hit: it has a proc coefficient and `def` did not start it.
+func can_proc(def: ItemDef, info: DamageInfo) -> bool:
+	return info.proc_coefficient > 0.0 and not chain_of(info).has(String(def.id))
+
+
+## A hit made by an item: it keeps the trigger's crit (no new roll, §3) and extends the proc chain.
+## `parent` may be null for hits with no trigger (on-kill effects).
+func item_hit(def: ItemDef, parent: DamageInfo, amount: float, proc: float) -> DamageInfo:
+	var info := DamageInfo.new()
+	info.attacker = owner_actor
+	info.amount = amount
+	info.source = def.id
+	info.proc_coefficient = proc
+	var chain := PackedStringArray()
+	if parent != null:
+		info.crit = parent.crit
+		chain = chain_of(parent).duplicate()
+	chain.append(String(def.id))
+	info.set_meta(CHAIN_META, chain)
+	return info
+
+
+## The owner's damage stat, times the crit multiplier if `crit` (for "base damage" effects).
+func base_damage(crit: bool = false) -> float:
+	var stats := owner_actor.stats
+	return stats.value(Stats.DAMAGE) * (stats.value(Stats.CRIT_MULTIPLIER) if crit else 1.0)
+
+
+# --- Combat events -------------------------------------------------------------
+
+func _on_hit_landed(info: DamageInfo, victim: Actor, dealt: float) -> void:
+	if not is_instance_valid(owner_actor):
+		return
+	if victim == owner_actor:
+		seconds_since_hurt = 0.0
+		for def in items():
+			def.on_owner_hit(self, info, dealt, _counts[def.id])
+	elif info.attacker == owner_actor:
+		# A snapshot: item hits inside the loop fire hit_landed again.
+		for def in items():
+			def.on_hit(self, info, victim, dealt, _counts[def.id])
+
+
+func _on_actor_killed(info: DamageInfo, victim: Actor) -> void:
+	if not is_instance_valid(owner_actor) or info.attacker != owner_actor:
+		return
+	for def in items():
+		def.on_kill(self, info, victim, _counts[def.id])
+
+
+func _physics_process(delta: float) -> void:
+	if owner_actor == null or not owner_actor.alive:
+		return
+	seconds_since_hurt += delta
+	for def in items():
+		if def.wants_tick():
+			def.tick(self, delta, _counts[def.id])

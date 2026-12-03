@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemCatalog" format=3]
+
+[ext_resource type="Script" path="res://items/item_catalog.gd" id="1"]
+[ext_resource type="Script" path="res://items/item_def.gd" id="2"]
+[ext_resource type="Resource" path="res://items/data/taut_bowstring.tres" id="i1"]
+[ext_resource type="Resource" path="res://items/data/farsight_monocle.tres" id="i2"]
+[ext_resource type="Resource" path="res://items/data/hares_foot.tres" id="i3"]
+[ext_resource type="Resource" path="res://items/data/gull_plume.tres" id="i4"]
+
+[resource]
+script = ExtResource("1")
+items = Array[ExtResource("2")]([ExtResource("i1"), ExtResource("i2"), ExtResource("i3"), ExtResource("i4")])
