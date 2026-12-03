@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/people/professor.gd" id="1_drakv"]
+[ext_resource type="SpriteFrames" path="res://world/people/sprites/professor_frames.tres" id="2_htigl"]
+
+[node name="Professor" type="Node2D" unique_id=1312888799]
+script = ExtResource("1_drakv")
+later_lines = PackedStringArray()
+lines = PackedStringArray()
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=582955151]
+position = Vector2(0, -8)
+sprite_frames = ExtResource("2_htigl")
+animation = &"walk_down"
+centered = false

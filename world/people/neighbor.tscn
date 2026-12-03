@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/people/world_person.gd" id="1_ylkc3"]
+[ext_resource type="SpriteFrames" path="res://world/people/sprites/neighbor_frames.tres" id="2_wobqc"]
+
+[node name="Neighbor" type="Node2D" unique_id=1992538147]
+script = ExtResource("1_ylkc3")
+later_lines = PackedStringArray()
+lines = PackedStringArray()
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=183632473]
+position = Vector2(0, -8)
+sprite_frames = ExtResource("2_wobqc")
+animation = &"walk_down"
+centered = false

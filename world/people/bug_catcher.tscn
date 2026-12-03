@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/people/trainer.gd" id="1_yjgir"]
+[ext_resource type="SpriteFrames" path="res://world/people/sprites/bug_catcher_frames.tres" id="2_3pa0j"]
+[ext_resource type="Texture2D" path="res://world/objects/art/alert.png" id="3_u3oru"]
+
+[node name="BugCatcher" type="Node2D" unique_id=1872892735]
+script = ExtResource("1_yjgir")
+team_levels = PackedInt32Array()
+intro_lines = PackedStringArray()
+after_lines = PackedStringArray()
+later_lines = PackedStringArray()
+lines = PackedStringArray()
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=472892251]
+position = Vector2(0, -8)
+sprite_frames = ExtResource("2_3pa0j")
+animation = &"walk_down"
+centered = false
+
+[node name="Alert" type="Sprite2D" parent="." unique_id=214979242]
+visible = false
+position = Vector2(0, -26)
+texture = ExtResource("3_u3oru")
+centered = false

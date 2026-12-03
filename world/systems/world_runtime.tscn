@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/systems/world_runtime.gd" id="1_u3gjj"]
+
+[node name="WorldRuntime" type="Node" unique_id=1335492280]
+script = ExtResource("1_u3gjj")

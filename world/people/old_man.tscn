@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/people/gate_guard.gd" id="1_nmfvo"]
+[ext_resource type="SpriteFrames" path="res://world/people/sprites/old_man_frames.tres" id="2_a4j54"]
+
+[node name="OldMan" type="Node2D" unique_id=1755419751]
+script = ExtResource("1_nmfvo")
+stop_lines = PackedStringArray()
+later_lines = PackedStringArray()
+lines = PackedStringArray()
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1937821480]
+position = Vector2(0, -8)
+sprite_frames = ExtResource("2_a4j54")
+animation = &"walk_down"
+centered = false

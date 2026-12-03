@@ -5,7 +5,7 @@
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1")
-start_map = "res://tools/arena/arena_field.tscn"
+start_map = "res://world/maps/home_2f.tscn"
 
 [node name="MapHolder" type="Node2D" parent="."]
 

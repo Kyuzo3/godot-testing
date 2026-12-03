@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/objects/item_ball.gd" id="1_i1rl7"]
+[ext_resource type="Texture2D" path="res://world/objects/art/item_ball.png" id="2_ipnms"]
+
+[node name="ItemBall" type="Node2D" unique_id=909251102]
+script = ExtResource("1_i1rl7")
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=155264382]
+texture = ExtResource("2_ipnms")
+centered = false

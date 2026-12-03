@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/people/trainer.gd" id="1_cgtd4"]
+[ext_resource type="SpriteFrames" path="res://world/people/sprites/lass_frames.tres" id="2_f0g6o"]
+[ext_resource type="Texture2D" path="res://world/objects/art/alert.png" id="3_1qalx"]
+
+[node name="Lass" type="Node2D" unique_id=880986340]
+script = ExtResource("1_cgtd4")
+team_levels = PackedInt32Array()
+intro_lines = PackedStringArray()
+after_lines = PackedStringArray()
+later_lines = PackedStringArray()
+lines = PackedStringArray()
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=236162341]
+position = Vector2(0, -8)
+sprite_frames = ExtResource("2_f0g6o")
+animation = &"walk_down"
+centered = false
+
+[node name="Alert" type="Sprite2D" parent="." unique_id=1851385236]
+visible = false
+position = Vector2(0, -26)
+texture = ExtResource("3_1qalx")
+centered = false
