@@ -100,11 +100,11 @@ func run() -> void:
 	check(battles.is_empty(), "Tobin doesn't battle again")
 
 	step("a wild encounter in the grass")
+	await walk_to(Vector2i(12, 25))
 	table.rate = 100
 	table.gate_percent = 100
 	table.safe_steps = 0
 	battles.clear()
-	await walk_to(Vector2i(12, 25))
 	await walk(Vector2i.RIGHT, 1)
 	await wait_free(20)
 	check(battles.size() == 1 and battles[0].kind == BattleRequest.Kind.WILD, "wild battle: %s" % [battles.map(func(r: BattleRequest) -> String: return r.describe())])

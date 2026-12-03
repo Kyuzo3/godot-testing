@@ -352,35 +352,40 @@ func _ledge(left_end: bool, right_end: bool) -> void:
 	# The drop: a lit lip, then a cliff face down to the lower grass.
 	var x0 := 2 if left_end else 0
 	var x1 := 14 if right_end else T
-	_hline(x0, 8, x1 - x0, CLIFF_LIGHT)
-	_rect(x0, 9, x1 - x0, 4, CLIFF)
+	_hline(x0, 5, x1 - x0, GRASS_LIGHT)
+	_hline(x0, 6, x1 - x0, CLIFF_LIGHT)
+	_hline(x0, 7, x1 - x0, CLIFF_LIGHT)
+	_rect(x0, 8, x1 - x0, 5, CLIFF)
 	for x in range(x0, x1):
 		if x % 4 == 1:
-			_vline(x, 10, 3, CLIFF_DARK)
+			_vline(x, 9, 3, CLIFF_DARK)
+		if x % 4 == 3:
+			_px(x, 8, CLIFF_LIGHT)
 	_hline(x0, 13, x1 - x0, CLIFF_DARK)
-	_hline(x0, 14, x1 - x0, GRASS_DARK)
+	_hline(x0, 14, x1 - x0, DARK_LINE)
+	_hline(x0, 15, x1 - x0, GRASS_DARK)
 	if left_end:
-		_vline(1, 9, 5, CLIFF_DARK)
+		_vline(1, 6, 9, DARK_LINE)
 	if right_end:
-		_vline(14, 9, 5, CLIFF_DARK)
+		_vline(14, 6, 9, DARK_LINE)
 
 
 func _fence(left_end: bool, right_end: bool) -> void:
 	# Two rails and posts; ends get a single post at the end.
-	for x in T:
+	var x0 := 2 if left_end else 0
+	var x1 := 14 if right_end else T
+	for x in range(x0, x1):
 		_px(x, 6, WHITE)
 		_px(x, 7, Color("c8c8c0"))
 		_px(x, 11, WHITE)
 		_px(x, 12, Color("c8c8c0"))
-	for post: int in [1, 9]:
-		if (left_end and post == 9) or (right_end and post == 1):
-			continue
-		_rect(post, 3, 4, 11, WHITE)
-		_vline(post + 3, 3, 11, Color("c8c8c0"))
-	if left_end:
-		_rect(0, 0, 3, T, Color(0, 0, 0, 0))
+	var posts: Array[int] = [2, 10]
 	if right_end:
-		_rect(13, 0, 3, T, Color(0, 0, 0, 0))
+		posts = [2, 10]
+	for post in posts:
+		_rect(post, 3, 3, 11, WHITE)
+		_vline(post + 2, 3, 11, Color("c8c8c0"))
+		_px(post + 1, 2, WHITE)
 	outline(_img, Color("707078"))
 
 

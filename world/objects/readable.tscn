@@ -2,6 +2,6 @@
 
 [ext_resource type="Script" path="res://world/objects/world_sign.gd" id="1_fvqdx"]
 
-[node name="Readable" type="Node2D" unique_id=1807002212]
+[node name="Readable" type="Node2D" unique_id=708377716]
 script = ExtResource("1_fvqdx")
 lines = PackedStringArray()

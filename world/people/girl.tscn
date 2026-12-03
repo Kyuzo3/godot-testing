@@ -3,12 +3,12 @@
 [ext_resource type="Script" path="res://world/people/world_person.gd" id="1_jcqbc"]
 [ext_resource type="SpriteFrames" path="res://world/people/sprites/girl_frames.tres" id="2_lutsx"]
 
-[node name="Girl" type="Node2D" unique_id=491752734]
+[node name="Girl" type="Node2D" unique_id=589605759]
 script = ExtResource("1_jcqbc")
 later_lines = PackedStringArray()
 lines = PackedStringArray()
 
-[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=542843296]
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=716439224]
 position = Vector2(0, -8)
 sprite_frames = ExtResource("2_lutsx")
 animation = &"walk_down"

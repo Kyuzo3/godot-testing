@@ -19,6 +19,8 @@ const TYPE_COLORS := {
 
 var creature: Creature
 var _player_was_moving: bool = false
+## Where the player last stood still: the tile the partner moves to when the player steps off it.
+var _rest_cell: Vector2i = Vector2i(-9999, -9999)
 var _tween: Tween
 var _bob_time: float = 0.0
 var _flip: bool = false
@@ -49,7 +51,9 @@ func _process(delta: float) -> void:
 	var player := World.player
 	if player == null or creature == null:
 		return
-	if player.moving and not _player_was_moving:
+	if not player.moving:
+		_rest_cell = player.cell()
+	elif not _player_was_moving:
 		_follow(player)
 	_player_was_moving = player.moving
 	# Hidden while sharing the player's tile (just arrived on a map with no room behind).
@@ -61,7 +65,7 @@ func _process(delta: float) -> void:
 
 ## The player just started a step: walk to the tile it is leaving, taking as long as it does.
 func _follow(player: Player) -> void:
-	var from := Vector2i((player.position / TILE).round())
+	var from := _rest_cell if _rest_cell.x > -9999 else Vector2i((player.position / TILE).round())
 	if from == cell():
 		return
 	var map := World.map

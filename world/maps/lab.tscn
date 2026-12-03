@@ -18,38 +18,38 @@
 [ext_resource type="PackedScene" path="res://world/people/rival.tscn" id="16_dndn0"]
 [ext_resource type="Script" path="res://world/people/rival.gd" id="17_0wuou"]
 
-[node name="LindenLab" type="Node2D" unique_id=604165961]
+[node name="LindenLab" type="Node2D" unique_id=1810461667]
 script = ExtResource("1_232lp")
 map_name = "Linden Lab"
 music = &"lab"
 
-[node name="Ground" type="TileMapLayer" parent="." unique_id=100416892]
+[node name="Ground" type="TileMapLayer" parent="." unique_id=1499898642]
 tile_map_data = PackedByteArray("AAAAAAAAAQAAAAAAAAABAAAAAQAEAAAAAAACAAAAAQAEAAAAAAADAAAAAQAEAAAAAAAEAAAAAQAEAAAAAAAFAAAAAQAEAAAAAAAGAAAAAQAEAAAAAAAHAAAAAQAEAAAAAAAIAAAAAQAEAAAAAAAJAAAAAQAEAAAAAAAKAAAAAQAEAAAAAAALAAAAAQAEAAAAAAAMAAAAAQAEAAAAAAANAAAAAQAEAAAAAAAOAAAAAQAAAAAAAAAPAAAAAQAAAAAAAAAAAAEAAQAAAAAAAAABAAEAAQAFAAAAAAACAAEAAQAFAAAAAAADAAEAAQAFAAAAAAAEAAEAAQAFAAAAAAAFAAEAAQAGAAAAAAAGAAEAAQAFAAAAAAAHAAEAAQAFAAAAAAAIAAEAAQAFAAAAAAAJAAEAAQAGAAAAAAAKAAEAAQAFAAAAAAALAAEAAQAFAAAAAAAMAAEAAQAFAAAAAAANAAEAAQAFAAAAAAAOAAEAAQAAAAAAAAAPAAEAAQAAAAAAAAAAAAIAAQAAAAAAAAABAAIAAQAIAAAAAAACAAIAAQAIAAAAAAADAAIAAQAIAAAAAAAEAAIAAQAIAAAAAAAFAAIAAQAIAAAAAAAGAAIAAQAIAAAAAAAHAAIAAQAIAAAAAAAIAAIAAQAIAAAAAAAJAAIAAQAIAAAAAAAKAAIAAQAIAAAAAAALAAIAAQAIAAAAAAAMAAIAAQAIAAAAAAANAAIAAQAIAAAAAAAOAAIAAQAAAAAAAAAPAAIAAQAAAAAAAAAAAAMAAQAAAAAAAAABAAMAAQAIAAAAAAACAAMAAQAIAAAAAAADAAMAAQAIAAAAAAAEAAMAAQAIAAAAAAAFAAMAAQAIAAAAAAAGAAMAAQAIAAAAAAAHAAMAAQAIAAAAAAAIAAMAAQAIAAAAAAAJAAMAAQAIAAAAAAAKAAMAAQAIAAAAAAALAAMAAQAIAAAAAAAMAAMAAQAIAAAAAAANAAMAAQAIAAAAAAAOAAMAAQAAAAAAAAAPAAMAAQAAAAAAAAAAAAQAAQAAAAAAAAABAAQAAQAIAAAAAAACAAQAAQAIAAAAAAADAAQAAQAIAAAAAAAEAAQAAQAIAAAAAAAFAAQAAQAIAAAAAAAGAAQAAQAIAAAAAAAHAAQAAQAIAAAAAAAIAAQAAQAIAAAAAAAJAAQAAQAIAAAAAAAKAAQAAQAIAAAAAAALAAQAAQAIAAAAAAAMAAQAAQAIAAAAAAANAAQAAQAIAAAAAAAOAAQAAQAAAAAAAAAPAAQAAQAAAAAAAAAAAAUAAQAAAAAAAAABAAUAAQAIAAAAAAACAAUAAQAIAAAAAAADAAUAAQAIAAAAAAAEAAUAAQAIAAAAAAAFAAUAAQAIAAAAAAAGAAUAAQAIAAAAAAAHAAUAAQAIAAAAAAAIAAUAAQAIAAAAAAAJAAUAAQAIAAAAAAAKAAUAAQAIAAAAAAALAAUAAQAIAAAAAAAMAAUAAQAIAAAAAAANAAUAAQAIAAAAAAAOAAUAAQAAAAAAAAAPAAUAAQAAAAAAAAAAAAYAAQAAAAAAAAABAAYAAQAIAAAAAAACAAYAAQAIAAAAAAADAAYAAQAIAAAAAAAEAAYAAQAIAAAAAAAFAAYAAQAIAAAAAAAGAAYAAQAIAAAAAAAHAAYAAQAIAAAAAAAIAAYAAQAIAAAAAAAJAAYAAQAIAAAAAAAKAAYAAQAIAAAAAAALAAYAAQAIAAAAAAAMAAYAAQAIAAAAAAANAAYAAQAIAAAAAAAOAAYAAQAAAAAAAAAPAAYAAQAAAAAAAAAAAAcAAQAAAAAAAAABAAcAAQAIAAAAAAACAAcAAQAIAAAAAAADAAcAAQAIAAAAAAAEAAcAAQAIAAAAAAAFAAcAAQAIAAAAAAAGAAcAAQAIAAAAAAAHAAcAAQAIAAAAAAAIAAcAAQAIAAAAAAAJAAcAAQAIAAAAAAAKAAcAAQAIAAAAAAALAAcAAQAIAAAAAAAMAAcAAQAIAAAAAAANAAcAAQAIAAAAAAAOAAcAAQAAAAAAAAAPAAcAAQAAAAAAAAAAAAgAAQAAAAAAAAABAAgAAQAIAAAAAAACAAgAAQAIAAAAAAADAAgAAQAIAAAAAAAEAAgAAQAIAAAAAAAFAAgAAQAIAAAAAAAGAAgAAQAIAAAAAAAHAAgAAQAIAAAAAAAIAAgAAQAIAAAAAAAJAAgAAQAIAAAAAAAKAAgAAQAIAAAAAAALAAgAAQAIAAAAAAAMAAgAAQAIAAAAAAANAAgAAQAIAAAAAAAOAAgAAQAAAAAAAAAPAAgAAQAAAAAAAAAAAAkAAQAAAAAAAAABAAkAAQAIAAAAAAACAAkAAQAIAAAAAAADAAkAAQAIAAAAAAAEAAkAAQAIAAAAAAAFAAkAAQAIAAAAAAAGAAkAAQAIAAAAAAAHAAkAAQAIAAAAAAAIAAkAAQAIAAAAAAAJAAkAAQAIAAAAAAAKAAkAAQAIAAAAAAALAAkAAQAIAAAAAAAMAAkAAQAIAAAAAAANAAkAAQAIAAAAAAAOAAkAAQAAAAAAAAAPAAkAAQAAAAAAAAAAAAoAAQAAAAAAAAABAAoAAQAAAAAAAAACAAoAAQAAAAAAAAADAAoAAQAAAAAAAAAEAAoAAQAAAAAAAAAFAAoAAQAAAAAAAAAGAAoAAQAAAAAAAAAHAAoAAQAIAAAAAAAIAAoAAQAAAAAAAAAJAAoAAQAAAAAAAAAKAAoAAQAAAAAAAAALAAoAAQAAAAAAAAAMAAoAAQAAAAAAAAANAAoAAQAAAAAAAAAOAAoAAQAAAAAAAAAPAAoAAQAAAAAAAAAAAAsAAQAAAAAAAAABAAsAAQAAAAAAAAACAAsAAQAAAAAAAAADAAsAAQAAAAAAAAAEAAsAAQAAAAAAAAAFAAsAAQAAAAAAAAAGAAsAAQAAAAAAAAAHAAsAAQAAAAAAAAAIAAsAAQAAAAAAAAAJAAsAAQAAAAAAAAAKAAsAAQAAAAAAAAALAAsAAQAAAAAAAAAMAAsAAQAAAAAAAAANAAsAAQAAAAAAAAAOAAsAAQAAAAAAAAAPAAsAAQAAAAAAAAA=")
 tile_set = ExtResource("2_bxy4i")
 
-[node name="Decor" type="TileMapLayer" parent="." unique_id=1651573671]
+[node name="Decor" type="TileMapLayer" parent="." unique_id=227885970]
 tile_map_data = PackedByteArray("AAACAAEAAQAHAAEAAAADAAEAAQAHAAEAAAAMAAEAAQAHAAEAAAANAAEAAQAHAAEAAAACAAIAAQAIAAEAAAADAAIAAQAIAAEAAAAFAAIAAQAOAAEAAAAGAAIAAQAOAAEAAAAIAAIAAQAPAAEAAAALAAIAAQADAAIAAAAMAAIAAQAIAAEAAAANAAIAAQAIAAEAAAAGAAUAAQAAAAIAAAAHAAUAAQABAAIAAAAIAAUAAQACAAIAAAACAAcAAQAAAAIAAAADAAcAAQACAAIAAAALAAcAAQABAAEAAAACAAgAAQAAAAIAAAADAAgAAQACAAIAAAAHAAoAAQAKAAAAAAA=")
 tile_set = ExtResource("2_bxy4i")
 
-[node name="Spawns" type="Node2D" parent="." unique_id=632517494]
+[node name="Spawns" type="Node2D" parent="." unique_id=1087332386]
 
-[node name="FromTown" type="Marker2D" parent="Spawns" unique_id=719519285 groups=["spawn"]]
+[node name="FromTown" type="Marker2D" parent="Spawns" unique_id=1707989620 groups=["spawn"]]
 position = Vector2(112, 144)
 
-[node name="Heal" type="Marker2D" parent="Spawns" unique_id=2129411880 groups=["spawn"]]
+[node name="Heal" type="Marker2D" parent="Spawns" unique_id=1124876474 groups=["spawn"]]
 position = Vector2(128, 48)
 
-[node name="Warps" type="Node2D" parent="." unique_id=821580470]
+[node name="Warps" type="Node2D" parent="." unique_id=1358465525]
 
-[node name="Exit" type="Node2D" parent="Warps" unique_id=1264987009]
+[node name="Exit" type="Node2D" parent="Warps" unique_id=1173740396]
 position = Vector2(112, 160)
 script = ExtResource("3_ukmu6")
 target_map = "res://world/maps/fernhollow.tscn"
 target_spawn = &"FromLab"
 
-[node name="Zones" type="Node2D" parent="." unique_id=1440399925]
+[node name="Zones" type="Node2D" parent="." unique_id=887033296]
 
-[node name="RivalAtTheDoor" type="Node2D" parent="Zones" unique_id=1401173766 instance=ExtResource("4_8alxa")]
+[node name="RivalAtTheDoor" type="Node2D" parent="Zones" unique_id=823441650 instance=ExtResource("4_8alxa")]
 position = Vector2(16, 128)
 script = ExtResource("5_616pu")
 size_tiles = Vector2i(13, 1)
@@ -58,64 +58,64 @@ skip_flag = &"rival_battled"
 target = NodePath("../../People/Rival")
 method = &"challenge"
 
-[node name="Objects" type="Node2D" parent="." unique_id=1883219506]
+[node name="Objects" type="Node2D" parent="." unique_id=456211484]
 
-[node name="CapsuleLeafawn" type="Node2D" parent="Objects" unique_id=956465379 instance=ExtResource("6_6iq8n")]
+[node name="CapsuleLeafawn" type="Node2D" parent="Objects" unique_id=459263948 instance=ExtResource("6_6iq8n")]
 position = Vector2(96, 80)
 script = ExtResource("7_tsp3y")
 
-[node name="CapsuleEmberkit" type="Node2D" parent="Objects" unique_id=1196530740 instance=ExtResource("6_6iq8n")]
+[node name="CapsuleEmberkit" type="Node2D" parent="Objects" unique_id=1672672032 instance=ExtResource("6_6iq8n")]
 position = Vector2(112, 80)
 script = ExtResource("7_tsp3y")
 species_id = &"emberkit"
 type_word = "fire"
 
-[node name="CapsuleRipplet" type="Node2D" parent="Objects" unique_id=2113007588 instance=ExtResource("6_6iq8n")]
+[node name="CapsuleRipplet" type="Node2D" parent="Objects" unique_id=559624682 instance=ExtResource("6_6iq8n")]
 position = Vector2(128, 80)
 script = ExtResource("7_tsp3y")
 species_id = &"ripplet"
 type_word = "water"
 
-[node name="RestoreMachine" type="Node2D" parent="Objects" unique_id=238446403 instance=ExtResource("8_r8h43")]
+[node name="RestoreMachine" type="Node2D" parent="Objects" unique_id=2099976865 instance=ExtResource("8_r8h43")]
 position = Vector2(128, 32)
 script = ExtResource("9_wm8mm")
 heal_map = "res://world/maps/lab.tscn"
 lines = PackedStringArray("The restoration machine hums softly...")
 
-[node name="Machine" type="Node2D" parent="Objects" unique_id=1807002212 instance=ExtResource("10_msm6b")]
+[node name="Machine" type="Node2D" parent="Objects" unique_id=708377716 instance=ExtResource("10_msm6b")]
 position = Vector2(80, 32)
 script = ExtResource("11_quqo6")
 lines = PackedStringArray("A big research machine. Its screen is full of habitat maps.")
 
-[node name="Machine2" type="Node2D" parent="Objects" unique_id=24369402 instance=ExtResource("10_msm6b")]
+[node name="Machine2" type="Node2D" parent="Objects" unique_id=1018875735 instance=ExtResource("10_msm6b")]
 position = Vector2(96, 32)
 script = ExtResource("11_quqo6")
 lines = PackedStringArray("Lights blink in a pattern. It\'s analyzing creature calls.")
 
-[node name="LabPC" type="Node2D" parent="Objects" unique_id=244750131 instance=ExtResource("10_msm6b")]
+[node name="LabPC" type="Node2D" parent="Objects" unique_id=724261831 instance=ExtResource("10_msm6b")]
 position = Vector2(176, 32)
 script = ExtResource("11_quqo6")
 lines = PackedStringArray("PROF. LINDEN\'s notes: \"Bond grows fastest when a partner walks beside you.\"")
 
-[node name="Shelf" type="Node2D" parent="Objects" unique_id=1768745612 instance=ExtResource("10_msm6b")]
+[node name="Shelf" type="Node2D" parent="Objects" unique_id=68454175 instance=ExtResource("10_msm6b")]
 position = Vector2(32, 32)
 script = ExtResource("11_quqo6")
 lines = PackedStringArray("Thick books on creature habitats and behavior.")
 
-[node name="Shelf2" type="Node2D" parent="Objects" unique_id=687610134 instance=ExtResource("10_msm6b")]
+[node name="Shelf2" type="Node2D" parent="Objects" unique_id=1452444125 instance=ExtResource("10_msm6b")]
 position = Vector2(192, 32)
 script = ExtResource("11_quqo6")
 lines = PackedStringArray("\"Grass, Fire and Water: The Three-Way Balance\" by Prof. Linden.")
 
-[node name="People" type="Node2D" parent="." unique_id=1269377441]
+[node name="People" type="Node2D" parent="." unique_id=728728429]
 
-[node name="ProfLinden" type="Node2D" parent="People" unique_id=1312888799 instance=ExtResource("12_s8g0m")]
+[node name="ProfLinden" type="Node2D" parent="People" unique_id=911908038 instance=ExtResource("12_s8g0m")]
 position = Vector2(112, 48)
 script = ExtResource("13_sdwh0")
 later_lines = PackedStringArray()
 lines = PackedStringArray()
 
-[node name="AidePip" type="Node2D" parent="People" unique_id=628035016 instance=ExtResource("14_63vvn")]
+[node name="AidePip" type="Node2D" parent="People" unique_id=2110671469 instance=ExtResource("14_63vvn")]
 position = Vector2(160, 112)
 script = ExtResource("15_7ilpi")
 later_flag = &"got_starter"
@@ -123,7 +123,7 @@ later_lines = PackedStringArray("AIDE PIP: Wild creatures hide in tall grass. Wa
 lines = PackedStringArray("AIDE PIP: The professor has been looking forward to this all week!", "AIDE PIP: Go on, talk to him.")
 facing = 2
 
-[node name="Rival" type="Node2D" parent="People" unique_id=467623636 instance=ExtResource("16_dndn0")]
+[node name="Rival" type="Node2D" parent="People" unique_id=774700131 instance=ExtResource("16_dndn0")]
 position = Vector2(80, 144)
 script = ExtResource("17_0wuou")
 exit_cell = Vector2i(7, 10)

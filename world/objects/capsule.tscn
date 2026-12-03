@@ -3,9 +3,9 @@
 [ext_resource type="Script" path="res://world/objects/starter_capsule.gd" id="1_50m0r"]
 [ext_resource type="Texture2D" path="res://world/objects/art/capsule.png" id="2_17sm7"]
 
-[node name="Capsule" type="Node2D" unique_id=956465379]
+[node name="Capsule" type="Node2D" unique_id=459263948]
 script = ExtResource("1_50m0r")
 
-[node name="Sprite" type="Sprite2D" parent="." unique_id=544366300]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=632413109]
 texture = ExtResource("2_17sm7")
 centered = false
