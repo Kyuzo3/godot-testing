@@ -1,6 +1,361 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/hud.gd" id="1"]
+[ext_resource type="Resource" path="res://ui/hud_tuning.tres" id="2"]
+[ext_resource type="Resource" path="res://items/item_catalog.tres" id="3"]
+[ext_resource type="Theme" path="res://ui/hud_theme.tres" id="4"]
+[ext_resource type="Script" path="res://ui/crosshair.gd" id="5"]
+[ext_resource type="Script" path="res://ui/lock_marker.gd" id="6"]
+[ext_resource type="Script" path="res://ui/skill_icon.gd" id="7"]
+
+[sub_resource type="StyleBoxFlat" id="bar_back"]
+bg_color = Color(0.05, 0.05, 0.07, 0.8)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0, 0, 0.9)
+
+[sub_resource type="StyleBoxFlat" id="health_fill"]
+bg_color = Color(0.35, 0.85, 0.35, 1)
+
+[sub_resource type="StyleBoxFlat" id="xp_fill"]
+bg_color = Color(0.4, 0.75, 1, 1)
+
+[sub_resource type="StyleBoxFlat" id="tier_fill"]
+bg_color = Color(1, 0.7, 0.3, 1)
+
+[sub_resource type="StyleBoxFlat" id="boss_fill"]
+bg_color = Color(0.85, 0.15, 0.2, 1)
 
 [node name="Hud" type="CanvasLayer"]
 script = ExtResource("1")
+tuning = ExtResource("2")
+catalog = ExtResource("3")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("4")
+
+[node name="DamageNumbers" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Crosshair" type="Control" parent="Root"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5")
+
+[node name="LockMarker" type="Control" parent="Root"]
+visible = false
+layout_mode = 1
+offset_right = 48.0
+offset_bottom = 48.0
+mouse_filter = 2
+script = ExtResource("6")
+
+[node name="InteractPrompt" type="Label" parent="Root"]
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.62
+anchor_right = 0.5
+anchor_bottom = 0.62
+offset_left = -320.0
+offset_top = -18.0
+offset_right = 320.0
+offset_bottom = 18.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 24
+text = "[E] Open"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TopLeft" type="VBoxContainer" parent="Root"]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 18.0
+offset_right = 324.0
+offset_bottom = 70.0
+mouse_filter = 2
+
+[node name="GoldLabel" type="Label" parent="Root/TopLeft"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_font_sizes/font_size = 30
+text = "$0"
+
+[node name="ItemStrip" type="HFlowContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.22
+anchor_right = 0.78
+offset_top = 16.0
+offset_bottom = 100.0
+grow_horizontal = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="BossBar" type="VBoxContainer" parent="Root"]
+visible = false
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.3
+anchor_right = 0.7
+offset_top = 110.0
+offset_bottom = 170.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="BossName" type="Label" parent="Root/BossBar"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Boss"
+horizontal_alignment = 1
+
+[node name="BossHealth" type="ProgressBar" parent="Root/BossBar"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("bar_back")
+theme_override_styles/fill = SubResource("boss_fill")
+value = 100.0
+show_percentage = false
+
+[node name="BossHealthLabel" type="Label" parent="Root/BossBar/BossHealth"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TopRight" type="VBoxContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -320.0
+offset_top = 18.0
+offset_right = -24.0
+offset_bottom = 200.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="TimerLabel" type="Label" parent="Root/TopRight"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "00:00"
+horizontal_alignment = 2
+
+[node name="TierLabel" type="Label" parent="Root/TopRight"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.75, 0.4, 1)
+text = "Easy"
+horizontal_alignment = 2
+
+[node name="TierBar" type="ProgressBar" parent="Root/TopRight"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("bar_back")
+theme_override_styles/fill = SubResource("tier_fill")
+max_value = 1.0
+step = 0.001
+show_percentage = false
+
+[node name="ObjectiveHeader" type="Label" parent="Root/TopRight"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.8, 0.85, 1)
+theme_override_font_sizes/font_size = 15
+text = "OBJECTIVE"
+horizontal_alignment = 2
+
+[node name="ObjectiveLabel" type="Label" parent="Root/TopRight"]
+layout_mode = 2
+text = "..."
+horizontal_alignment = 2
+autowrap_mode = 3
+
+[node name="BottomLeft" type="VBoxContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -96.0
+offset_right = 444.0
+offset_bottom = -24.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="LevelRow" type="HBoxContainer" parent="Root/BottomLeft"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="LevelLabel" type="Label" parent="Root/BottomLeft/LevelRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "LV 1"
+
+[node name="XPBar" type="ProgressBar" parent="Root/BottomLeft/LevelRow"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = SubResource("bar_back")
+theme_override_styles/fill = SubResource("xp_fill")
+show_percentage = false
+
+[node name="HealthBar" type="ProgressBar" parent="Root/BottomLeft"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("bar_back")
+theme_override_styles/fill = SubResource("health_fill")
+value = 100.0
+show_percentage = false
+
+[node name="HealthLabel" type="Label" parent="Root/BottomLeft/HealthBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 18
+text = "0 / 0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SkillBar" type="HBoxContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -340.0
+offset_top = -118.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 2
+
+[node name="Primary" type="Control" parent="Root/SkillBar"]
+custom_minimum_size = Vector2(64, 94)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("7")
+
+[node name="Secondary" type="Control" parent="Root/SkillBar"]
+custom_minimum_size = Vector2(64, 94)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("7")
+
+[node name="Utility" type="Control" parent="Root/SkillBar"]
+custom_minimum_size = Vector2(64, 94)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("7")
+
+[node name="Special" type="Control" parent="Root/SkillBar"]
+custom_minimum_size = Vector2(64, 94)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("7")
+
+[node name="RunEnd" type="Control" parent="Root"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Root/RunEnd"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Center" type="CenterContainer" parent="Root/RunEnd"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Root/RunEnd/Center"]
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="Root/RunEnd/Center/Panel"]
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Root/RunEnd/Center/Panel/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "Run over"
+horizontal_alignment = 1
+
+[node name="Summary" type="Label" parent="Root/RunEnd/Center/Panel/Box"]
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="ItemsHeader" type="Label" parent="Root/RunEnd/Center/Panel/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.8, 0.85, 1)
+theme_override_font_sizes/font_size = 16
+text = "CARRIED"
+horizontal_alignment = 1
+
+[node name="Items" type="HFlowContainer" parent="Root/RunEnd/Center/Panel/Box"]
+layout_mode = 2
+alignment = 1
+
+[node name="Hint" type="Label" parent="Root/RunEnd/Center/Panel/Box"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+text = "Press Enter to try again"
+horizontal_alignment = 1

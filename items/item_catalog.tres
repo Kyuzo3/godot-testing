@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemCatalog" format=3]
+
+[ext_resource type="Script" path="res://items/item_catalog.gd" id="1"]
+[ext_resource type="Script" path="res://items/item_def.gd" id="2"]
+[ext_resource type="Resource" path="res://items/data/taut_bowstring.tres" id="i1"]
+[ext_resource type="Resource" path="res://items/data/farsight_monocle.tres" id="i2"]
+[ext_resource type="Resource" path="res://items/data/hares_foot.tres" id="i3"]
+[ext_resource type="Resource" path="res://items/data/lucky_button.tres" id="i4"]
+[ext_resource type="Resource" path="res://items/data/splitting_wedge.tres" id="i5"]
+[ext_resource type="Resource" path="res://items/data/thorn_barb.tres" id="i6"]
+[ext_resource type="Resource" path="res://items/data/clinging_charge.tres" id="i7"]
+[ext_resource type="Resource" path="res://items/data/hunters_trophy.tres" id="i8"]
+[ext_resource type="Resource" path="res://items/data/pitch_jar.tres" id="i9"]
+[ext_resource type="Resource" path="res://items/data/colossus_bane.tres" id="i10"]
+[ext_resource type="Resource" path="res://items/data/ember_prism.tres" id="i11"]
+[ext_resource type="Resource" path="res://items/data/resting_moss.tres" id="i12"]
+[ext_resource type="Resource" path="res://items/data/gull_plume.tres" id="i13"]
+[ext_resource type="Resource" path="res://items/data/storm_lyre.tres" id="i14"]
+[ext_resource type="Resource" path="res://items/data/seeker_pod.tres" id="i15"]
+[ext_resource type="Resource" path="res://items/data/bloodthirst_hook.tres" id="i16"]
+[ext_resource type="Resource" path="res://items/data/leech_vine.tres" id="i17"]
+[ext_resource type="Resource" path="res://items/data/frenzy_totem.tres" id="i18"]
+
+[resource]
+script = ExtResource("1")
+items = Array[ExtResource("2")]([ExtResource("i1"), ExtResource("i2"), ExtResource("i3"), ExtResource("i4"), ExtResource("i5"), ExtResource("i6"), ExtResource("i7"), ExtResource("i8"), ExtResource("i9"), ExtResource("i10"), ExtResource("i11"), ExtResource("i12"), ExtResource("i13"), ExtResource("i14"), ExtResource("i15"), ExtResource("i16"), ExtResource("i17"), ExtResource("i18")])

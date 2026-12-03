@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="StatItem" format=3]
+
+[ext_resource type="Script" path="res://items/effects/stat_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+stat = &"attack_speed"
+as_percent = true
+id = &"taut_bowstring"
+display_name = "Taut Bowstring"
+description = "Attack speed +15% (+15% per stack)."
+rarity = 0
+icon_color = Color(0.95, 0.8, 0.35, 1)
+icon_letter = "B"
+amount = 15.0
+amount_per_stack = 15.0

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BleedItem" format=3]
+
+[ext_resource type="Script" path="res://items/effects/bleed_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+total_damage = 2.4
+duration = 3.0
+tick_interval = 0.25
+id = &"thorn_barb"
+display_name = "Thorn Barb"
+description = "10% chance on hit to bleed the enemy for 240% damage (+10% chance per stack)."
+rarity = 0
+icon_color = Color(0.75, 0.15, 0.2, 1)
+icon_letter = "T"
+stacking = 0
+amount = 10.0
+amount_per_stack = 10.0

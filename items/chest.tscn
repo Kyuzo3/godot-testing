@@ -1,0 +1,84 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://items/chest.gd" id="1"]
+[ext_resource type="Resource" path="res://items/data/small_chest.tres" id="2"]
+[ext_resource type="Resource" path="res://items/item_catalog.tres" id="3"]
+[ext_resource type="PackedScene" path="res://items/pickup.tscn" id="4"]
+
+[sub_resource type="BoxShape3D" id="interact_shape"]
+size = Vector3(3.7, 2.5, 3.3)
+
+[sub_resource type="BoxShape3D" id="body_shape"]
+size = Vector3(1.2, 0.81, 0.8)
+
+[sub_resource type="StandardMaterial3D" id="body_mat"]
+albedo_color = Color(0.22, 0.35, 0.38, 1)
+metallic = 0.4
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="trim_mat"]
+albedo_color = Color(0.85, 0.65, 0.25, 1)
+metallic = 0.8
+roughness = 0.3
+emission_enabled = true
+emission = Color(0.85, 0.65, 0.25, 1)
+emission_energy_multiplier = 0.4
+
+[sub_resource type="BoxMesh" id="base_mesh"]
+material = SubResource("body_mat")
+size = Vector3(1.2, 0.6, 0.8)
+
+[sub_resource type="BoxMesh" id="lid_mesh"]
+material = SubResource("body_mat")
+size = Vector3(1.26, 0.21, 0.86)
+
+[sub_resource type="BoxMesh" id="band_mesh"]
+material = SubResource("trim_mat")
+size = Vector3(1.28, 0.08, 0.88)
+
+[sub_resource type="BoxMesh" id="lock_mesh"]
+material = SubResource("trim_mat")
+size = Vector3(0.22, 0.26, 0.08)
+
+[node name="Chest" type="Area3D"]
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+script = ExtResource("1")
+def = ExtResource("2")
+catalog = ExtResource("3")
+pickup_scene = ExtResource("4")
+prompt = "Open"
+
+[node name="InteractShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0)
+shape = SubResource("interact_shape")
+
+[node name="Body" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="BodyShape" type="CollisionShape3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.405, 0)
+shape = SubResource("body_shape")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="Base" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+mesh = SubResource("base_mesh")
+
+[node name="Band" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+mesh = SubResource("band_mesh")
+
+[node name="Lid" type="Node3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0.43)
+
+[node name="LidMesh" type="MeshInstance3D" parent="Model/Lid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.105, -0.43)
+mesh = SubResource("lid_mesh")
+
+[node name="Lock" type="MeshInstance3D" parent="Model/Lid"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.9)
+mesh = SubResource("lock_mesh")

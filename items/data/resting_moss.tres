@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SafeRegenItem" format=3]
+
+[ext_resource type="Script" path="res://items/effects/safe_regen_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+safe_after = 7.0
+id = &"resting_moss"
+display_name = "Resting Moss"
+description = "After 7 s without taking damage, regenerate 3 health per second (+3 per stack)."
+rarity = 0
+icon_color = Color(0.4, 0.65, 0.3, 1)
+icon_letter = "R"
+stacking = 0
+amount = 3.0
+amount_per_stack = 3.0

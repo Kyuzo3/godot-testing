@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MissileItem" format=3]
+
+[ext_resource type="Script" path="res://items/effects/missile_item.gd" id="1"]
+[ext_resource type="PackedScene" path="res://items/missile.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://items/fx/blast.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+missile_scene = ExtResource("3")
+blast_scene = ExtResource("2")
+chance = 10.0
+missile_proc = 1.0
+id = &"seeker_pod"
+display_name = "Seeker Pod"
+description = "10% chance on hit to fire a seeking missile for 300% of the hit (+300% per stack)."
+rarity = 1
+icon_color = Color(0.7, 0.75, 0.6, 1)
+icon_letter = "S"
+stacking = 0
+amount = 300.0
+amount_per_stack = 300.0

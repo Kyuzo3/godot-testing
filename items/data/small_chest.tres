@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ChestDef" format=3]
+
+[ext_resource type="Script" path="res://items/chest_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Supply Cache"
+base_cost = 25
+common_weight = 79.2
+uncommon_weight = 19.8
+legendary_weight = 0.99

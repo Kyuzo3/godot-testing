@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CritFrenzyItem" format=3]
+
+[ext_resource type="Script" path="res://items/effects/crit_frenzy_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+crit_bonus = 5.0
+per_stack_bonus = 12.0
+buff_duration = 3.0
+id = &"frenzy_totem"
+display_name = "Frenzy Totem"
+description = "+5% critical chance. Critical hits build up to +36% attack speed (+24% per stack) for a few seconds."
+rarity = 1
+icon_color = Color(1, 0.6, 0.2, 1)
+icon_letter = "Z"
+stacking = 0
+amount = 36.0
+amount_per_stack = 24.0

@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://items/sticky_bomb.gd" id="1"]
+[ext_resource type="PackedScene" path="res://items/fx/blast.tscn" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="mat"]
+albedo_color = Color(0.95, 0.35, 0.2, 1)
+emission_enabled = true
+emission = Color(1, 0.3, 0.1, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="SphereMesh" id="mesh"]
+material = SubResource("mat")
+radius = 0.15
+height = 0.3
+
+[node name="StickyBomb" type="Node3D"]
+script = ExtResource("1")
+blast_scene = ExtResource("2")
+
+[node name="Charge" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("mesh")

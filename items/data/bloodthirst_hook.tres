@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="CritHealItem" format=3]
+
+[ext_resource type="Script" path="res://items/effects/crit_heal_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+crit_bonus = 5.0
+id = &"bloodthirst_hook"
+display_name = "Bloodthirst Hook"
+description = "+5% critical chance. Critical hits heal 8 health (+4 per stack)."
+rarity = 1
+icon_color = Color(0.85, 0.2, 0.35, 1)
+icon_letter = "H"
+stacking = 0
+amount = 8.0
+amount_per_stack = 4.0

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="StickyBombItem" format=3]
+
+[ext_resource type="Script" path="res://items/effects/sticky_bomb_item.gd" id="1"]
+[ext_resource type="PackedScene" path="res://items/sticky_bomb.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+bomb_scene = ExtResource("2")
+damage_fraction = 1.8
+id = &"clinging_charge"
+display_name = "Clinging Charge"
+description = "5% chance on hit to stick a charge that blows up for 180% of the hit (+5% chance per stack)."
+rarity = 0
+icon_color = Color(0.95, 0.4, 0.25, 1)
+icon_letter = "K"
+stacking = 0
+amount = 5.0
+amount_per_stack = 5.0
