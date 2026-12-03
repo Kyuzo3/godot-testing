@@ -8,6 +8,11 @@ Rules for every script, scene and resource in this project.
 - The scripts look for Godot in the `GODOT` environment variable first, then on `PATH`.
 - Claude's own runs are headless (`--headless`). A visible editor opens only when it is handed to the developer, and the reply says so.
 
+## Logs
+
+- Every run writes `user://logs/godot.log`, and older runs are kept next to it with a timestamp. On Windows that folder is `%APPDATA%\Godot\app_userdata\<project name>\logs\`.
+- `print` goes to the log. `push_error` and `push_warning` also go to the log, with the script and line.
+
 ## GDScript
 
 - Static typing everywhere: typed variables, parameters and return values.

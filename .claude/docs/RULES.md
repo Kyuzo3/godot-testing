@@ -14,6 +14,16 @@ Every session loads this file through `CLAUDE.md`. Change a rule here when it sl
 - Shared data (an ability, an item, an effect) is a `Resource` script. Its numbers live in `.tres` files the developer edits in the Inspector. Any source can use the same Resource: an ability, an item, a trap.
 - When asked where something is tuned, answer with the file and the property name. Search for `@export` and in the `.tres` files.
 
+## Code that explains itself
+
+Being fast does not mean dropping good practice. When the developer says "the inventory stopped opening", the log should already say why.
+
+- Every refusal or failure path logs its reason with a system tag, for example `[inventory] open refused: a dialog holds input`. A function never silently returns when it was asked to do something it cannot do.
+- Log the state changes that matter (opened, closed, item added, state entered). Never log every frame.
+- A broken assumption is loud: `push_error` when something that should be set up is missing, `push_warning` for a strange but survivable state. A legitimate empty case is a plain return.
+- When a bug is reported, read the log first (see `GODOT.md`), then the code.
+- Clear names, short comments that say why, small functions. Clean code is still the default.
+
 ## Git
 
 - Small work is committed straight to `main`. Open a branch only for big or risky work, such as several days of work, many files, or something that may be thrown away.
