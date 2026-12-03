@@ -17,6 +17,9 @@ const TYPE_COLORS := {
 	Types.Type.NORMAL: Color("c8b890"), Types.Type.POISON: Color("a060c0"),
 }
 
+## The icon's resting height (set in partner.tscn: a 24x24 icon sits on the tile's bottom).
+const ICON_Y := -8.0
+
 var creature: Creature
 var _player_was_moving: bool = false
 ## Where the player last stood still: the tile the partner moves to when the player steps off it.
@@ -61,6 +64,10 @@ func _process(delta: float) -> void:
 	_bob_time += delta
 	if _icon.vframes > 1:
 		_icon.frame = int(_bob_time / bob_seconds) % _icon.vframes
+	else:
+		# One-frame icons hop a pixel while walking.
+		var hopping := player.moving and int(_bob_time / (bob_seconds * 0.5)) % 2 == 1
+		_icon.position.y = ICON_Y - (1.0 if hopping else 0.0)
 
 
 ## The player just started a step: walk to the tile it is leaving, taking as long as it does.
