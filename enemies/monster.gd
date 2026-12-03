@@ -363,6 +363,11 @@ func fire_projectile(a: MonsterAttack, from: Vector3, toward: Vector3, homing: A
 	return shot
 
 
+## Projectiles it fired that are still flying.
+func shots_in_flight() -> int:
+	return _fired.size()
+
+
 ## Puts `overlay` on every mesh of the model (null clears it).
 func _set_overlay(overlay: Material) -> void:
 	for node in model.find_children("*", "GeometryInstance3D", true, false):

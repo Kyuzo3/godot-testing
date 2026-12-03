@@ -54,8 +54,8 @@ func _attempt() -> bool:
 		return false
 	credits -= card.cost
 	wave_count += 1
-	_director.spawn(card, point, def.reward_multiplier, "%s (spent %d, %.1f credits left, wave %d/%d)" % [
-		def.display_name, card.cost, credits, wave_count, def.max_spawns_per_wave])
+	_director.spawn(card, point, def.reward_multiplier, def.display_name, "(spent %d, %.1f credits left, wave %d/%d)" % [
+		card.cost, credits, wave_count, def.max_spawns_per_wave])
 	return true
 
 

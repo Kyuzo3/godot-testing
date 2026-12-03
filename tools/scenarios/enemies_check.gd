@@ -37,37 +37,82 @@ func run() -> void:
 	director.enabled = false
 	_clear_monsters()
 	await frames(2)
-	h.stats.set_modifier(&"scenario", Stats.MAX_HEALTH, 100000.0)
+	h.stats.set_modifier(&"scenario", Stats.MAX_HEALTH, 1000000.0)
 	h.health = h.max_health()
 	Engine.time_scale = TIME_SCALE
 
 	for path in MONSTER_CARDS:
 		await _check_monster(load(path) as SpawnCard)
 
+	await _check_orphan_shot()
 	await _check_continuous()
 	await _check_boss()
 	Engine.time_scale = 1.0
 
 
-## The fast and slow directors earn credits and spawn monsters near the hero over time.
+## A projectile still in flight when its shooter is removed lands with no error (its attacker is cleared).
+func _check_orphan_shot() -> void:
+	var h := hero()
+	step("a shot still lands after its shooter is gone")
+	var card := load("res://enemies/scalefang/scalefang_card.tres") as SpawnCard
+	var point := director.find_spawn_point(h.global_position, 20.0, 25.0, false)
+	var monster := director.spawn(card, point, 0.2, "scenario")
+	check(await wait_until(func() -> bool: return monster.shots_in_flight() > 0, 20.0), "the Scalefang fired a fireball")
+	var landed: Array[bool] = [false]
+	var on_hit := func(info: DamageInfo, victim: Actor, _dealt: float) -> void:
+		if victim == h and info.source == &"fireball" and info.attacker == null:
+			landed[0] = true
+	Combat.hit_landed.connect(on_hit)
+	monster.queue_free()
+	check(await wait_until(func() -> bool: return landed[0], 5.0), "the fireball hit the hero after its Scalefang was removed")
+	Combat.hit_landed.disconnect(on_hit)
+
+
+## The fast and slow directors earn credits and spawn monsters near the hero, stop at the monster cap,
+## and spawn at the run's monster level.
 func _check_continuous() -> void:
-	step("continuous directors spawn monsters over time")
+	step("continuous directors spawn monsters over time, at rising level, under the cap")
 	_clear_monsters()
 	await frames(2)
-	var spawned: Array[Monster] = []
-	var on_spawn := func(m: Monster) -> void: spawned.append(m)
+	var tuning := director.tuning
+	var count: Array[int] = [0]
+	var top_level: Array[int] = [0]
+	var most_alive: Array[int] = [0]
+	var out_of_band: Array[String] = []
+	var on_spawn := func(m: Monster, source: String) -> void:
+		count[0] += 1
+		top_level[0] = maxi(top_level[0], m.stats.level)
+		most_alive[0] = maxi(most_alive[0], director.alive_monsters())
+		var to := m.global_position - hero().global_position
+		var flat := Vector2(to.x, to.z).length()
+		if flat < tuning.spawn_distance_min * 0.75 - 1.0 or flat > tuning.spawn_distance_max * 1.25 + 1.0:
+			out_of_band.append("%s from %s at %.0f m" % [m.display_name, source, flat])
 	director.monster_spawned.connect(on_spawn)
 	var started := Run.elapsed
 	director.enabled = true
-	var ok := await wait_until(func() -> bool: return spawned.size() >= 3, 40.0)
+	check(await wait_until(func() -> bool: return count[0] >= 3, 40.0), "the directors spawned %d monsters in %.0f s of game time" % [count[0], Run.elapsed - started])
+
+	# The cap: lowered for the test (in memory only) so it is reached in seconds, then restored.
+	var real_cap := tuning.monster_cap
+	tuning.monster_cap = director.alive_monsters() + 1
+	most_alive[0] = director.alive_monsters()
+	Log.info("scenario", "monster cap lowered to %d for the test" % tuning.monster_cap)
+	var reached := await wait_until(func() -> bool: return director.alive_monsters() >= tuning.monster_cap, 40.0)
+	await seconds(15.0)
+	check(reached and most_alive[0] <= tuning.monster_cap, "the cap held: reached %s, most alive %d of %d" % [str(reached), most_alive[0], tuning.monster_cap])
+	tuning.monster_cap = real_cap
+	_clear_monsters()
+	await frames(2)
+
+	# Monster level: jump the run clock past 3.3 minutes instead of waiting for it.
+	Run.elapsed += 200.0
+	await frames(1)
+	Log.info("scenario", "run clock moved to %.0f s: monster level now %d" % [Run.elapsed, Run.monster_level()])
+	var leveled := await wait_until(func() -> bool: return top_level[0] >= 2, 40.0)
 	director.enabled = false
 	director.monster_spawned.disconnect(on_spawn)
-	var near := 0
-	for m in spawned:
-		if is_instance_valid(m) and m.global_position.distance_to(hero().global_position) < director.tuning.spawn_distance_max * 1.5 + 20.0:
-			near += 1
-	check(ok, "the directors spawned %d monsters in %.0f s of game time" % [spawned.size(), Run.elapsed - started])
-	check(near == spawned.size(), "%d/%d continuous spawns came near the hero" % [near, spawned.size()])
+	check(leveled and top_level[0] == Run.monster_level(), "monsters spawn at the run's monster level (%d, run says %d)" % [top_level[0], Run.monster_level()])
+	check(out_of_band.is_empty(), "every continuous spawn was %.0f-%.0f m from the hero %s" % [tuning.spawn_distance_min, tuning.spawn_distance_max, str(out_of_band)])
 	_clear_monsters()
 	await frames(2)
 
@@ -84,8 +129,13 @@ func _check_boss() -> void:
 	var defeated: Array[int] = [0]
 	var on_boss := func(b: Actor) -> void: bosses.append(b)
 	var on_defeated := func() -> void: defeated[0] += 1
+	var sources_paid: Dictionary = {}
+	var on_spawn := func(_m: Monster, source: String) -> void: sources_paid[source] = int(sources_paid.get(source, 0)) + 1
 	Run.boss_spawned.connect(on_boss)
 	Run.bosses_defeated.connect(on_defeated)
+	director.monster_spawned.connect(on_spawn)
+	# Natural spawning stays on through the event, so the teleporter director can be seen joining in.
+	director.enabled = true
 	Run.teleporter_event_started.emit(teleporter)
 	check(await wait_until(func() -> bool: return not bosses.is_empty(), 10.0), "boss_spawned fired (%d bosses)" % bosses.size())
 	if bosses.is_empty():
@@ -125,6 +175,16 @@ func _check_boss() -> void:
 	check(await wait_until(func() -> bool: return boss_ref.get_ref() == null, 5.0), "the boss is removed after its death visual")
 	var shards := main().get_children().filter(func(n: Node) -> bool: return n is ColossusShard)
 	check(shards.is_empty(), "no shard outlives the boss (%d left)" % shards.size())
+	check(await wait_until(func() -> bool: return sources_paid.has("teleporter"), 30.0), "the teleporter director spawned monsters during the event %s" % str(sources_paid))
+
+	step("a charged teleporter stops natural spawning")
+	Run.teleporter_charged.emit()
+	var before := sources_paid.duplicate()
+	await seconds(30.0)
+	check(sources_paid == before, "no monsters spawned in 30 s after the charge (%s -> %s)" % [str(before), str(sources_paid)])
+	director.monster_spawned.disconnect(on_spawn)
+	director.enabled = false
+	_clear_monsters()
 
 
 ## Spawns one monster 30-40 m away, waits until it hurts the hero, then kills it and checks the rewards.

@@ -17,7 +17,8 @@ extends Node3D
 ##   Cairnguard     stone miniboss: laser, clap  enemies/cairnguard/
 ##   Tor Colossus   stage-1 boss: fist, beam, shard turret   enemies/colossus/
 
-signal monster_spawned(monster: Monster)
+## `source` is who paid: stage start, fast, slow, teleporter, boss, or a test.
+signal monster_spawned(monster: Monster, source: String)
 
 @export var tuning: DirectorTuning
 ## Off: nothing spawns on its own. Spawning by call still works (scenarios, test scenes).
@@ -164,8 +165,8 @@ func _lift(point: Vector3, flying: bool) -> Vector3:
 # --- Spawning ---------------------------------------------------------------
 
 ## Spawns `card` at `point`, at the current monster level, with rewards from its cost and `reward_multiplier`.
-## `note` says who paid and why, for the log. An unaware monster idles until it sees the hero or is hit.
-func spawn(card: SpawnCard, point: Vector3, reward_multiplier: float, note: String, aware: bool = true) -> Monster:
+## `source` is who paid and `note` the details, for the log. An unaware monster idles until it sees the hero or is hit.
+func spawn(card: SpawnCard, point: Vector3, reward_multiplier: float, source: String, note: String = "", aware: bool = true) -> Monster:
 	var monster := card.scene.instantiate() as Monster
 	if monster == null:
 		push_error("[director] %s does not instance a Monster" % card.scene.resource_path)
@@ -180,10 +181,10 @@ func spawn(card: SpawnCard, point: Vector3, reward_multiplier: float, note: Stri
 	if is_instance_valid(Run.hero):
 		var to_hero := Run.hero.global_position - point
 		monster.model.rotation.y = atan2(-to_hero.x, -to_hero.z)
-	Log.info("director", "spawned %s lvl %d at (%.0f, %.0f, %.0f), %.0f m from the hero, reward %d gold %d xp, %d alive: %s" % [
+	Log.info("director", "spawned %s lvl %d at (%.0f, %.0f, %.0f), %.0f m from the hero, reward %d gold %d xp, %d alive: %s %s" % [
 		monster.display_name, monster.stats.level, point.x, point.y, point.z,
-		point.distance_to(spawn_center()), monster.gold_reward, monster.xp_reward, alive_monsters(), note])
-	monster_spawned.emit(monster)
+		point.distance_to(spawn_center()), monster.gold_reward, monster.xp_reward, alive_monsters(), source, note])
+	monster_spawned.emit(monster, source)
 	return monster
 
 
@@ -205,7 +206,7 @@ func _spawn_stage_start() -> void:
 			Log.info("director", "stage start: skip %s, no point %.0f m from the hero (nothing spent)" % [card_name(card), tuning.scene_min_distance])
 			continue
 		credits -= card.cost
-		spawn(card, point, tuning.scene_reward_multiplier, "stage start, unaware (spent %d, %.0f left)" % [card.cost, credits], false)
+		spawn(card, point, tuning.scene_reward_multiplier, "stage start", "unaware (spent %d, %.0f left)" % [card.cost, credits], false)
 	Log.info("director", "stage start: gave up after %d failed placements, %.0f credits unspent" % [failures, credits])
 
 
@@ -242,7 +243,7 @@ func _spawn_bosses(origin: Vector3) -> void:
 		if not point.is_finite():
 			push_warning("[director] no boss spawn point near the teleporter: spawning on it")
 			point = origin + Vector3.UP * 0.1
-		var boss := spawn(card, point, tuning.boss_reward_multiplier, "boss %d/%d" % [i + 1, count])
+		var boss := spawn(card, point, tuning.boss_reward_multiplier, "boss", "%d/%d" % [i + 1, count])
 		if boss == null:
 			continue
 		boss.is_boss = true
