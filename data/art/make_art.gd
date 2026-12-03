@@ -10,6 +10,8 @@ extends SceneTree
 const OUT_DIR := "res://data/art/"
 const BATTLE_SIZE := 64
 const ICON_SIZE := 24
+## Pixels the icon's longer side fills, leaving room for the outline.
+const ICON_FILL := 21.0
 const SHEET_ZOOM := 4
 
 enum View { FRONT, BACK, ICON }
@@ -355,8 +357,10 @@ func _paint(id: String, view: View) -> Image:
 	var px := ICON_SIZE if view == View.ICON else BATTLE_SIZE
 	var c := Canvas.new(px)
 	if view == View.ICON:
-		c.scale = 0.42
-		c.offset = Vector2(-1.5, -2.5)
+		# Fit the front picture's used box into the icon, centred.
+		var used := _paint(id, View.FRONT).get_used_rect()
+		c.scale = ICON_FILL / float(maxi(used.size.x, used.size.y))
+		c.offset = (Vector2(ICON_SIZE, ICON_SIZE) - Vector2(used.size) * c.scale) * 0.5 - Vector2(used.position) * c.scale
 		c.min_r = 0.9
 	match id:
 		"leafawn": _leafawn(c, view)
@@ -405,12 +409,13 @@ func _leafawn(c: Canvas, view: View) -> void:
 	var nose := Color("3a2a2a")
 	if view == View.BACK:
 		c.p().leaf(Vector2(12, 50), Vector2(2, 36), 4.5, leaf)
-		c.p().ellipse(Vector2(30, 56), Vector2(23, 14), body)
-		for s in [Vector2(18, 52), Vector2(27, 49), Vector2(38, 51), Vector2(22, 59), Vector2(33, 58), Vector2(45, 57)]:
-			c.patch(s, Vector2(2.6, 2.0), cream, 1)
 		c.p().leaf(Vector2(27, 24), Vector2(10, 8), 5.5, leaf)
 		c.p().leaf(Vector2(46, 22), Vector2(60, 6), 5.5, leaf)
-		c.p().ellipse(Vector2(36, 32), Vector2(14, 13), body)
+		# Body and head are one part, so no seam runs between them.
+		c.p().ellipse(Vector2(30, 56), Vector2(23, 14), body)
+		c.ellipse(Vector2(36, 32), Vector2(14, 13), body)
+		for s in [Vector2(18, 52), Vector2(27, 49), Vector2(22, 59), Vector2(33, 58), Vector2(45, 57)]:
+			c.patch(s, Vector2(2.6, 2.0), cream, 1)
 		c.patch(Vector2(49, 38), Vector2(3, 4), cream)
 		c.p().capsule(Vector2(36, 20), Vector2(36, 13), 1.4, leaf)
 		c.p().leaf(Vector2(36, 13), Vector2(26, 6), 3.5, leaf, false)
@@ -592,10 +597,10 @@ func _nibblet(c: Canvas, view: View) -> void:
 		c.p().capsule(Vector2(26, 62), Vector2(10, 58), 2.0, pink)
 		c.p().capsule(Vector2(10, 58), Vector2(5, 46), 2.0, pink)
 		c.p().capsule(Vector2(5, 46), Vector2(9, 37), 2.0, pink)
-		c.p().ellipse(Vector2(31, 53), Vector2(20, 15), fur)
 		c.p().ellipse(Vector2(17, 15), Vector2(9, 9), fur)
 		c.p().ellipse(Vector2(48, 15), Vector2(9, 9), fur)
-		c.p().ellipse(Vector2(33, 29), Vector2(15, 12.5), fur)
+		c.p().ellipse(Vector2(31, 53), Vector2(20, 15), fur)
+		c.ellipse(Vector2(33, 29), Vector2(15, 12.5), fur)
 		c.patch(Vector2(48, 35), Vector2(4, 4), cream)
 		c.patch(Vector2(33, 41), Vector2(7, 3), cream)
 		return
@@ -675,8 +680,8 @@ func _dozemoth(c: Canvas, view: View) -> void:
 	var head := c.ramp(Color("8a7ab0"))
 	var feeler := c.ramp(Color("c8b8e0"))
 	var back := view == View.BACK
-	var k := 1.0 if not back else 1.15
-	var mid := Vector2(32, 34) if not back else Vector2(32, 44)
+	var k := 1.0
+	var mid := Vector2(32, 34) if not back else Vector2(32, 46)
 	# Wings: lower pair, then upper pair, mirrored about the body.
 	for sx in [-1.0, 1.0]:
 		c.p().oval(mid + Vector2(sx * 13, 10) * k, Vector2(10, 7) * k, sx * -35, low)
@@ -753,11 +758,11 @@ func _puffhog(c: Canvas, view: View) -> void:
 	c.line(Vector2(15, 50), Vector2(18, 50.5), c.ramps[face][4])
 
 
-## Rare spark critter: a blue jerboa with huge round ears, big hind feet and a long tail that ends
+## Rare spark critter: a teal jerboa with tall pointed ears, big hind feet and a long tail that ends
 ## in a glowing yellow orb. Its yellow markings are a zigzag stripe and a star on its brow.
 func _zaplet(c: Canvas, view: View) -> void:
-	var fur := c.ramp(Color("6a82d8"))
-	var cream := c.ramp(Color("eef0fc"))
+	var fur := c.ramp(Color("3e9098"))
+	var cream := c.ramp(Color("f4f0dc"))
 	var spark := c.ramp(Color("ffd23a"))
 	var glow := c.ramp(Color("fff6b0"))
 	var nose := Color("23203a")
@@ -769,8 +774,8 @@ func _zaplet(c: Canvas, view: View) -> void:
 		c.p().ellipse(Vector2(32, 56), Vector2(17, 13), fur)
 		c.patch_poly(PackedVector2Array([Vector2(30, 44), Vector2(36, 50), Vector2(30, 54), Vector2(36, 60), Vector2(34, 64),
 			Vector2(27, 60), Vector2(33, 54), Vector2(27, 50)]), spark)
-		c.p().oval(Vector2(19, 15), Vector2(7, 12), -22, fur)
-		c.p().oval(Vector2(47, 15), Vector2(7, 12), 22, fur)
+		c.p().oval(Vector2(21, 13), Vector2(5, 14), -16, fur)
+		c.p().oval(Vector2(45, 13), Vector2(5, 14), 16, fur)
 		c.p().ellipse(Vector2(33, 32), Vector2(14, 12), fur)
 		c.patch(Vector2(46, 37), Vector2(3.5, 4), cream)
 		_sparks(c, Vector2(8, 24), 9.0, spark)
@@ -785,10 +790,10 @@ func _zaplet(c: Canvas, view: View) -> void:
 	c.patch(Vector2(31, 50), Vector2(5, 6.5), cream)
 	c.p().capsule(Vector2(26, 45), Vector2(24, 50), 1.8, fur)
 	c.p().capsule(Vector2(37, 45), Vector2(39, 50), 1.8, fur)
-	c.p().oval(Vector2(18, 16), Vector2(5.5, 9.5), -22, fur)
-	c.patch(Vector2(18.5, 17), Vector2(3.0, 6.5), spark, 0, -22)
-	c.p().oval(Vector2(42, 15), Vector2(5.5, 9.5), 22, fur)
-	c.patch(Vector2(41.5, 16), Vector2(3.0, 6.5), spark, 0, 22)
+	c.p().oval(Vector2(20, 13), Vector2(4.2, 11), -16, fur)
+	c.patch(Vector2(20.3, 14), Vector2(2.2, 8), spark, 0, -16)
+	c.p().oval(Vector2(40, 12), Vector2(4.2, 11), 16, fur)
+	c.patch(Vector2(39.7, 13), Vector2(2.2, 8), spark, 0, 16)
 	c.p().ellipse(Vector2(30, 31), Vector2(11, 9.5), fur)
 	c.patch(Vector2(29, 35.5), Vector2(6, 3.6), cream, 1)
 	c.patch_poly(PackedVector2Array([Vector2(30, 21.5), Vector2(31.3, 24), Vector2(33.5, 24.5), Vector2(31.3, 25.5),
