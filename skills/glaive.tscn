@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://skills/glaive_projectile.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="core_glow"]
+shading_mode = 0
+albedo_color = Color(0.75, 1, 1, 1)
+emission_enabled = true
+emission = Color(0.3, 0.95, 1, 1)
+emission_energy_multiplier = 4.0
+
+[sub_resource type="StandardMaterial3D" id="edge_glow"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.2, 0.85, 1, 0.85)
+emission_enabled = true
+emission = Color(0.1, 0.7, 1, 1)
+emission_energy_multiplier = 6.0
+
+[sub_resource type="CylinderMesh" id="disc_mesh"]
+material = SubResource("core_glow")
+top_radius = 0.32
+bottom_radius = 0.32
+height = 0.04
+radial_segments = 24
+rings = 1
+
+[sub_resource type="TorusMesh" id="ring_mesh"]
+material = SubResource("edge_glow")
+inner_radius = 0.38
+outer_radius = 0.5
+rings = 32
+ring_segments = 8
+
+[sub_resource type="PrismMesh" id="blade_mesh"]
+material = SubResource("edge_glow")
+size = Vector3(0.18, 0.3, 0.04)
+
+[node name="Glaive" type="Node3D" node_paths=PackedStringArray("spinner")]
+script = ExtResource("1")
+spinner = NodePath("Spinner")
+
+[node name="Spinner" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.965926, -0.258819, 0, 0.258819, 0.965926, 0, 0, 0)
+
+[node name="Disc" type="MeshInstance3D" parent="Spinner"]
+cast_shadow = 0
+mesh = SubResource("disc_mesh")
+
+[node name="Ring" type="MeshInstance3D" parent="Spinner"]
+cast_shadow = 0
+mesh = SubResource("ring_mesh")
+
+[node name="Blade1" type="MeshInstance3D" parent="Spinner"]
+transform = Transform3D(0, 1, 0, 0, 0, 1, 1, 0, 0, 0.58, 0, 0)
+cast_shadow = 0
+mesh = SubResource("blade_mesh")
+
+[node name="Blade2" type="MeshInstance3D" parent="Spinner"]
+transform = Transform3D(-0.866025, -0.5, 0, 0, 0, 1, -0.5, 0.866025, 0, -0.29, 0, 0.502)
+cast_shadow = 0
+mesh = SubResource("blade_mesh")
+
+[node name="Blade3" type="MeshInstance3D" parent="Spinner"]
+transform = Transform3D(0.866025, -0.5, 0, 0, 0, 1, -0.5, -0.866025, 0, -0.29, 0, -0.502)
+cast_shadow = 0
+mesh = SubResource("blade_mesh")
+
+[node name="Glow" type="OmniLight3D" parent="."]
+light_color = Color(0.3, 0.9, 1, 1)
+light_energy = 2.0
+omni_range = 5.0
