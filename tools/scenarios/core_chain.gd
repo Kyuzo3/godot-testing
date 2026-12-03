@@ -5,6 +5,10 @@ extends Scenario
 
 func run() -> void:
 	var h := hero()
+	# Only the scenario's own target may be around: live monsters would steal the lock-on.
+	(main().get_node(^"Director") as Director).enabled = false
+	for monster in get_tree().get_nodes_in_group(&"monsters"):
+		monster.queue_free()
 
 	step("structure")
 	var camera := get_viewport().get_camera_3d()

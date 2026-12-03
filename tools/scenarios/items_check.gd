@@ -1,6 +1,8 @@
 ## Items, chests, pickups and the HUD: the spawner places chests, a chest refuses without gold and
 ## opens with it, its pickup reaches the inventory on touch, stat items follow their stacking rule,
 ## on-hit items proc by the proc coefficient, and the HUD shows gold, level and the objective.
+## Runs on the flat test arena, so item hits land the same way every time:
+##   powershell -File .claude/scripts/play.ps1 -Scene res://tools/arena/arena_main.tscn -Scenario res://tools/scenarios/items_check.gd -Seconds 120
 extends Scenario
 
 const CATALOG: ItemCatalog = preload("res://items/item_catalog.tres")

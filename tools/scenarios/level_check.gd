@@ -47,6 +47,10 @@ func run() -> void:
 	check(chest_spots.size() >= 20 and reached >= chest_spots.size() * 0.8, "paths reach %d of %d chest spots" % [reached, chest_spots.size()])
 
 	step("markers sit on the ground")
+	# Chests stand on chest spots; remove them so the ground ray sees the terrain.
+	for chest in main().get_node(^"InteractableSpawner").get_children():
+		chest.free()
+	await frames(2)
 	var floating: PackedStringArray = []
 	var markers: Array = []
 	markers.append_array(chest_spots)
