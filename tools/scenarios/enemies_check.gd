@@ -6,6 +6,8 @@ extends Scenario
 
 const MONSTER_CARDS: Array[String] = [
 	"res://enemies/shellback/shellback_card.tres",
+	"res://enemies/scalefang/scalefang_card.tres",
+	"res://enemies/ashwisp/ashwisp_card.tres",
 ]
 ## Game time runs this many times faster during the checks, so the run fits in its time limit.
 const TIME_SCALE := 3.0

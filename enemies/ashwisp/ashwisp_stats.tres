@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BaseStats" format=3]
+
+[ext_resource type="Script" path="res://core/base_stats.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+max_health = 35.0
+max_health_per_level = 10.0
+regen = 0.0
+regen_per_level = 0.0
+armor = 0.0
+armor_per_level = 0.0
+damage = 3.5
+damage_per_level = 0.7
+attack_speed = 1.0
+crit_chance = 0.0
+crit_multiplier = 2.0
+move_speed = 6.0
+jump_count = 0

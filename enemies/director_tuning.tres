@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://core/spawn_card.gd" id="2"]
 [ext_resource type="Script" path="res://enemies/combat_director_def.gd" id="3"]
 [ext_resource type="Resource" path="res://enemies/shellback/shellback_card.tres" id="10"]
+[ext_resource type="Resource" path="res://enemies/scalefang/scalefang_card.tres" id="11"]
+[ext_resource type="Resource" path="res://enemies/ashwisp/ashwisp_card.tres" id="12"]
 
 [sub_resource type="Resource" id="fast"]
 script = ExtResource("3")
@@ -43,7 +45,7 @@ max_spawns_per_wave = 5
 
 [resource]
 script = ExtResource("1")
-cards = Array[ExtResource("2")]([ExtResource("10")])
+cards = Array[ExtResource("2")]([ExtResource("10"), ExtResource("11"), ExtResource("12")])
 boss_cards = Array[ExtResource("2")]([])
 fast_director = SubResource("fast")
 slow_director = SubResource("slow")
