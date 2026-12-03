@@ -1,19 +1,53 @@
 [gd_resource type="Resource" script_class="Species" format=3]
 
 [ext_resource type="Script" path="res://data/species.gd" id="1"]
+[ext_resource type="Texture2D" path="res://data/art/nibblet_back.png" id="1_2j4gu"]
+[ext_resource type="Texture2D" path="res://data/art/nibblet_front.png" id="2_f2iuj"]
+[ext_resource type="Texture2D" path="res://data/art/nibblet_icon.png" id="3_qjqbs"]
+[ext_resource type="Script" path="res://data/learn_entry.gd" id="4_ub7q3"]
+[ext_resource type="Resource" path="res://data/moves/tackle.tres" id="5_d16yb"]
+[ext_resource type="Resource" path="res://data/moves/tail_flick.tres" id="6_phixs"]
+[ext_resource type="Resource" path="res://data/moves/quick_dash.tres" id="7_2cuql"]
+[ext_resource type="Resource" path="res://data/moves/gnaw.tres" id="8_md5pk"]
+[ext_resource type="Resource" path="res://data/moves/fang_snap.tres" id="9_ch2p2"]
+
+[sub_resource type="Resource" id="Resource_uysh6"]
+script = ExtResource("4_ub7q3")
+move = ExtResource("5_d16yb")
+
+[sub_resource type="Resource" id="Resource_hbuoy"]
+script = ExtResource("4_ub7q3")
+move = ExtResource("6_phixs")
+
+[sub_resource type="Resource" id="Resource_uh8ey"]
+script = ExtResource("4_ub7q3")
+level = 4
+move = ExtResource("7_2cuql")
+
+[sub_resource type="Resource" id="Resource_s6m8f"]
+script = ExtResource("4_ub7q3")
+level = 10
+move = ExtResource("8_md5pk")
+
+[sub_resource type="Resource" id="Resource_qlcpj"]
+script = ExtResource("4_ub7q3")
+level = 15
+move = ExtResource("9_ch2p2")
 
 [resource]
 script = ExtResource("1")
 id = &"nibblet"
 display_name = "Nibblet"
-type_1 = 0
-type_2 = 17
+description = "Its front teeth never stop growing, so it gnaws on anything it finds. It hides seeds in many small burrows."
 base_hp = 30
 base_attack = 56
 base_defense = 35
 base_sp_attack = 25
 base_sp_defense = 35
 base_speed = 72
-growth_rate = 1
-catch_rate = 255
 base_exp = 51
+ev_yield = PackedInt32Array(0, 0, 0, 0, 0, 1)
+learnset = Array[ExtResource("4_ub7q3")]([SubResource("Resource_uysh6"), SubResource("Resource_hbuoy"), SubResource("Resource_uh8ey"), SubResource("Resource_s6m8f"), SubResource("Resource_qlcpj")])
+front_texture = ExtResource("2_f2iuj")
+back_texture = ExtResource("1_2j4gu")
+icon_texture = ExtResource("3_qjqbs")

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="MoveData" format=3]
+
+[ext_resource type="Script" path="res://data/move_data.gd" id="1_yoyho"]
+
+[resource]
+script = ExtResource("1_yoyho")
+id = &"drowsy_dust"
+display_name = "Drowsy Dust"
+description = "Scatters a soft dust that puts the foe to sleep."
+type = 3
+category = 2
+power = 0
+accuracy = 75
+pp = 15
+effect = 2
+status = 1

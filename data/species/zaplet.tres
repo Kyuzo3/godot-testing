@@ -1,19 +1,53 @@
 [gd_resource type="Resource" script_class="Species" format=3]
 
 [ext_resource type="Script" path="res://data/species.gd" id="1"]
+[ext_resource type="Texture2D" path="res://data/art/zaplet_back.png" id="1_aeixx"]
+[ext_resource type="Texture2D" path="res://data/art/zaplet_front.png" id="2_qxxo5"]
+[ext_resource type="Texture2D" path="res://data/art/zaplet_icon.png" id="3_ud7jl"]
+[ext_resource type="Script" path="res://data/learn_entry.gd" id="4_816qh"]
+[ext_resource type="Resource" path="res://data/moves/jolt.tres" id="5_4bpke"]
+[ext_resource type="Resource" path="res://data/moves/growl.tres" id="6_vli03"]
+[ext_resource type="Resource" path="res://data/moves/tail_flick.tres" id="7_w1sjb"]
+[ext_resource type="Resource" path="res://data/moves/static_field.tres" id="8_ep2p6"]
+[ext_resource type="Resource" path="res://data/moves/quick_dash.tres" id="9_lsvf2"]
+
+[sub_resource type="Resource" id="Resource_3md44"]
+script = ExtResource("4_816qh")
+move = ExtResource("5_4bpke")
+
+[sub_resource type="Resource" id="Resource_ios32"]
+script = ExtResource("4_816qh")
+move = ExtResource("6_vli03")
+
+[sub_resource type="Resource" id="Resource_nlfpt"]
+script = ExtResource("4_816qh")
+level = 5
+move = ExtResource("7_w1sjb")
+
+[sub_resource type="Resource" id="Resource_gg4y3"]
+script = ExtResource("4_816qh")
+level = 9
+move = ExtResource("8_ep2p6")
+
+[sub_resource type="Resource" id="Resource_ktsi4"]
+script = ExtResource("4_816qh")
+level = 13
+move = ExtResource("9_lsvf2")
 
 [resource]
 script = ExtResource("1")
 id = &"zaplet"
 display_name = "Zaplet"
+description = "Seldom seen. It stores static in the orb at the tip of its tail, which glows brighter the longer it hops through dry grass."
 type_1 = 4
-type_2 = 17
 base_hp = 35
 base_attack = 40
-base_defense = 30
-base_sp_attack = 55
-base_sp_defense = 40
+base_defense = 32
+base_sp_attack = 58
 base_speed = 70
-growth_rate = 1
+ev_yield = PackedInt32Array(0, 0, 0, 0, 0, 1)
 catch_rate = 120
-base_exp = 60
+learnset = Array[ExtResource("4_816qh")]([SubResource("Resource_3md44"), SubResource("Resource_ios32"), SubResource("Resource_nlfpt"), SubResource("Resource_gg4y3"), SubResource("Resource_ktsi4")])
+front_texture = ExtResource("2_qxxo5")
+back_texture = ExtResource("1_aeixx")
+icon_texture = ExtResource("3_ud7jl")

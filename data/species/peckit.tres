@@ -1,19 +1,49 @@
 [gd_resource type="Resource" script_class="Species" format=3]
 
 [ext_resource type="Script" path="res://data/species.gd" id="1"]
+[ext_resource type="Texture2D" path="res://data/art/peckit_back.png" id="1_h1v0p"]
+[ext_resource type="Texture2D" path="res://data/art/peckit_front.png" id="2_4no3s"]
+[ext_resource type="Texture2D" path="res://data/art/peckit_icon.png" id="3_nfin6"]
+[ext_resource type="Script" path="res://data/learn_entry.gd" id="4_bwkne"]
+[ext_resource type="Resource" path="res://data/moves/peck.tres" id="5_y8sp5"]
+[ext_resource type="Resource" path="res://data/moves/kick_dirt.tres" id="6_uww3m"]
+[ext_resource type="Resource" path="res://data/moves/gust.tres" id="7_jguoh"]
+[ext_resource type="Resource" path="res://data/moves/quick_dash.tres" id="8_lr5en"]
+
+[sub_resource type="Resource" id="Resource_kc0kl"]
+script = ExtResource("4_bwkne")
+move = ExtResource("5_y8sp5")
+
+[sub_resource type="Resource" id="Resource_oqk4p"]
+script = ExtResource("4_bwkne")
+level = 5
+move = ExtResource("6_uww3m")
+
+[sub_resource type="Resource" id="Resource_y6rua"]
+script = ExtResource("4_bwkne")
+level = 9
+move = ExtResource("7_jguoh")
+
+[sub_resource type="Resource" id="Resource_sgqti"]
+script = ExtResource("4_bwkne")
+level = 13
+move = ExtResource("8_lr5en")
 
 [resource]
 script = ExtResource("1")
 id = &"peckit"
 display_name = "Peckit"
-type_1 = 0
+description = "A busy little bird that hops along paths looking for seeds. Flocks of them chatter loudly at dawn."
 type_2 = 9
 base_hp = 40
-base_attack = 45
 base_defense = 40
 base_sp_attack = 35
 base_sp_defense = 35
 base_speed = 56
 growth_rate = 2
-catch_rate = 255
 base_exp = 50
+ev_yield = PackedInt32Array(0, 0, 0, 0, 0, 1)
+learnset = Array[ExtResource("4_bwkne")]([SubResource("Resource_kc0kl"), SubResource("Resource_oqk4p"), SubResource("Resource_y6rua"), SubResource("Resource_sgqti")])
+front_texture = ExtResource("2_4no3s")
+back_texture = ExtResource("1_h1v0p")
+icon_texture = ExtResource("3_nfin6")

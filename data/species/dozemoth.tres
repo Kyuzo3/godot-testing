@@ -1,11 +1,50 @@
 [gd_resource type="Resource" script_class="Species" format=3]
 
 [ext_resource type="Script" path="res://data/species.gd" id="1"]
+[ext_resource type="Texture2D" path="res://data/art/dozemoth_back.png" id="1_632mb"]
+[ext_resource type="Texture2D" path="res://data/art/dozemoth_front.png" id="2_kfdul"]
+[ext_resource type="Texture2D" path="res://data/art/dozemoth_icon.png" id="3_h5bb6"]
+[ext_resource type="Script" path="res://data/learn_entry.gd" id="4_eliwh"]
+[ext_resource type="Resource" path="res://data/moves/tackle.tres" id="5_3nt64"]
+[ext_resource type="Resource" path="res://data/moves/whine_buzz.tres" id="6_c57sh"]
+[ext_resource type="Resource" path="res://data/moves/venom_prick.tres" id="7_5i4bp"]
+[ext_resource type="Resource" path="res://data/moves/drowsy_dust.tres" id="8_hke7k"]
+[ext_resource type="Resource" path="res://data/moves/mind_pulse.tres" id="9_gs3hm"]
+[ext_resource type="Resource" path="res://data/moves/toxic_dust.tres" id="10_sgyws"]
+
+[sub_resource type="Resource" id="Resource_nv8df"]
+script = ExtResource("4_eliwh")
+move = ExtResource("5_3nt64")
+
+[sub_resource type="Resource" id="Resource_2v5px"]
+script = ExtResource("4_eliwh")
+move = ExtResource("6_c57sh")
+
+[sub_resource type="Resource" id="Resource_5ufi6"]
+script = ExtResource("4_eliwh")
+level = 5
+move = ExtResource("7_5i4bp")
+
+[sub_resource type="Resource" id="Resource_bi66x"]
+script = ExtResource("4_eliwh")
+level = 8
+move = ExtResource("8_hke7k")
+
+[sub_resource type="Resource" id="Resource_ah3d5"]
+script = ExtResource("4_eliwh")
+level = 11
+move = ExtResource("9_gs3hm")
+
+[sub_resource type="Resource" id="Resource_ipb7a"]
+script = ExtResource("4_eliwh")
+level = 14
+move = ExtResource("10_sgyws")
 
 [resource]
 script = ExtResource("1")
 id = &"dozemoth"
 display_name = "Dozemoth"
+description = "It wakes at dusk and drifts toward lamplight. The dust from its moon-marked wings makes anyone nearby yawn."
 type_1 = 11
 type_2 = 7
 base_hp = 40
@@ -13,7 +52,10 @@ base_attack = 35
 base_defense = 30
 base_sp_attack = 50
 base_sp_defense = 50
-base_speed = 45
-growth_rate = 1
-catch_rate = 190
 base_exp = 54
+ev_yield = PackedInt32Array(0, 0, 0, 0, 1, 0)
+catch_rate = 190
+learnset = Array[ExtResource("4_eliwh")]([SubResource("Resource_nv8df"), SubResource("Resource_2v5px"), SubResource("Resource_5ufi6"), SubResource("Resource_bi66x"), SubResource("Resource_ah3d5"), SubResource("Resource_ipb7a")])
+front_texture = ExtResource("2_kfdul")
+back_texture = ExtResource("1_632mb")
+icon_texture = ExtResource("3_h5bb6")
