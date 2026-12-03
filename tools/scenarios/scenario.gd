@@ -46,10 +46,13 @@ func frames(n: int) -> void:
 		await get_tree().process_frame
 
 
-## Presses and releases an action, then gives the game a frame to react.
+## Presses an action for one physics tick (a real tap), then gives the game a frame to react.
+## Physics ticks, not frames: on a busy machine one frame can hold several ticks, which would make a tap a hold.
 func tap(action: StringName) -> void:
 	Input.action_press(action)
-	await frames(2)
+	# physics_frame fires before nodes run their tick, so wait two to let the game see the press once.
+	await get_tree().physics_frame
+	await get_tree().physics_frame
 	Input.action_release(action)
 	await frames(1)
 
@@ -58,7 +61,11 @@ func tap(action: StringName) -> void:
 func walk(direction: Vector2i, tiles: int, timeout: float = 10.0) -> int:
 	var action: StringName = {Vector2i.UP: &"move_up", Vector2i.DOWN: &"move_down", Vector2i.LEFT: &"move_left", Vector2i.RIGHT: &"move_right"}[direction]
 	var counted := [0]
-	var counter := func(_cell: Vector2i) -> void: counted[0] += 1
+	# Release inside the step signal, before the player's next tick can start another step.
+	var counter := func(_cell: Vector2i) -> void:
+		counted[0] += 1
+		if counted[0] >= tiles:
+			Input.action_release(action)
 	player().stepped.connect(counter)
 	Input.action_press(action)
 	var waited := 0.0
@@ -84,6 +91,8 @@ func wait_free(timeout: float = 10.0) -> bool:
 
 ## Puts the player on `cell` of the current map facing `facing`.
 func place(cell: Vector2i, facing: GridWalker.Facing) -> void:
+	while player().moving:
+		await frames(1)
 	player().set_cell(cell)
 	player().facing = facing
 	await frames(2)
