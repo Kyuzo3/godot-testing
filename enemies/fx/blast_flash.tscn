@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/fx/blast_flash.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="flash"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.55, 0.2, 0.55)
+cull_mode = 2
+
+[sub_resource type="SphereMesh" id="sphere"]
+material = SubResource("flash")
+radius = 1.0
+height = 2.0
+radial_segments = 24
+rings = 12
+
+[node name="BlastFlash" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("sphere")

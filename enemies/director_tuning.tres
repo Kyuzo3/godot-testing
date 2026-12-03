@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="DirectorTuning" format=3]
+
+[ext_resource type="Script" path="res://enemies/director_tuning.gd" id="1"]
+[ext_resource type="Script" path="res://core/spawn_card.gd" id="2"]
+[ext_resource type="Script" path="res://enemies/combat_director_def.gd" id="3"]
+[ext_resource type="Resource" path="res://enemies/shellback/shellback_card.tres" id="10"]
+
+[sub_resource type="Resource" id="fast"]
+script = ExtResource("3")
+display_name = "fast"
+credit_multiplier = 0.75
+initial_credits = 0.0
+reward_multiplier = 0.2
+wave_interval_min = 0.1
+wave_interval_max = 1.0
+between_waves_min = 4.5
+between_waves_max = 9.0
+max_spawns_per_wave = 5
+
+[sub_resource type="Resource" id="slow"]
+script = ExtResource("3")
+display_name = "slow"
+credit_multiplier = 0.75
+initial_credits = 0.0
+reward_multiplier = 0.2
+wave_interval_min = 0.1
+wave_interval_max = 1.0
+between_waves_min = 22.5
+between_waves_max = 30.0
+max_spawns_per_wave = 5
+
+[sub_resource type="Resource" id="teleporter"]
+script = ExtResource("3")
+display_name = "teleporter"
+credit_multiplier = 2.0
+initial_credits = 0.0
+reward_multiplier = 0.11
+wave_interval_min = 0.1
+wave_interval_max = 1.0
+between_waves_min = 4.5
+between_waves_max = 9.0
+max_spawns_per_wave = 5
+
+[resource]
+script = ExtResource("1")
+cards = Array[ExtResource("2")]([ExtResource("10")])
+boss_cards = Array[ExtResource("2")]([])
+fast_director = SubResource("fast")
+slow_director = SubResource("slow")
+teleporter_director = SubResource("teleporter")
+scene_min_distance = 50.0
