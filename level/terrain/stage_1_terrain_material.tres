@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://level/props/materials/detail_noise.tres" id="1_e23fs"]
+
+[resource]
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1_e23fs")
+roughness = 0.95
+uv1_scale = Vector3(0.12, 0.12, 0.12)
+uv1_triplanar = true

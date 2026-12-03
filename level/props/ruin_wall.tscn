@@ -1,0 +1,82 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://level/props/materials/sandstone.tres" id="1_5o118"]
+[ext_resource type="Material" path="res://level/props/materials/sandstone_dark.tres" id="2_jo36p"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_ty42x"]
+size = Vector3(2, 3.6, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lmm54"]
+size = Vector3(2, 3.6, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_u2ss5"]
+size = Vector3(2, 2.8, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sp6ri"]
+size = Vector3(2, 2.8, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_foqey"]
+size = Vector3(2, 3.9, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7e53q"]
+size = Vector3(2, 3.9, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_i18gh"]
+size = Vector3(2, 1.4, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pye75"]
+size = Vector3(2, 1.4, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_qv1uy"]
+size = Vector3(1.4, 0.8, 0.9)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_axtb4"]
+size = Vector3(1.4, 0.8, 0.9)
+
+[node name="RuinWall" type="StaticBody3D" unique_id=1809737504]
+collision_mask = 0
+
+[node name="MeshBlock1" type="MeshInstance3D" parent="." unique_id=1774002755]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 1.5, 0)
+material_override = ExtResource("1_5o118")
+mesh = SubResource("BoxMesh_ty42x")
+
+[node name="BodyShapeBlock1" type="CollisionShape3D" parent="." unique_id=366028992]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 1.5, 0)
+shape = SubResource("BoxShape3D_lmm54")
+
+[node name="MeshBlock2" type="MeshInstance3D" parent="." unique_id=794135810]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.1, 0)
+material_override = ExtResource("2_jo36p")
+mesh = SubResource("BoxMesh_u2ss5")
+
+[node name="BodyShapeBlock2" type="CollisionShape3D" parent="." unique_id=1498301215]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.1, 0)
+shape = SubResource("BoxShape3D_sp6ri")
+
+[node name="MeshBlock3" type="MeshInstance3D" parent="." unique_id=1366379870]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.65, 0)
+material_override = ExtResource("1_5o118")
+mesh = SubResource("BoxMesh_foqey")
+
+[node name="BodyShapeBlock3" type="CollisionShape3D" parent="." unique_id=313331087]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.65, 0)
+shape = SubResource("BoxShape3D_7e53q")
+
+[node name="MeshBlock4" type="MeshInstance3D" parent="." unique_id=1623493942]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.4, 0)
+material_override = ExtResource("2_jo36p")
+mesh = SubResource("BoxMesh_i18gh")
+
+[node name="BodyShapeBlock4" type="CollisionShape3D" parent="." unique_id=121699008]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.4, 0)
+shape = SubResource("BoxShape3D_pye75")
+
+[node name="MeshFallen" type="MeshInstance3D" parent="." unique_id=1356899916]
+transform = Transform3D(0.9013429, -0.09473496, 0.42261827, 0.104528464, 0.9945219, 0, -0.42030314, 0.04417564, 0.90630776, 4.6, 0.3, 1.3)
+material_override = ExtResource("1_5o118")
+mesh = SubResource("BoxMesh_qv1uy")
+
+[node name="BodyShapeFallen" type="CollisionShape3D" parent="." unique_id=1422480813]
+transform = Transform3D(0.9013429, -0.09473496, 0.42261827, 0.104528464, 0.9945219, 0, -0.42030314, 0.04417564, 0.90630776, 4.6, 0.3, 1.3)
+shape = SubResource("BoxShape3D_axtb4")
