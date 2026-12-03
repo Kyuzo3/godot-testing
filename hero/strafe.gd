@@ -7,7 +7,10 @@ var _interval_left: float = 0.0
 
 
 func _extra_refusal() -> String:
-	return "" if (user as Hero).target != null else "no target in range"
+	var hero := user as Hero
+	if hero.attacks_blocked():
+		return "another skill blocks attacks"
+	return "" if hero.target != null else "no target in range"
 
 
 func _activate() -> void:

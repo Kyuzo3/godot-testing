@@ -254,6 +254,14 @@ func _skill_input() -> void:
 			ability.release()
 
 
+## True while a running skill forbids attacking (a blink, an aim mode). Skills say so with blocks_attacks().
+func attacks_blocked() -> bool:
+	for ability: Ability in skills.values():
+		if ability.has_method(&"blocks_attacks") and ability.call(&"blocks_attacks"):
+			return true
+	return false
+
+
 ## Called by Ability when one of the hero's skills fires.
 func on_skill_used(ability: Ability) -> void:
 	_face_aim_left = tuning.face_aim_after_skill
