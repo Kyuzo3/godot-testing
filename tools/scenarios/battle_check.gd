@@ -13,6 +13,10 @@ func run() -> void:
 	await _check_wild_by_input()
 	await _check_effects_battle()
 	await _check_residual_battle()
+	await _check_more_effects()
+	await _check_lock_heal_fixed_struggle()
+	await _check_menus_by_input()
+	await _check_faint_replacement_by_input()
 	await _check_level_up()
 	await _check_catch()
 	await _check_run()
@@ -341,8 +345,11 @@ func _check_trainer() -> void:
 	check(seen.get("active") == b, "switched to the second creature")
 	check(result == Battles.Result.WON and team[0].is_fainted() and team[1].is_fainted(), "beat both foes: %s" % Battles.Result.keys()[result])
 	check(GameState.money - money_before == 80, "prize 16 × Lv5 (last creature) = 80, got %d" % (GameState.money - money_before))
-	# Trainer ×1.5: b50 × L7 × 1.5 / 7 = 75 to the one participant (b; a was switched out before the faint? no: both were out).
-	check(b.exp > Growth.exp_for_level(b.species.growth_rate, 10) or b.level > 10, "the creature that fought gained experience")
+	# Trainer ×1.5: Lv7 foe b50 split by two participants = floor(1.5×50×7/(7×2)) = 37 each;
+	# Lv5 foe with only b out = floor(1.5×50×5/7) = 53.
+	var a_gain := a.exp - Growth.exp_for_level(a.species.growth_rate, 10)
+	var b_gain := b.exp - Growth.exp_for_level(b.species.growth_rate, 10)
+	check(a_gain == 37 and b_gain == 90, "exp split: switched-out participant %d (hand: 37), fighter %d (hand: 37 + 53 = 90)" % [a_gain, b_gain])
 
 
 func _check_loss() -> void:
@@ -369,3 +376,140 @@ func _check_loss() -> void:
 	result = await battle(req, func(_n: int, _b: BattleScene) -> Variant: return fight(0))
 	check(result == Battles.Result.LOST and GameState.money == 2960 and not GameState.flag(&"whited_out") and mine.hp == mine.max_hp(),
 		"LOST, no money lost, no whiteout flag, healed")
+
+
+func _check_more_effects() -> void:
+	step("drain, recoil, multi-hit, Leech Seed")
+	var mine := make("t_flare", 20, ["t_drain", "t_take_down", "t_fury", "t_seed"])
+	mine.hp = 20
+	party([mine])
+	var foe := make("t_aqua", 30, ["t_focus"])
+	var foe_max := foe.max_hp()
+	var s := {}
+	var result := await battle(BattleRequest.wild(foe), func(n: int, b: BattleScene) -> Variant:
+		s["ph%d" % n] = b.player.creature.hp
+		s["fh%d" % n] = b.foe.creature.hp
+		s["hits%d" % n] = b.hit_damage.size()
+		s["seeded%d" % n] = b.foe.seeded
+		match n:
+			0, 1, 3:
+				force({&"accuracy": [0]})
+				return fight([0, 1, -1, 3][n])
+			2:
+				force({&"accuracy": [0], &"multi_hit": [7]})
+				return fight(2)
+		force({&"escape": [0]})
+		return {"kind": BattleScene.ActionKind.RUN})
+	check(result == Battles.Result.RAN, "effects battle ended by running")
+	var drained: int = s.fh0 - s.fh1
+	check(s.ph1 - s.ph0 == maxi(drained / 2, 1), "Sap dealt %d and healed %d (half)" % [drained, s.ph1 - s.ph0])
+	var rammed: int = s.fh1 - s.fh2
+	check(s.ph1 - s.ph2 == maxi(rammed / 4, 1), "Ram dealt %d, recoil %d (a quarter)" % [rammed, s.ph1 - s.ph2])
+	check(s.hits3 - s.hits2 == 5, "Peck Flurry hit 5 times (multi-hit roll 7): %d" % (s.hits3 - s.hits2))
+	check(s.seeded4 and s.fh3 - s.fh4 == maxi(foe_max / 8, 1) and s.ph4 > s.ph3, "Leech Seed sapped %d (1/8 of %d) to the player (+%d)" % [s.fh3 - s.fh4, foe_max, s.ph4 - s.ph3])
+
+
+func _check_lock_heal_fixed_struggle() -> void:
+	step("Focus, Rollout lock and doubling, heal, fixed damage, Struggle")
+	var mine := make("t_pup", 20, ["t_focus", "t_rollout", "t_recover", "t_sonic"])
+	party([mine])
+	var foe := make("t_aqua", 40, ["t_focus"])
+	var s := {}
+	var result := await battle(BattleRequest.wild(foe), func(n: int, b: BattleScene) -> Variant:
+		s["ph%d" % n] = b.player.creature.hp
+		s["fh%d" % n] = b.foe.creature.hp
+		match n:
+			0:
+				return fight(0)
+			1:
+				s.crit_stage = b.player.crit_stage
+				s.hits_before = b.hit_damage.size()
+				force({&"accuracy": [0, 0, 0, 0, 0], &"crit": [1, 1, 1, 1, 1], &"damage_random": [100, 100, 100, 100, 100]})
+				return fight(1)
+			2:
+				s.rollout = b.hit_damage.slice(s.hits_before)
+				s.rollout_pp = b.player.creature.move_pp[1]
+				b.player.creature.hp = 10
+				s.ph2 = 10
+				return fight(2)
+			3:
+				for i in b.player.creature.move_pp.size():
+					b.player.creature.move_pp[i] = 0
+				return fight(0)
+			4:
+				b.player.creature.move_pp[3] = 20
+				force({&"accuracy": [0]})
+				return fight(3)
+		s.last_hit = b.hit_damage[b.hit_damage.size() - 1]
+		force({&"escape": [0]})
+		return {"kind": BattleScene.ActionKind.RUN})
+	var max_hp := mine.max_hp()
+	check(s.get("crit_stage") == 2, "Focus raised the crit stage to 2")
+	# Lv20 Atk 26 vs Def 62, power 30 doubling: 4, 7, 12, 22, 42 by hand (§2.1, random 100, no crit).
+	check(s.get("rollout") == [4, 7, 12, 22, 42], "Tumble locked for 5 turns, doubling: %s (hand: [4, 7, 12, 22, 42])" % [s.get("rollout")])
+	check(s.get("rollout_pp") == 19, "Rollout used 1 PP for the whole lock (%s left)" % s.get("rollout_pp"))
+	check(s.get("ph3") == mini(10 + max_hp / 2, max_hp), "Mend healed half of max HP: 10 → %s" % s.get("ph3"))
+	check(s.get("ph3") - s.get("ph4") == max_hp / 4 and s.get("fh4") < s.get("fh3"), "Struggle with no PP: hit the foe and recoiled %s (1/4 of %d)" % [s.get("ph3") - s.get("ph4"), max_hp])
+	check(result == Battles.Result.WON or s.get("last_hit") == 20, "Sonic Ping did a fixed 20: %s" % Battles.Result.keys()[result])
+	check(result == Battles.Result.WON, "the fixed 20 finished the foe (HP %s before)" % s.get("fh4"))
+
+
+## Presses each action in turn, leaving the battle time to reach its next menu.
+func press_all(actions: Array, done: Array) -> void:
+	for action: StringName in actions:
+		if done[0] != null:
+			return
+		await tap(action)
+		await frames(2)
+
+
+func _start_async(request: BattleRequest, done: Array) -> void:
+	BattleScene.driver = Callable()
+	var runner := func() -> void: done[0] = await Battles.start(request)
+	runner.call()
+
+
+func _check_menus_by_input() -> void:
+	step("menus by input: bag and Potion target, party switches, move grid, forget-a-move prompt")
+	var a := make("t_aqua", 5, ["t_strike", "t_growl", "t_water_jet", "t_mega"])
+	a.exp = 178
+	a.hp = 5
+	var b := make("t_pup", 5, ["t_growl"])
+	party([a, b])
+	GameState.bag.clear()
+	GameState.add_item(&"potion", 1)
+	var b_exp := b.exp
+	var done: Array = [null]
+	_start_async(BattleRequest.wild(make("t_pup", 3, ["t_focus"])), done)
+	await press_all([&"move_right", &"a", &"a", &"a",  # BAG, Potion, on the first creature
+		&"move_down", &"a", &"move_down", &"a",         # PARTY, switch to the second
+		&"a", &"a",                                     # FIGHT, Snarl
+		&"move_down", &"a", &"a",                       # PARTY, back to the first
+		&"a", &"move_down", &"move_right", &"a",        # FIGHT, bottom-right move (Test Smash)
+		&"a", &"a"], done)                              # YES forget a move, forget Strike
+	var waited := 0
+	while done[0] == null and waited < 300:
+		await frames(1)
+		waited += 1
+	check(done[0] == Battles.Result.WON, "menu battle won: %s" % (Battles.Result.keys()[done[0]] if done[0] != null else "stuck"))
+	check(not GameState.bag.has(&"potion"), "the Potion was used from the bag")
+	check(b.exp - b_exp == 10 and a.level == 6, "both participants got 10 exp (b50 × L3 / (7 × 2)); first reached Lv%d" % a.level)
+	check(a.moves[0] == move("t_headbutt"), "forgot Strike for Head Knock through the menu: %s" % [a.moves.map(func(m: MoveData) -> String: return m.display_name)])
+
+
+func _check_faint_replacement_by_input() -> void:
+	step("faint and pick the next creature from the party screen")
+	var a := make("t_pup", 5, ["t_growl"])
+	a.hp = 1
+	var b := make("t_aqua", 8, ["t_mega"])
+	party([a, b])
+	var done: Array = [null]
+	_start_async(BattleRequest.wild(make("t_flare", 5, ["t_mega"])), done)
+	await press_all([&"a", &"a",              # FIGHT, Snarl (the foe is faster and knocks it out)
+		&"a", &"move_down", &"a",                # the fainted one is refused, then the second
+		&"a", &"a"], done)                       # FIGHT, Test Smash
+	var waited := 0
+	while done[0] == null and waited < 300:
+		await frames(1)
+		waited += 1
+	check(done[0] == Battles.Result.WON and a.is_fainted() and not b.is_fainted(), "the second creature came in and won: %s" % (Battles.Result.keys()[done[0]] if done[0] != null else "stuck"))

@@ -29,6 +29,9 @@ func _ready() -> void:
 	m.focus = _move("t_focus", "Focus", T.NORMAL, ST, 0, 0, 30, {"crit_stage": 2, "effect_target": MoveData.EffectTarget.SELF})
 	m.seed = _move("t_seed", "Leech Sprout", T.GRASS, ST, 0, 90, 10, {"effect": MoveData.Effect.LEECH_SEED})
 	m.mega = _move("t_mega", "Test Smash", T.NORMAL, P, 250, 0, 40)
+	m.rollout = _move("t_rollout", "Tumble", T.ROCK, P, 30, 90, 20, {"effect": MoveData.Effect.ROLLOUT})
+	m.recover = _move("t_recover", "Mend", T.NORMAL, ST, 0, 0, 10, {"effect": MoveData.Effect.HEAL, "effect_amount": 50, "effect_target": MoveData.EffectTarget.SELF})
+	m.sonic = _move("t_sonic", "Sonic Ping", T.NORMAL, S, 0, 90, 20, {"effect": MoveData.Effect.FIXED_DAMAGE, "effect_amount": 20})
 
 	_species("t_aqua", "Aquatest", T.WATER, T.NONE, [50, 65, 64, 44, 48, 43], Species.GrowthRate.MEDIUM_SLOW, 63, 45,
 		[1, m.strike, 1, m.growl, 1, m.water_jet, 1, m.mega, 6, m.headbutt], [0, 0, 0, 0, 0, 1])

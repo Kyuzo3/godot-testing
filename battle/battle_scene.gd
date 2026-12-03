@@ -30,6 +30,8 @@ var ui: BattleUI
 ## Player creatures that were out against the current foe (§6.1 participants).
 var _participants: Array[Creature] = []
 var _fast: bool = false
+## Damage of every hit this battle, in order (read by scenarios; the log has the same numbers).
+var hit_damage: Array[int] = []
 
 
 ## A driver that fights with the strongest usable move, sends out the next creature and
@@ -477,7 +479,9 @@ func _use_damaging_move(user: Battler, target: Battler, move: MoveData, is_strug
 		var dealt := await _strike(user, target, move, eff)
 		dealt_total += dealt
 		landed += 1
-	if eff > 100:
+	if move.effect == MoveData.Effect.FIXED_DAMAGE:
+		pass  # Fixed damage ignores effectiveness beyond immunity, so it says nothing.
+	elif eff > 100:
 		await _say("It's super effective!")
 	elif eff < 100:
 		await _say("It's not very effective...")
@@ -523,6 +527,7 @@ func _strike(user: Battler, target: Battler, move: MoveData, eff: int) -> int:
 		dmg = r.damage
 		steps = "%s; crit %s (roll %d of 1/%d, stage %d)" % [r.steps, "YES" if crit else "no", crit_roll, odds, user.crit_stage + move.crit_stage]
 	var dealt := mini(dmg, target.creature.hp)
+	hit_damage.append(dmg)
 	Log.info("battle", "%s's %s on %s (%s): damage %d = %s; HP %d -> %d" % [user.label(), move.display_name,
 		target.label(), "physical" if move.category == MoveData.Category.PHYSICAL else "special", dmg, steps,
 		target.creature.hp, target.creature.hp - dealt])
@@ -829,7 +834,7 @@ func _replace_fainted_player() -> void:
 
 
 func _switch_player(party_index: int) -> void:
-	Log.info("battle", "switch: %s out (stages %s reset), %s in" % [player.label(), player.describe_stages(),
+	Log.info("battle", "switch: %s out (stages reset from: %s), %s in" % [player.label(), player.describe_stages(),
 		GameState.party[party_index].display_name()])
 	if player.creature.status == MoveData.Status.BAD_POISON:
 		player.creature.status_turns = 0

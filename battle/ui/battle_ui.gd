@@ -50,6 +50,9 @@ var _overlay: ColorRect
 func setup(t: BattleTuning, fast: bool) -> void:
 	tuning = t
 	_fast = fast
+	# A button already held when the battle opens (A from the overworld, a direction) is not a press.
+	for action in INPUTS:
+		_held[action] = Input.is_action_pressed(action)
 	size = VIEW
 	var theme_override := Theme.new()
 	theme_override.default_font_size = 10
@@ -93,6 +96,12 @@ func _process(_delta: float) -> void:
 			_latched[action] = true
 			Log.info("battle-ui", "input %s" % action)
 		_held[action] = now
+
+
+## Drops pending d-pad presses when a menu opens, so the cursor starts where it should.
+func _open_menu() -> void:
+	for action in [&"move_up", &"move_down", &"move_left", &"move_right"]:
+		_latched[action] = false
 
 
 ## True once per press of `action`.
@@ -225,6 +234,7 @@ func _prompt(line: String) -> void:
 
 ## FIGHT / BAG / PARTY / RUN. Returns 0..3.
 func choose_action(creature_name: String) -> int:
+	_open_menu()
 	_prompt("What will\n%s do?" % creature_name)
 	_text.size.x = 112
 	_action_panel.visible = true
@@ -247,6 +257,7 @@ func choose_action(creature_name: String) -> int:
 
 ## The four moves in a 2×2 grid, with PP and type of the one under the cursor. -1 on B.
 func choose_move(b: Battler) -> int:
+	_open_menu()
 	var c := b.creature
 	_move_panel.visible = true
 	var index := 0
@@ -276,6 +287,7 @@ func choose_move(b: Battler) -> int:
 
 ## A vertical list beside the text box. Returns the index, or -1 on B when cancellable.
 func choose_list(question: String, options: PackedStringArray, cancellable: bool) -> int:
+	_open_menu()
 	_prompt(question)
 	var longest := 0
 	for o in options:
@@ -314,6 +326,7 @@ func confirm(question: String) -> bool:
 
 ## The party screen. Returns a party index, or -1 on B when cancellable.
 func choose_party(question: String, cancellable: bool, active: Creature) -> int:
+	_open_menu()
 	_prompt(question)
 	_party_view.active = active
 	_party_view.visible = true
