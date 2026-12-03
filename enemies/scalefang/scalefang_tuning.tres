@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="ScalefangTuning" format=3]
+
+[ext_resource type="Script" path="res://enemies/scalefang/scalefang_tuning.gd" id="1"]
+[ext_resource type="Script" path="res://enemies/monster_attack.gd" id="2"]
+[ext_resource type="PackedScene" path="res://enemies/scalefang/fireball.tscn" id="3"]
+
+[sub_resource type="Resource" id="bite"]
+script = ExtResource("2")
+id = &"bite"
+damage_coefficient = 2.0
+proc_coefficient = 1.0
+knockback = 3.0
+range_min = 0.0
+range_max = 3.5
+cooldown = 1.0
+windup = 0.5
+end_lag = 0.5
+turn_speed = 180.0
+
+[sub_resource type="Resource" id="fireball"]
+script = ExtResource("2")
+id = &"fireball"
+damage_coefficient = 1.0
+proc_coefficient = 1.0
+range_min = 15.0
+range_max = 30.0
+needs_line_of_sight = true
+cooldown = 0.0
+windup = 0.6
+end_lag = 0.5
+turn_speed = 360.0
+scene = ExtResource("3")
+projectile_speed = 45.0
+projectile_lifetime = 5.0
+
+[resource]
+script = ExtResource("1")
+bite = SubResource("bite")
+fireball = SubResource("fireball")
+rear_angle = 20.0
+acceleration = 35.0
+turn_speed = 360.0
+stop_distance = 2.2

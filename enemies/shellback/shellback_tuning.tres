@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ShellbackTuning" format=3]
+
+[ext_resource type="Script" path="res://enemies/shellback/shellback_tuning.gd" id="1"]
+[ext_resource type="Script" path="res://enemies/monster_attack.gd" id="2"]
+
+[sub_resource type="Resource" id="headbutt"]
+script = ExtResource("2")
+id = &"headbutt"
+damage_coefficient = 2.0
+proc_coefficient = 1.0
+knockback = 4.0
+range_min = 0.0
+range_max = 2.5
+cooldown = 0.0
+windup = 0.9
+end_lag = 0.6
+turn_speed = 120.0
+
+[resource]
+script = ExtResource("1")
+headbutt = SubResource("headbutt")
+lunge_speed = 6.0
+rear_angle = 25.0
+acceleration = 30.0
+turn_speed = 270.0
+stop_distance = 1.8
