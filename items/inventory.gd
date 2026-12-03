@@ -37,6 +37,7 @@ func _ready() -> void:
 		push_error("[inventory] %s must be a child of an Actor" % get_path())
 		return
 	rng.randomize()
+	Combat.before_hit.connect(_on_before_hit)
 	Combat.hit_landed.connect(_on_hit_landed)
 	Combat.actor_killed.connect(_on_actor_killed)
 	Log.info("inventory", "ready on %s, rng seed %d" % [owner_actor.display_name, rng.seed])
@@ -139,6 +140,15 @@ func base_damage(crit: bool = false) -> float:
 
 
 # --- Combat events -------------------------------------------------------------
+
+## Items that change or stop a hit on the owner before it lands (block) define before_owner_hit().
+func _on_before_hit(info: DamageInfo, victim: Actor) -> void:
+	if not is_instance_valid(owner_actor) or victim != owner_actor:
+		return
+	for def in items():
+		if def.has_method(&"before_owner_hit") and not info.canceled:
+			def.call(&"before_owner_hit", self, info, _counts[def.id])
+
 
 func _on_hit_landed(info: DamageInfo, victim: Actor, dealt: float) -> void:
 	if not is_instance_valid(owner_actor):

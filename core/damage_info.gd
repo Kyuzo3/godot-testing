@@ -13,6 +13,9 @@ var crit: bool = false
 var position: Vector3 = Vector3.ZERO
 ## Knockback in meters per second, added to the victim's velocity.
 var force: Vector3 = Vector3.ZERO
+## Set by a Combat.before_hit listener to stop the hit (a block).
+var canceled: bool = false
+var cancel_reason: String = ""
 
 
 ## Damage from `attacker` at `coefficient` times its damage stat (1.5 for a 150% skill). Rolls crit.

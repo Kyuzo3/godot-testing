@@ -24,6 +24,6 @@ extends Resource
 @export_range(1.0, 3.0, 0.01) var xp_growth: float = 1.55
 
 @export_group("Gold")
-@export_range(0, 10000) var starting_gold: int = 0
+@export_range(0, 10000) var starting_gold: int = 15
 ## Interactable prices scale with difficulty ^ this.
 @export_range(0.5, 2.0, 0.05) var cost_scaling_exponent: float = 1.25

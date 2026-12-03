@@ -30,9 +30,10 @@ func run() -> void:
 	check(not chest.interact(h), "the chest refuses without enough gold")
 	check(not chest.opened, "the chest is still closed")
 	Run.add_gold(price, "scenario")
+	var gold_before := Run.gold
 	var items_before := inv.total_items()
 	check(chest.interact(h), "the chest opens once the hero can pay")
-	check(chest.opened and Run.gold == 0, "the chest is open and the gold is spent (%d left)" % Run.gold)
+	check(chest.opened and Run.gold == gold_before - price, "the chest is open and the price is paid (%d left)" % Run.gold)
 	check(not chest.interact(h), "an open chest refuses a second use")
 	await frames(2)
 	var pickups := main().find_children("Pickup_*", "ItemPickup", true, false)
