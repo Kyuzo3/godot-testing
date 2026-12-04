@@ -5,10 +5,14 @@ extends Node3D
 ## Seconds from spawn to gone.
 @export_range(0.05, 3.0, 0.05) var lifetime: float = 0.35
 
+## Shown for another machine's item (Net.show_copy). A blast never deals damage either way.
+var is_copy: bool = false
+
 @onready var sphere: MeshInstance3D = $Sphere
 
 
-## Shows a blast of `radius` meters at `at` in `color`, under `parent`.
+## Shows a blast of `radius` meters at `at` in `color`, under `parent`, and on the other machines.
+## Only the item owner's machine calls this (items run there), so every machine sees it once.
 static func spawn(scene: PackedScene, parent: Node, at: Vector3, radius: float, color: Color) -> void:
 	if scene == null or parent == null:
 		return
@@ -16,6 +20,7 @@ static func spawn(scene: PackedScene, parent: Node, at: Vector3, radius: float, 
 	parent.add_child(blast)
 	blast.global_position = at
 	blast.play(radius, color)
+	Net.show_copy(scene.resource_path, Transform3D(Basis(), at), &"play", [radius, color])
 
 
 func play(radius: float, color: Color) -> void:

@@ -15,6 +15,17 @@ var damage: float = 0.0
 var radius: float = 4.0
 var target: Actor
 var _offset: Vector3
+## A copy of another player's charge (Net.show_copy): it rides the same target and goes away at the
+## fuse. It never explodes: the owner's charge deals the blast, and its Blast look is shown everywhere.
+var is_copy: bool = false
+
+
+## On other machines: the charge stuck on the actor at `target_path`, `offset` from its origin.
+func setup_copy(target_path: NodePath, offset: Vector3) -> void:
+	target = Net.find(target_path) as Actor
+	_offset = offset
+	Log.info("item", "showing a sticky charge on %s (copy: no blast of its own)" % (target.display_name if target != null else "a gone target"))
+	get_tree().create_timer(fuse, false, true).timeout.connect(queue_free)
 
 
 func stick(inv: Inventory, def: ItemDef, on: Actor, parent_hit: DamageInfo, amount: float, blast_radius: float) -> void:
@@ -28,6 +39,7 @@ func stick(inv: Inventory, def: ItemDef, on: Actor, parent_hit: DamageInfo, amou
 	_offset = hit_point - on.global_position
 	global_position = hit_point
 	get_tree().create_timer(fuse, false, true).timeout.connect(_explode)
+	Net.show_copy(scene_file_path, global_transform, &"setup_copy", [on.get_path(), _offset])
 
 
 func _physics_process(_delta: float) -> void:

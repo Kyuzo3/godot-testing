@@ -21,6 +21,9 @@ func on_kill(inv: Inventory, _info: DamageInfo, victim: Actor, count: int) -> vo
 	orb.source_name = display_name
 	victim.get_parent().add_child.call_deferred(orb)
 	orb.set_deferred(&"global_position", victim.center())
+	# Other players see it drift to this hero; only this machine's orb heals (see HealOrb).
+	Net.show_copy(orb_scene.resource_path, Transform3D(Basis(), victim.center()), &"setup_copy",
+		[inv.owner_actor.get_path(), display_name])
 	Log.info("item", "%s drops a healing orb (%.1f) where %s died" % [display_name, orb.heal_amount, victim.display_name])
 
 
