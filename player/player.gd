@@ -13,6 +13,7 @@ signal stamina_changed(value: float, max_value: float)
 @onready var beam: GrabBeam = $Head/Camera3D/GrabBeam
 @onready var health: Health = $Health
 @onready var body_shape: CollisionShape3D = $BodyShape
+@onready var flashlight: SpotLight3D = $Head/Camera3D/Flashlight
 
 var stamina: float
 var crouching: bool = false
@@ -148,6 +149,8 @@ func _update_crouch() -> void:
 		return
 	crouching = wants
 	_set_height(tuning.crouch_height if crouching else tuning.stand_height)
+	# The flashlight is stowed while crouched (REFERENCE §1.3).
+	flashlight.visible = not crouching
 	Log.info("player", "crouch %s" % ["on" if crouching else "off"])
 
 

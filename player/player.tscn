@@ -4,6 +4,7 @@
 [ext_resource type="Resource" path="res://player/player_tuning.tres" id="2"]
 [ext_resource type="Script" path="res://player/grab_beam.gd" id="3"]
 [ext_resource type="Script" path="res://core/health.gd" id="4"]
+[ext_resource type="Script" path="res://player/beam_visual.gd" id="5"]
 
 [sub_resource type="CapsuleShape3D" id="body"]
 radius = 0.35
@@ -27,6 +28,19 @@ near = 0.05
 [node name="GrabBeam" type="Node3D" parent="Head/Camera3D"]
 script = ExtResource("3")
 tuning = ExtResource("2")
+
+[node name="BeamVisual" type="MeshInstance3D" parent="Head/Camera3D" node_paths=PackedStringArray("beam")]
+script = ExtResource("5")
+beam = NodePath("../GrabBeam")
+
+[node name="Flashlight" type="SpotLight3D" parent="Head/Camera3D"]
+position = Vector3(0.2, -0.15, 0)
+light_color = Color(1, 0.95, 0.85, 1)
+light_energy = 2.0
+shadow_enabled = true
+spot_range = 14.0
+spot_angle = 30.0
+spot_attenuation = 1.2
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("4")
