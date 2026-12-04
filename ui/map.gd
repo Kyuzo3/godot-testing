@@ -84,7 +84,11 @@ func _read_layout() -> void:
 			"wall": size3.y > wall_min_height,
 		}
 		_boxes.append(entry)
-		var r := Rect2(entry.center - Vector2.ONE * maxf(size3.x, size3.z) / 2.0, Vector2.ONE * maxf(size3.x, size3.z))
+		# Axis-aligned extent of the turned box on the floor plane.
+		var c := cos(entry.yaw)
+		var s := sin(entry.yaw)
+		var half := Vector2(absf(c) * size3.x + absf(s) * size3.z, absf(s) * size3.x + absf(c) * size3.z) / 2.0
+		var r := Rect2(entry.center - half, half * 2.0)
 		_bounds = r if first else _bounds.merge(r)
 		first = false
 	_boxes.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return not a.wall and b.wall)

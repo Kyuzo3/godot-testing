@@ -205,6 +205,10 @@ func check_lose_and_restart() -> void:
 
 ## Headless runs use a dummy renderer: this logs whether a frame could be captured.
 func _screenshot(tag: String) -> void:
+	# Headless runs draw nothing: frame_post_draw never fires and get_image() errors.
+	if DisplayServer.get_name() == "headless":
+		Log.info("scenario", "screenshot %s skipped: headless display, nothing is drawn" % tag)
+		return
 	await RenderingServer.frame_post_draw
 	var tex := get_viewport().get_texture()
 	var img := tex.get_image() if tex != null else null
