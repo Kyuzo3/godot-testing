@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://level/pieces/materials/dark_wood.tres" id="dark_wood"]
+[ext_resource type="Material" path="res://level/pieces/materials/linen.tres" id="linen"]
+[ext_resource type="Material" path="res://level/pieces/materials/cloth.tres" id="cloth"]
+[ext_resource type="Material" path="res://level/pieces/materials/metal.tres" id="metal"]
+
+[sub_resource type="BoxShape3D" id="Body_s"]
+size = Vector3(2.0,0.45,0.9)
+
+[sub_resource type="BoxMesh" id="Body_m"]
+material = ExtResource("cloth")
+size = Vector3(2.0,0.45,0.9)
+
+[sub_resource type="BoxShape3D" id="Back_s"]
+size = Vector3(2.0,0.5,0.2)
+
+[sub_resource type="BoxMesh" id="Back_m"]
+material = ExtResource("cloth")
+size = Vector3(2.0,0.5,0.2)
+
+[sub_resource type="BoxShape3D" id="ArmL_s"]
+size = Vector3(0.2,0.25,0.9)
+
+[sub_resource type="BoxMesh" id="ArmL_m"]
+material = ExtResource("cloth")
+size = Vector3(0.2,0.25,0.9)
+
+[sub_resource type="BoxShape3D" id="ArmR_s"]
+size = Vector3(0.2,0.25,0.9)
+
+[sub_resource type="BoxMesh" id="ArmR_m"]
+material = ExtResource("cloth")
+size = Vector3(0.2,0.25,0.9)
+
+[node name="Sofa" type="StaticBody3D"]
+
+[node name="BodyShape" type="CollisionShape3D" parent="."]
+position = Vector3(0,0.225,0)
+shape = SubResource("Body_s")
+
+[node name="BodyMesh" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.225,0)
+mesh = SubResource("Body_m")
+
+[node name="BackShape" type="CollisionShape3D" parent="."]
+position = Vector3(0,0.7,-0.35)
+shape = SubResource("Back_s")
+
+[node name="BackMesh" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.7,-0.35)
+mesh = SubResource("Back_m")
+
+[node name="ArmLShape" type="CollisionShape3D" parent="."]
+position = Vector3(-0.9,0.575,0)
+shape = SubResource("ArmL_s")
+
+[node name="ArmLMesh" type="MeshInstance3D" parent="."]
+position = Vector3(-0.9,0.575,0)
+mesh = SubResource("ArmL_m")
+
+[node name="ArmRShape" type="CollisionShape3D" parent="."]
+position = Vector3(0.9,0.575,0)
+shape = SubResource("ArmR_s")
+
+[node name="ArmRMesh" type="MeshInstance3D" parent="."]
+position = Vector3(0.9,0.575,0)
+mesh = SubResource("ArmR_m")

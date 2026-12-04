@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://level/prop.gd" id="1"]
+[ext_resource type="Material" path="res://level/pieces/materials/metal.tres" id="2"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(0.3, 0.35, 0.3)
+
+[sub_resource type="BoxMesh" id="mesh"]
+material = ExtResource("2")
+size = Vector3(0.3, 0.35, 0.3)
+
+[node name="Bucket" type="RigidBody3D"]
+mass = 1.0
+script = ExtResource("1")
+display_name = "Bucket"
+
+[node name="BodyShape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.175, 0)
+shape = SubResource("shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.175, 0)
+mesh = SubResource("mesh")

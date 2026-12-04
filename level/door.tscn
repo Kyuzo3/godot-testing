@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://level/door_panel.gd" id="1"]
+
+[sub_resource type="BoxShape3D" id="leaf_shape"]
+size = Vector3(1.42, 2.22, 0.06)
+
+[sub_resource type="BoxShape3D" id="push_shape"]
+size = Vector3(1.42, 2.0, 1.2)
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.3, 0.2, 0.13, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="leaf_mesh"]
+material = SubResource("wood")
+size = Vector3(1.42, 2.22, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="brass"]
+albedo_color = Color(0.7, 0.55, 0.25, 1)
+metallic = 0.9
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="handle_mesh"]
+material = SubResource("brass")
+size = Vector3(0.14, 0.04, 0.16)
+
+[node name="Door" type="Node3D"]
+
+[node name="Panel" type="RigidBody3D" parent="."]
+position = Vector3(0, 1.15, 0)
+mass = 10.0
+angular_damp = 3.0
+script = ExtResource("1")
+display_name = "Door"
+hurts_on_impact = false
+
+[node name="BodyShape" type="CollisionShape3D" parent="Panel"]
+shape = SubResource("leaf_shape")
+
+[node name="LeafMesh" type="MeshInstance3D" parent="Panel"]
+mesh = SubResource("leaf_mesh")
+
+[node name="HandleMesh" type="MeshInstance3D" parent="Panel"]
+position = Vector3(0.55, -0.1, 0)
+mesh = SubResource("handle_mesh")
+
+[node name="PushZone" type="Area3D" parent="Panel"]
+monitorable = false
+
+[node name="PushZoneShape" type="CollisionShape3D" parent="Panel/PushZone"]
+shape = SubResource("push_shape")
+
+[node name="Hinge" type="HingeJoint3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.72, 1.15, 0)
+node_a = NodePath("../Panel")
+angular_limit/enable = true
+angular_limit/upper = 1.658
+angular_limit/lower = -1.658

@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://level/prop.gd" id="1"]
+[ext_resource type="Material" path="res://level/pieces/materials/dark_wood.tres" id="2"]
+[ext_resource type="Material" path="res://level/pieces/materials/carpet.tres" id="3"]
+
+[sub_resource type="BoxShape3D" id="seat_shape"]
+size = Vector3(0.45, 0.47, 0.45)
+
+[sub_resource type="BoxShape3D" id="back_shape"]
+size = Vector3(0.45, 0.5, 0.05)
+
+[sub_resource type="BoxMesh" id="seat_mesh"]
+material = ExtResource("3")
+size = Vector3(0.45, 0.06, 0.45)
+
+[sub_resource type="BoxMesh" id="leg_mesh"]
+material = ExtResource("2")
+size = Vector3(0.04, 0.44, 0.04)
+
+[sub_resource type="BoxMesh" id="back_mesh"]
+material = ExtResource("2")
+size = Vector3(0.45, 0.5, 0.05)
+
+[node name="Chair" type="RigidBody3D"]
+mass = 3.0
+script = ExtResource("1")
+display_name = "Chair"
+
+[node name="BodyShape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.235, 0)
+shape = SubResource("seat_shape")
+
+[node name="BackShape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.72, -0.2)
+shape = SubResource("back_shape")
+
+[node name="SeatMesh" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.44, 0)
+mesh = SubResource("seat_mesh")
+
+[node name="LegMeshA" type="MeshInstance3D" parent="."]
+position = Vector3(-0.19, 0.22, -0.19)
+mesh = SubResource("leg_mesh")
+
+[node name="LegMeshB" type="MeshInstance3D" parent="."]
+position = Vector3(0.19, 0.22, -0.19)
+mesh = SubResource("leg_mesh")
+
+[node name="LegMeshC" type="MeshInstance3D" parent="."]
+position = Vector3(-0.19, 0.22, 0.19)
+mesh = SubResource("leg_mesh")
+
+[node name="LegMeshD" type="MeshInstance3D" parent="."]
+position = Vector3(0.19, 0.22, 0.19)
+mesh = SubResource("leg_mesh")
+
+[node name="BackMesh" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.72, -0.2)
+mesh = SubResource("back_mesh")

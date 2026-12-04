@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://level/pieces/box_piece.gd" id="1"]
+[ext_resource type="Material" path="res://level/pieces/materials/dark_wood.tres" id="2"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+resource_local_to_scene = true
+size = Vector3(2, 1.0, 0.7)
+
+[sub_resource type="BoxMesh" id="mesh"]
+resource_local_to_scene = true
+size = Vector3(2, 1.0, 0.7)
+
+[node name="Counter" type="StaticBody3D"]
+script = ExtResource("1")
+size = Vector3(2, 1.0, 0.7)
+material = ExtResource("2")
+
+[node name="BodyShape" type="CollisionShape3D" parent="."]
+shape = SubResource("shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("mesh")
+material_override = ExtResource("2")
