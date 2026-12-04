@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://level/props/materials/sandstone_dark.tres" id="1_m7gtp"]
+[ext_resource type="Material" path="res://level/props/materials/sandstone.tres" id="2_a5i5s"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_i4fbl"]
+top_radius = 12.0
+bottom_radius = 12.4
+height = 1.2
+radial_segments = 24
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_mjydf"]
+height = 1.2
+radius = 12.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_a40lj"]
+top_radius = 5.0
+bottom_radius = 5.0
+height = 1.24
+radial_segments = 16
+rings = 1
+
+[node name="RuinFloor" type="StaticBody3D" unique_id=667365913]
+collision_mask = 0
+
+[node name="MeshPlatform" type="MeshInstance3D" parent="." unique_id=1696195688]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
+material_override = ExtResource("1_m7gtp")
+mesh = SubResource("CylinderMesh_i4fbl")
+
+[node name="BodyShapePlatform" type="CollisionShape3D" parent="." unique_id=1846634480]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
+shape = SubResource("CylinderShape3D_mjydf")
+
+[node name="MeshInlay" type="MeshInstance3D" parent="." unique_id=962399522]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
+material_override = ExtResource("2_a5i5s")
+mesh = SubResource("CylinderMesh_a40lj")

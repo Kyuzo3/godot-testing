@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SpawnCard" format=3]
+
+[ext_resource type="Script" path="res://core/spawn_card.gd" id="1"]
+[ext_resource type="PackedScene" path="res://enemies/colossus/colossus.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+scene = ExtResource("2")
+cost = 600
+weight = 1.0
+category = 2
+flying = false
+min_stage = 1

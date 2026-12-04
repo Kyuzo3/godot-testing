@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ChainLightningItem" format=3]
+
+[ext_resource type="Script" path="res://items/effects/chain_lightning_item.gd" id="1"]
+[ext_resource type="PackedScene" path="res://items/fx/zap.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+zap_scene = ExtResource("2")
+chance = 25.0
+damage_fraction = 0.8
+arc_range = 20.0
+arc_range_per_stack = 2.0
+lightning_proc = 0.2
+id = &"storm_lyre"
+display_name = "Storm Lyre"
+description = "25% chance on hit to arc lightning to 3 enemies (+2 per stack) within 20 m for 80% of the hit."
+rarity = 1
+icon_color = Color(0.55, 0.8, 1, 1)
+icon_letter = "Y"
+stacking = 0
+amount = 3.0
+amount_per_stack = 2.0

@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://level/props/materials/bark.tres" id="1_n6y6o"]
+[ext_resource type="Material" path="res://level/props/materials/pine.tres" id="2_lomwi"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_23fv1"]
+top_radius = 0.22
+bottom_radius = 0.38
+height = 3.0
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_kh516"]
+height = 3.0
+radius = 0.38
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_xch81"]
+top_radius = 0.0
+bottom_radius = 2.4
+height = 3.6
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_wlt7d"]
+top_radius = 0.0
+bottom_radius = 1.8
+height = 3.0
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_fjwb0"]
+top_radius = 0.0
+bottom_radius = 1.2
+height = 2.4
+radial_segments = 8
+rings = 1
+
+[node name="TreePine" type="StaticBody3D" unique_id=977190928]
+collision_mask = 0
+
+[node name="MeshTrunk" type="MeshInstance3D" parent="." unique_id=727732767]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+material_override = ExtResource("1_n6y6o")
+mesh = SubResource("CylinderMesh_23fv1")
+
+[node name="BodyShapeTrunk" type="CollisionShape3D" parent="." unique_id=4521031]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("CylinderShape3D_kh516")
+
+[node name="MeshNeedles1" type="MeshInstance3D" parent="." unique_id=1571714270]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, 0, 3.6, 0)
+material_override = ExtResource("2_lomwi")
+mesh = SubResource("CylinderMesh_xch81")
+
+[node name="MeshNeedles2" type="MeshInstance3D" parent="." unique_id=484248707]
+transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, 0, 5.2, 0)
+material_override = ExtResource("2_lomwi")
+mesh = SubResource("CylinderMesh_wlt7d")
+
+[node name="MeshNeedles3" type="MeshInstance3D" parent="." unique_id=578620123]
+transform = Transform3D(0.49999997, 0, 0.86602545, 0, 1, 0, -0.86602545, 0, 0.49999997, 0, 6.7, 0)
+material_override = ExtResource("2_lomwi")
+mesh = SubResource("CylinderMesh_fjwb0")

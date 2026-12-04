@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://heroes/engineer/mine.gd" id="1"]
+
+[sub_resource type="SphereShape3D" id="trigger_shape"]
+radius = 3.0
+
+[sub_resource type="StandardMaterial3D" id="casing"]
+albedo_color = Color(0.25, 0.3, 0.22, 1)
+metallic = 0.5
+roughness = 0.5
+
+[sub_resource type="CylinderMesh" id="casing_mesh"]
+material = SubResource("casing")
+top_radius = 0.22
+bottom_radius = 0.3
+height = 0.14
+radial_segments = 16
+
+[sub_resource type="StandardMaterial3D" id="light"]
+shading_mode = 0
+albedo_color = Color(0.5, 1, 0.35, 1)
+emission_enabled = true
+emission = Color(0.4, 1, 0.3, 1)
+emission_energy_multiplier = 4.0
+
+[sub_resource type="SphereMesh" id="lamp_mesh"]
+material = SubResource("light")
+radius = 0.07
+height = 0.14
+
+[sub_resource type="StandardMaterial3D" id="ring"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.45, 1, 0.35, 0.5)
+
+[sub_resource type="TorusMesh" id="ring_mesh"]
+material = SubResource("ring")
+inner_radius = 0.97
+outer_radius = 1.0
+rings = 48
+ring_segments = 4
+
+[sub_resource type="StandardMaterial3D" id="blast"]
+transparency = 1
+shading_mode = 0
+cull_mode = 2
+albedo_color = Color(0.6, 1, 0.3, 0.4)
+
+[sub_resource type="SphereMesh" id="blast_mesh"]
+material = SubResource("blast")
+radius = 1.0
+height = 2.0
+radial_segments = 24
+rings = 12
+
+[node name="Mine" type="Node3D" node_paths=PackedStringArray("trigger", "trigger_shape", "range_ring", "lamp", "body", "flash")]
+script = ExtResource("1")
+trigger = NodePath("Trigger")
+trigger_shape = NodePath("Trigger/TriggerShape")
+range_ring = NodePath("RangeRing")
+lamp = NodePath("Body/Lamp")
+body = NodePath("Body")
+flash = NodePath("Flash")
+
+[node name="Trigger" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 4
+monitoring = false
+monitorable = false
+
+[node name="TriggerShape" type="CollisionShape3D" parent="Trigger"]
+shape = SubResource("trigger_shape")
+
+[node name="Body" type="Node3D" parent="."]
+
+[node name="Casing" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+mesh = SubResource("casing_mesh")
+
+[node name="Lamp" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("lamp_mesh")
+
+[node name="RangeRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(7.5, 0, 0, 0, 1, 0, 0, 0, 7.5, 0, 0.05, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("ring_mesh")
+
+[node name="Flash" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = SubResource("blast_mesh")

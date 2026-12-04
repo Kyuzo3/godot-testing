@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DamageBonusItem" format=3]
+
+[ext_resource type="Script" path="res://items/effects/damage_bonus_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+condition = 2
+close_range = 13.0
+id = &"ember_prism"
+display_name = "Ember Prism"
+description = "+20% damage to enemies within 13 m (+20% per stack)."
+rarity = 0
+icon_color = Color(1, 0.45, 0.35, 1)
+icon_letter = "P"
+stacking = 0
+amount = 20.0
+amount_per_stack = 20.0

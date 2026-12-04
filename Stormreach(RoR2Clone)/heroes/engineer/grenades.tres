@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EngiGrenadeDef" format=3]
+
+[ext_resource type="Script" path="res://heroes/engineer/grenade_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://heroes/engineer/grenade.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+min_grenades = 1
+max_grenades = 8
+charge_time = 2.0
+auto_fire_time = 3.0
+fire_duration = 0.7
+spread_degrees = 2.0
+lob_degrees = 0.0
+grenade_scene = ExtResource("2")
+speed = 40.0
+gravity = 20.0
+max_bounces = 2
+bounce_keep = 0.6
+fuse = 2.0
+blast_radius = 3.5
+id = &"ricochet_grenades"
+display_name = "Ricochet Grenades"
+description = "Hold to load up to 8 grenades, release to fire them. Each bounces and blasts for 100% damage."
+icon_color = Color(0.95, 0.6, 0.2, 1)
+cooldown = 0.1
+cooldown_scales_with_attack_speed = true
+damage_coefficient = 1.0
+proc_coefficient = 1.0
+usable_while_sprinting = true

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BlockItem" format=3]
+
+[ext_resource type="Script" path="res://items/effects/block_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"lucky_button"
+display_name = "Lucky Button"
+description = "15% chance to shrug off a hit (more stacks, diminishing)."
+rarity = 0
+icon_color = Color(0.75, 0.6, 0.45, 1)
+icon_letter = "L"
+stacking = 1
+amount = 15.0
+amount_per_stack = 15.0

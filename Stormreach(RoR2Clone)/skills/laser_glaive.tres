@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="GlaiveDef" format=3]
+
+[ext_resource type="Script" path="res://skills/glaive_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://skills/glaive.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+glaive_scene = ExtResource("2")
+windup = 0.25
+speed = 60.0
+leg_timeout = 3.0
+max_bounces = 6
+bounce_range = 35.0
+bounce_damage_multiplier = 1.1
+can_return_to_earlier_targets = true
+id = &"laser_glaive"
+display_name = "Laser Glaive"
+description = "Throw a seeking glaive at the tracked enemy for 250% damage. It bounces up to 6 times, dealing 10% more with each bounce."
+icon_color = Color(0.3, 0.9, 1, 1)
+cooldown = 7.0
+damage_coefficient = 2.5
+proc_coefficient = 0.8
+usable_while_sprinting = true

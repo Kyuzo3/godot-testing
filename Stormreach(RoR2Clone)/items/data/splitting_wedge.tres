@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DamageBonusItem" format=3]
+
+[ext_resource type="Script" path="res://items/effects/damage_bonus_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+condition = 0
+healthy_fraction = 0.9
+id = &"splitting_wedge"
+display_name = "Splitting Wedge"
+description = "+75% damage to enemies above 90% health (+75% per stack)."
+rarity = 0
+icon_color = Color(0.6, 0.6, 0.65, 1)
+icon_letter = "W"
+stacking = 0
+amount = 75.0
+amount_per_stack = 75.0

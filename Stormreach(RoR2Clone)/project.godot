@@ -1,0 +1,41 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Stormreach"
+run/main_scene="res://ui/lobby.tscn"
+config/features=PackedStringArray("4.7", "Forward Plus")
+config/icon="res://icon.svg"
+
+[autoload]
+
+Controls="*res://core/controls.gd"
+Net="*res://core/net.gd"
+Run="*res://core/run.gd"
+Combat="*res://core/combat.gd"
+ScenarioRunner="*res://tools/scenario_runner.gd"
+
+[display]
+
+window/size/viewport_width=1600
+window/size/viewport_height=900
+
+[layer_names]
+
+3d_physics/layer_1="world"
+3d_physics/layer_2="hero"
+3d_physics/layer_3="monster"
+3d_physics/layer_4="interact"
+3d_physics/layer_5="pickup"
+
+[physics]
+
+3d/physics_engine="Jolt Physics"

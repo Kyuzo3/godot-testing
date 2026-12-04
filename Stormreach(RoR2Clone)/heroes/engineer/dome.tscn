@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://heroes/engineer/dome.gd" id="1"]
+
+[sub_resource type="SphereShape3D" id="dome_shape"]
+radius = 10.0
+
+[sub_resource type="StandardMaterial3D" id="field"]
+transparency = 1
+shading_mode = 0
+cull_mode = 2
+albedo_color = Color(0.35, 0.75, 1, 0.16)
+
+[sub_resource type="SphereMesh" id="bubble_mesh"]
+material = SubResource("field")
+radius = 1.0
+height = 1.0
+radial_segments = 48
+rings = 24
+is_hemisphere = true
+
+[sub_resource type="StandardMaterial3D" id="base_glow"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.5, 0.9, 1, 0.8)
+emission_enabled = true
+emission = Color(0.3, 0.8, 1, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="TorusMesh" id="base_ring_mesh"]
+material = SubResource("base_glow")
+inner_radius = 0.97
+outer_radius = 1.0
+rings = 64
+ring_segments = 4
+
+[sub_resource type="StandardMaterial3D" id="emitter_metal"]
+albedo_color = Color(0.85, 0.65, 0.2, 1)
+metallic = 0.4
+
+[sub_resource type="CylinderMesh" id="emitter_mesh"]
+material = SubResource("emitter_metal")
+top_radius = 0.15
+bottom_radius = 0.25
+height = 0.3
+
+[node name="Dome" type="Node3D" node_paths=PackedStringArray("dome_area", "dome_shape", "bubble")]
+script = ExtResource("1")
+dome_area = NodePath("DomeArea")
+dome_shape = NodePath("DomeArea/DomeShape")
+bubble = NodePath("Bubble")
+
+[node name="DomeArea" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+
+[node name="DomeShape" type="CollisionShape3D" parent="DomeArea"]
+shape = SubResource("dome_shape")
+
+[node name="Bubble" type="Node3D" parent="."]
+transform = Transform3D(10, 0, 0, 0, 10, 0, 0, 0, 10, 0, 0, 0)
+
+[node name="Field" type="MeshInstance3D" parent="Bubble"]
+cast_shadow = 0
+mesh = SubResource("bubble_mesh")
+
+[node name="BaseRing" type="MeshInstance3D" parent="Bubble"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.005, 0)
+cast_shadow = 0
+mesh = SubResource("base_ring_mesh")
+
+[node name="Emitter" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("emitter_mesh")

@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://heroes/engineer/grenade.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="shell"]
+albedo_color = Color(0.3, 0.32, 0.28, 1)
+metallic = 0.6
+roughness = 0.4
+
+[sub_resource type="SphereMesh" id="shell_mesh"]
+material = SubResource("shell")
+radius = 0.12
+height = 0.24
+
+[sub_resource type="StandardMaterial3D" id="band"]
+shading_mode = 0
+albedo_color = Color(1, 0.6, 0.15, 1)
+emission_enabled = true
+emission = Color(1, 0.5, 0.1, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="TorusMesh" id="band_mesh"]
+material = SubResource("band")
+inner_radius = 0.1
+outer_radius = 0.135
+rings = 16
+ring_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="blast"]
+transparency = 1
+shading_mode = 0
+cull_mode = 2
+albedo_color = Color(1, 0.55, 0.15, 0.45)
+
+[sub_resource type="SphereMesh" id="blast_mesh"]
+material = SubResource("blast")
+radius = 1.0
+height = 2.0
+radial_segments = 24
+rings = 12
+
+[node name="Grenade" type="Node3D" node_paths=PackedStringArray("body", "flash")]
+script = ExtResource("1")
+body = NodePath("Body")
+flash = NodePath("Flash")
+
+[node name="Body" type="Node3D" parent="."]
+
+[node name="Shell" type="MeshInstance3D" parent="Body"]
+cast_shadow = 0
+mesh = SubResource("shell_mesh")
+
+[node name="Band" type="MeshInstance3D" parent="Body"]
+cast_shadow = 0
+mesh = SubResource("band_mesh")
+
+[node name="Flash" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = SubResource("blast_mesh")

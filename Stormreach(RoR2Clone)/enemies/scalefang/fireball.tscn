@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/projectile.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="flame"]
+shading_mode = 0
+albedo_color = Color(1, 0.55, 0.15, 1)
+
+[sub_resource type="SphereMesh" id="ball"]
+material = SubResource("flame")
+radius = 0.3
+height = 0.6
+
+[sub_resource type="StandardMaterial3D" id="trail"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.3, 0.05, 0.5)
+
+[sub_resource type="CylinderMesh" id="tail"]
+material = SubResource("trail")
+top_radius = 0.0
+bottom_radius = 0.25
+height = 1.2
+
+[node name="Fireball" type="Node3D"]
+script = ExtResource("1")
+speed = 45.0
+lifetime = 5.0
+
+[node name="Ball" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("ball")
+
+[node name="Tail" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.6)
+cast_shadow = 0
+mesh = SubResource("tail")

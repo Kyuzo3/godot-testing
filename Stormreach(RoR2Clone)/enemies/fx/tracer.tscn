@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enemies/fx/tracer.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="streak"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.6, 0.25, 0.85)
+
+[sub_resource type="BoxMesh" id="streak_mesh"]
+material = SubResource("streak")
+size = Vector3(0.08, 0.08, 1)
+
+[node name="Tracer" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Stretch" type="Node3D" parent="."]
+
+[node name="Streak" type="MeshInstance3D" parent="Stretch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.5)
+cast_shadow = 0
+mesh = SubResource("streak_mesh")

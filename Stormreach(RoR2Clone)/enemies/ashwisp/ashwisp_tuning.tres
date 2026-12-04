@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="AshwispTuning" format=3]
+
+[ext_resource type="Script" path="res://enemies/ashwisp/ashwisp_tuning.gd" id="1"]
+[ext_resource type="Script" path="res://enemies/monster_attack.gd" id="2"]
+
+[sub_resource type="Resource" id="bolts"]
+script = ExtResource("2")
+id = &"bolts"
+damage_coefficient = 1.5
+proc_coefficient = 0.33
+range_min = 0.0
+range_max = 35.0
+needs_line_of_sight = true
+cooldown = 4.0
+windup = 1.6
+active_time = 0.3
+end_lag = 2.0
+turn_speed = 360.0
+shots = 3
+shot_interval = 0.1
+spread_degrees = 1.5
+
+[resource]
+script = ExtResource("1")
+bolts = SubResource("bolts")
+flee_distance = 20.0
+strafe_distance = 30.0
+strafe_switch_time = 2.5
+hover_height = 3.0
+ground_clearance = 2.0
+look_ahead = 3.0
+acceleration = 20.0
+turn_speed = 360.0
+stop_distance = 0.0

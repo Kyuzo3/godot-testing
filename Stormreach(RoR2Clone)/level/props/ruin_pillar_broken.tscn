@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://level/props/materials/sandstone_dark.tres" id="1_i37y0"]
+[ext_resource type="Material" path="res://level/props/materials/sandstone.tres" id="2_dcl7r"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_o2jjk"]
+size = Vector3(1.8, 0.6, 1.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xethj"]
+size = Vector3(1.8, 0.6, 1.8)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_h7r8x"]
+top_radius = 0.55
+bottom_radius = 0.6
+height = 2.2
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_jhvt2"]
+height = 2.2
+radius = 0.6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_phjf1"]
+top_radius = 0.58
+bottom_radius = 0.58
+height = 1.6
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_t2h4f"]
+height = 1.6
+radius = 0.58
+
+[node name="RuinPillarBroken" type="StaticBody3D" unique_id=51838886]
+collision_mask = 0
+
+[node name="MeshBase" type="MeshInstance3D" parent="." unique_id=1660341823]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+material_override = ExtResource("1_i37y0")
+mesh = SubResource("BoxMesh_o2jjk")
+
+[node name="BodyShapeBase" type="CollisionShape3D" parent="." unique_id=1215527974]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+shape = SubResource("BoxShape3D_xethj")
+
+[node name="MeshColumn" type="MeshInstance3D" parent="." unique_id=1487218184]
+transform = Transform3D(0.9986295, 0.05233596, 0, -0.052208472, 0.9961969, -0.06975647, -0.0036507717, 0.06966087, 0.9975641, 0, 1.65, 0)
+material_override = ExtResource("2_dcl7r")
+mesh = SubResource("CylinderMesh_h7r8x")
+
+[node name="BodyShapeColumn" type="CollisionShape3D" parent="." unique_id=1397360428]
+transform = Transform3D(0.9986295, 0.05233596, 0, -0.052208472, 0.9961969, -0.06975647, -0.0036507717, 0.06966087, 0.9975641, 0, 1.65, 0)
+shape = SubResource("CylinderShape3D_jhvt2")
+
+[node name="MeshDrum" type="MeshInstance3D" parent="." unique_id=1565927924]
+transform = Transform3D(-3.961597e-08, -0.90630776, 0.42261827, 1, -4.371139e-08, 0, 1.8473232e-08, 0.42261827, 0.90630776, 1.9, 0.58, 0.5)
+material_override = ExtResource("2_dcl7r")
+mesh = SubResource("CylinderMesh_phjf1")
+
+[node name="BodyShapeDrum" type="CollisionShape3D" parent="." unique_id=1444596815]
+transform = Transform3D(-3.961597e-08, -0.90630776, 0.42261827, 1, -4.371139e-08, 0, 1.8473232e-08, 0.42261827, 0.90630776, 1.9, 0.58, 0.5)
+shape = SubResource("CylinderShape3D_t2h4f")

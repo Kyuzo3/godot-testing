@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="StatItem" format=3]
+
+[ext_resource type="Script" path="res://items/effects/stat_item.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+stat = &"crit_chance"
+as_percent = false
+id = &"farsight_monocle"
+display_name = "Farsight Monocle"
+description = "Critical chance +10% (+10% per stack)."
+rarity = 0
+icon_color = Color(0.9, 0.3, 0.3, 1)
+icon_letter = "M"
+amount = 10.0
+amount_per_stack = 10.0
