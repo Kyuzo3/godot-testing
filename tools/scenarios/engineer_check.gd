@@ -16,6 +16,8 @@ const ITEM: ItemDef = preload("res://items/data/taut_bowstring.tres")
 ## Every hit seen through Combat: { source, attacker_id, victim_id, amount }.
 var _hits: Array[Dictionary] = []
 var _dummies: Array[TargetDummy] = []
+## Grenades that went off during the bounce check: { bounces, why }.
+var _bounce_results: Array[Dictionary] = []
 
 
 func run() -> void:
@@ -31,6 +33,7 @@ func run() -> void:
 	Combat.hit_landed.connect(_on_hit)
 
 	await _check_grenades(h)
+	await _check_grenade_bounce(h)
 	await _check_mine(h)
 	await _check_dome(h)
 	await _check_sentry(h)
@@ -72,6 +75,37 @@ func _check_grenades(h: Hero) -> void:
 	check(amounts_ok, "each grenade hit is %.1f (%.0f%% of the damage stat when thrown)" % [per_grenade, g.damage_coefficient * 100.0])
 	check(_gone_or_dead(dummy_id), "the dummy (%.0f health) is dead" % health)
 	_clear_dummies()
+
+
+func _check_grenade_bounce(h: Hero) -> void:
+	step("ricochet grenades: a tap fires one grenade that bounces off open ground before it blows up")
+	await _place_hero(h, OPEN_GROUND)
+	var skill: EngiGrenades = h.skills[&"primary"]
+	var g := skill.def as EngiGrenadeDef
+	h.look_toward(Vector3(0, 0, 22))
+	await frames(2)
+	_bounce_results.clear()
+	var scene := get_tree().current_scene
+	scene.child_entered_tree.connect(_on_scene_child)
+	await _tap(&"primary")
+	await wait_until(func() -> bool: return not _bounce_results.is_empty(), g.fuse + 1.0)
+	scene.child_entered_tree.disconnect(_on_scene_child)
+	var results := _bounce_results
+	check(results.size() == 1, "one grenade went off (got %d)" % results.size())
+	if results.is_empty():
+		return
+	check(results[0].bounces == g.max_bounces and String(results[0].why).begins_with("landed"),
+		"it bounced %d times and went off on landing (%s; expected %d bounces)" % [results[0].bounces, results[0].why, g.max_bounces])
+
+
+func _on_scene_child(node: Node) -> void:
+	var grenade := node as EngiGrenade
+	if grenade != null:
+		grenade.exploded.connect(_on_grenade_exploded)
+
+
+func _on_grenade_exploded(made: int, why: String) -> void:
+	_bounce_results.append({ "bounces": made, "why": why })
 
 
 # --- Mines ----------------------------------------------------------------------
@@ -139,6 +173,8 @@ func _check_dome(h: Hero) -> void:
 	await frames(2)
 	check(dome.blocked_shots == 1, "the dome destroyed the fireball (%d stopped)" % dome.blocked_shots)
 	check(_hits_on(&"scenario_fireball", h).is_empty(), "the fireball never hit the hero")
+	var dealt := Combat.deal(DamageInfo.fixed(10.0, &"scenario_blast", shooter), h)
+	check(is_zero_approx(dealt) and dome.blocked_hits == 1, "a direct hit from the shooter outside is canceled (dealt %.1f, %d hits stopped)" % [dealt, dome.blocked_hits])
 
 	skill.clear_all("scenario: control shot without the dome")
 	await frames(2)
