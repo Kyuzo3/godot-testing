@@ -21,6 +21,7 @@ signal closed
 var is_open: bool = false
 var _rest_x: Vector3
 var _pushers: Dictionary = {}
+var _last_pusher: Node = null
 
 
 func _ready() -> void:
@@ -65,6 +66,7 @@ func _push_from_walkers() -> void:
 		if signf(diff) != signf(vn):
 			continue
 		seen[walker] = true
+		_last_pusher = walker
 		if not _pushers.has(walker):
 			Log.info("door", "%s pushed by %s at %.1f m/s" % [_door_name(), walker.name, absf(vn)])
 		sleeping = false
@@ -76,7 +78,7 @@ func _track_open() -> void:
 	var a := absf(angle())
 	if not is_open and a >= open_angle:
 		is_open = true
-		var by: Node = holder if holder != null else (_pushers.keys()[0] if not _pushers.is_empty() else null)
+		var by: Node = holder if holder != null else _last_pusher
 		Log.info("door", "%s opened (%.0f°) by %s" % [_door_name(), angle(), by.name if by != null else "a knock"])
 		opened.emit(by)
 	elif is_open and a <= closed_angle:
