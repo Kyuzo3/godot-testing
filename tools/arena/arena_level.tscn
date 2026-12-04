@@ -1,0 +1,146 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://core/level.gd" id="1"]
+[ext_resource type="Resource" path="res://tools/arena/arena_rules.tres" id="2"]
+[ext_resource type="PackedScene" path="res://extraction/truck.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://extraction/extraction_point.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://tools/arena/test_vase.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://tools/arena/test_crate.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://tools/arena/target_dummy.tscn" id="7"]
+
+[sub_resource type="NavigationMesh" id="nav"]
+geometry_parsed_geometry_type = 1
+cell_size = 0.25
+cell_height = 0.25
+agent_radius = 0.4
+agent_height = 1.7
+
+[sub_resource type="StandardMaterial3D" id="floor_mat"]
+albedo_color = Color(0.32, 0.33, 0.35, 1)
+
+[sub_resource type="BoxMesh" id="floor_mesh"]
+material = SubResource("floor_mat")
+size = Vector3(30, 0.2, 30)
+
+[sub_resource type="BoxShape3D" id="floor_shape"]
+size = Vector3(30, 0.2, 30)
+
+[sub_resource type="StandardMaterial3D" id="wall_mat"]
+albedo_color = Color(0.55, 0.52, 0.48, 1)
+
+[sub_resource type="BoxMesh" id="wall_mesh"]
+material = SubResource("wall_mat")
+size = Vector3(30, 3, 0.3)
+
+[sub_resource type="BoxShape3D" id="wall_shape"]
+size = Vector3(30, 3, 0.3)
+
+[sub_resource type="BoxMesh" id="block_mesh"]
+material = SubResource("wall_mat")
+size = Vector3(4, 1.2, 1)
+
+[sub_resource type="BoxShape3D" id="block_shape"]
+size = Vector3(4, 1.2, 1)
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.05, 0.05, 0.07, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.5, 0.55, 1)
+ambient_light_energy = 0.6
+
+[node name="ArenaLevel" type="Node3D"]
+script = ExtResource("1")
+rules = ExtResource("2")
+bake_navigation_on_ready = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, 0, 10, 0)
+light_energy = 0.8
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("nav")
+
+[node name="Floor" type="StaticBody3D" parent="NavigationRegion3D"]
+position = Vector3(0, -0.1, 0)
+
+[node name="FloorShape" type="CollisionShape3D" parent="NavigationRegion3D/Floor"]
+shape = SubResource("floor_shape")
+
+[node name="FloorMesh" type="MeshInstance3D" parent="NavigationRegion3D/Floor"]
+mesh = SubResource("floor_mesh")
+
+[node name="NorthWall" type="StaticBody3D" parent="NavigationRegion3D"]
+position = Vector3(0, 1.5, -15)
+
+[node name="NorthWallShape" type="CollisionShape3D" parent="NavigationRegion3D/NorthWall"]
+shape = SubResource("wall_shape")
+
+[node name="NorthWallMesh" type="MeshInstance3D" parent="NavigationRegion3D/NorthWall"]
+mesh = SubResource("wall_mesh")
+
+[node name="SouthWall" type="StaticBody3D" parent="NavigationRegion3D"]
+position = Vector3(0, 1.5, 15)
+
+[node name="SouthWallShape" type="CollisionShape3D" parent="NavigationRegion3D/SouthWall"]
+shape = SubResource("wall_shape")
+
+[node name="SouthWallMesh" type="MeshInstance3D" parent="NavigationRegion3D/SouthWall"]
+mesh = SubResource("wall_mesh")
+
+[node name="WestWall" type="StaticBody3D" parent="NavigationRegion3D"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -15, 1.5, 0)
+
+[node name="WestWallShape" type="CollisionShape3D" parent="NavigationRegion3D/WestWall"]
+shape = SubResource("wall_shape")
+
+[node name="WestWallMesh" type="MeshInstance3D" parent="NavigationRegion3D/WestWall"]
+mesh = SubResource("wall_mesh")
+
+[node name="EastWall" type="StaticBody3D" parent="NavigationRegion3D"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 15, 1.5, 0)
+
+[node name="EastWallShape" type="CollisionShape3D" parent="NavigationRegion3D/EastWall"]
+shape = SubResource("wall_shape")
+
+[node name="EastWallMesh" type="MeshInstance3D" parent="NavigationRegion3D/EastWall"]
+mesh = SubResource("wall_mesh")
+
+[node name="Block" type="StaticBody3D" parent="NavigationRegion3D"]
+position = Vector3(0, 0.6, -5)
+
+[node name="BlockShape" type="CollisionShape3D" parent="NavigationRegion3D/Block"]
+shape = SubResource("block_shape")
+
+[node name="BlockMesh" type="MeshInstance3D" parent="NavigationRegion3D/Block"]
+mesh = SubResource("block_mesh")
+
+[node name="Truck" parent="." instance=ExtResource("3")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 11)
+
+[node name="ExtractionWest" parent="." instance=ExtResource("4")]
+position = Vector3(-8, 0, 0)
+
+[node name="ExtractionEast" parent="." instance=ExtResource("4")]
+position = Vector3(8, 0, 0)
+
+[node name="VaseA" parent="." instance=ExtResource("5")]
+position = Vector3(-2, 0.3, 2)
+
+[node name="VaseB" parent="." instance=ExtResource("5")]
+position = Vector3(2, 0.3, 2)
+
+[node name="VaseC" parent="." instance=ExtResource("5")]
+position = Vector3(0, 0.3, -9)
+
+[node name="Crate" parent="." instance=ExtResource("6")]
+position = Vector3(5, 0.45, -9)
+
+[node name="TargetDummy" parent="." instance=ExtResource("7")]
+position = Vector3(-5, 0, -10)
+
+[node name="MonsterSpot" type="Marker3D" parent="." groups=["monster_spot"]]
+position = Vector3(0, 0, -12)
