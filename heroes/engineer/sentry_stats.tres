@@ -6,8 +6,8 @@
 script = ExtResource("1")
 max_health = 130.0
 max_health_per_level = 39.0
-regen = 1.5
-regen_per_level = 0.3
+regen = 1.0
+regen_per_level = 0.2
 damage = 16.0
 damage_per_level = 3.2
 move_speed = 0.0

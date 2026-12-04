@@ -501,7 +501,8 @@ Our names: Fabricator (hero), Ricochet Grenades, Tripwire Mines, Ward Dome, Bolt
 | | Placement | on the ground under the crosshair, up to 12 m away (RoR2 throws it) | **unconfirmed** | place_range |
 | TR12 Gauss Auto-Turret (special) | Cooldown / charges | 30 s, 2 charges | wiki (T) | `sentry.tres` cooldown, stocks |
 | | Max out at once | 2 (a third removes the oldest) | wiki (cap, T) / **unconfirmed** (what a third does) | max_active |
-| | Health / regen | 130 (+39/lvl), 1.5 (+0.3/lvl) | wiki (T) | `sentry_stats.tres` |
+| | Health | 130 (+39/lvl) | wiki (T) | `sentry_stats.tres` max_health |
+| | Regen (Rainstorm) | 1.0 (+0.2/lvl) | derived: the wiki lists 1.5 (+0.3), the same figure it gives for the Engineer on Drizzle; ×1/1.5 for Rainstorm | `sentry_stats.tres` regen |
 | | Damage stat | 16 (+3.2/lvl) | wiki (T) | `sentry_stats.tres` damage |
 | | Shot | 70% per shot, proc 1.0, every 0.35 s (≈3/s, ≈200%/s) | wiki (T notes; the tooltip says 100%) | damage_coefficient, proc_coefficient, shot_interval |
 | | Range | targets within 60 m; shots reach 200 m | wiki (T) | target_range, shot_range |
