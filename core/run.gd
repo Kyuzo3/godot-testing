@@ -76,6 +76,21 @@ func living_heroes() -> Array[Actor]:
 	return list
 
 
+## The living hero-team actor nearest to `pos` (heroes and their sentries), or null. Monsters hunt this.
+func nearest_target(pos: Vector3) -> Actor:
+	var best: Actor = null
+	var best_d := INF
+	for node in get_tree().get_nodes_in_group(&"actors"):
+		var a := node as Actor
+		if a == null or not a.alive or a.team != Actor.Team.HERO:
+			continue
+		var d := a.global_position.distance_squared_to(pos)
+		if d < best_d:
+			best_d = d
+			best = a
+	return best
+
+
 ## The living hero nearest to `pos`, or null.
 func nearest_hero(pos: Vector3) -> Actor:
 	var best: Actor = null

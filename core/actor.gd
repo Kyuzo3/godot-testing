@@ -41,7 +41,8 @@ func _enter_tree() -> void:
 	if get_node_or_null(^"NetSync") == null:
 		var sync := NetSync.new()
 		sync.name = "NetSync"
-		add_child.call_deferred(sync)
+		# At once, not deferred: a snapshot can arrive in the same network poll as the spawn.
+		add_child(sync)
 
 
 func max_health() -> float:

@@ -320,12 +320,12 @@ func echo_projectile(shot: Projectile, from: Vector3, toward: Vector3, damage: D
 		return
 	_echo_projectile.rpc(shot.scene_file_path, from, toward, shot.speed, shot.lifetime,
 		damage.attacker.get_path(), homing.get_path() if homing != null and homing.is_inside_tree() else NodePath(),
-		damage.amount, damage.source, damage.proc_coefficient, damage.crit)
+		damage.amount, damage.source, damage.proc_coefficient, damage.crit, shot.homing_turn_rate)
 
 
 @rpc("any_peer", "reliable")
 func _echo_projectile(scene_path: String, from: Vector3, toward: Vector3, speed: float, lifetime: float,
-		attacker_path: NodePath, homing_path: NodePath, amount: float, source: StringName, proc: float, crit: bool) -> void:
+		attacker_path: NodePath, homing_path: NodePath, amount: float, source: StringName, proc: float, crit: bool, turn_rate: float) -> void:
 	var scene := load(scene_path) as PackedScene
 	var main := get_tree().current_scene
 	if scene == null or main == null:
@@ -347,6 +347,7 @@ func _echo_projectile(scene_path: String, from: Vector3, toward: Vector3, speed:
 	info.attacker.tree_exiting.connect(func() -> void: info.attacker = null, CONNECT_ONE_SHOT)
 	shot.speed = speed
 	shot.lifetime = lifetime
+	shot.homing_turn_rate = turn_rate
 	main.add_child(shot)
 	shot.launch(from, toward, info, find(homing_path) as Actor)
 
@@ -362,13 +363,14 @@ func find(path: NodePath) -> Node:
 ## The copy gets `is_copy = true` if it has that property, before it enters the tree; then it is put at
 ## `xform` under the current scene and `setup` is called on it with `args` (no Nodes: send paths).
 ## A copy never deals damage, except a monster's attack to this machine's own hero (Projectile rule).
-func show_copy(scene_path: String, xform: Transform3D, setup: StringName = &"", args: Array = []) -> void:
+## `node_name` names the copy (so the owner can reach it by rpc); empty lets Godot pick.
+func show_copy(scene_path: String, xform: Transform3D, setup: StringName = &"", args: Array = [], node_name: String = "") -> void:
 	if online():
-		_show_copy.rpc(scene_path, xform, setup, args)
+		_show_copy.rpc(scene_path, xform, setup, args, node_name)
 
 
 @rpc("any_peer", "reliable")
-func _show_copy(scene_path: String, xform: Transform3D, setup: StringName, args: Array) -> void:
+func _show_copy(scene_path: String, xform: Transform3D, setup: StringName, args: Array, node_name: String) -> void:
 	var scene := load(scene_path) as PackedScene
 	var main := get_tree().current_scene
 	if scene == null or main == null:
@@ -377,6 +379,8 @@ func _show_copy(scene_path: String, xform: Transform3D, setup: StringName, args:
 	var node := scene.instantiate()
 	if &"is_copy" in node:
 		node.set(&"is_copy", true)
+	if not node_name.is_empty():
+		node.name = node_name
 	main.add_child(node)
 	if node is Node3D:
 		(node as Node3D).global_transform = xform

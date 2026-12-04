@@ -133,7 +133,7 @@ func _attack_move_intent(_a: MonsterAttack, _delta: float) -> Vector3:
 # --- Target and movement ----------------------------------------------------
 
 func _update_target() -> void:
-	var found: Actor = Run.nearest_hero(global_position)
+	var found: Actor = Run.nearest_target(global_position)
 	if not aware:
 		# Looking is a ray cast: spread it over frames instead of every monster every frame.
 		if found == null or (Engine.get_physics_frames() + get_instance_id()) % 10 != 0:
