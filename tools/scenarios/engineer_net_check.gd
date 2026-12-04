@@ -14,6 +14,8 @@ const DUMMY_NAME := "EngNetDummy"
 const DUMMY_EXTRA_HEALTH := 9800.0
 const FIREBALL_SCENE := preload("res://enemies/scalefang/fireball.tscn")
 const FIREBALL_SOURCE := &"net_fireball"
+## The item the client carries before it builds its sentry.
+const ITEM: ItemDef = preload("res://items/data/taut_bowstring.tres")
 
 ## Host: hits applied to the dummy, by source: [count, total amount].
 var _applied: Dictionary = {}
@@ -82,6 +84,10 @@ func _host(mine: Hero, other: Hero) -> void:
 		await seconds(0.5)
 		check(sentry.builder == other and not sentry.is_owner_machine(), "the sentry is the client's (builder %s, peer %d)" % [
 			sentry.builder.display_name if sentry.builder != null else "none", sentry.get_multiplayer_authority()])
+		await wait_until(func() -> bool: return sentry.inventory.count_of(ITEM.id) > 0, 3.0)
+		await seconds(1.0)
+		# 0: the owner's mirror never came; 2: this copy also copied the builder's items itself.
+		check(sentry.inventory.count_of(ITEM.id) == 1, "the sentry here holds exactly 1 %s (got %d)" % [ITEM.display_name, sentry.inventory.count_of(ITEM.id)])
 
 	if dome_seen:
 		step("host: a monster's fireball at the client's hero, through the dome")
@@ -106,6 +112,13 @@ func _host(mine: Hero, other: Hero) -> void:
 	check(_mine_copies > 0, "the host showed %d copies of the client's mines" % _mine_copies)
 	var gone := await wait_until(func() -> bool: return _owned(EngiSentry, peer) == null, 5.0)
 	check(gone, "the client's removed sentry is gone here too")
+	var mine_left := false
+	for n in main().get_children():
+		if n is EngiMine and not n.is_queued_for_deletion():
+			mine_left = true
+	check(not mine_left, "no copy of the client's mine is left here (it popped when the owner's went off)")
+	var dome_gone := await wait_until(func() -> bool: return _owned(EngiDome, peer) == null, 20.0)
+	check(dome_gone, "the client's dome ended here too when its time ran out")
 
 	step("host: wait for the client to finish")
 	var left := await wait_until(func() -> bool: return Net.players.size() < 2, 30.0)
@@ -184,7 +197,8 @@ func _client(mine: Hero) -> void:
 	check(dome_skill.domes.size() == 1, "one dome placed")
 	var dome: EngiDome = dome_skill.domes[0] if not dome_skill.domes.is_empty() else null
 
-	step("client: sentry by the dummy")
+	step("client: carry an item, then a sentry by the dummy")
+	(mine.get_node(^"Inventory") as Inventory).add_item(ITEM, 1)
 	var sentry_skill: EngiSentrySkill = mine.skills[&"special"]
 	mine.look_toward(_dummy.global_position + Vector3(3, 0, 0))
 	await frames(2)
@@ -226,7 +240,12 @@ func _client(mine: Hero) -> void:
 	check(_sent.has(&"bolt_sentry"), "the sentry hit the dummy (%d)" % (int((_sent.get(&"bolt_sentry", [0, 0.0]) as Array)[0])))
 	Log.info("scenario", "client sent these hits on the dummy: %s" % _sent)
 	_client_report.rpc_id(1, _sent)
-	await seconds(4.0)
+
+	step("client: let the dome run out")
+	var dome_def := dome_skill.def as EngiDomeDef
+	var ended := await wait_until(func() -> bool: return dome_skill.domes.filter(func(d: Variant) -> bool: return is_instance_valid(d)).is_empty(), dome_def.duration + 3.0)
+	check(ended, "the dome ended here after %.0f s" % dome_def.duration)
+	await seconds(2.0)
 	Net.leave("scenario done")
 
 
