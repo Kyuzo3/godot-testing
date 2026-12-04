@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="MonsterDirectorTuning" format=3]
+
+[ext_resource type="Script" path="res://monsters/director_tuning.gd" id="1"]
+[ext_resource type="PackedScene" path="res://monsters/grinner.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+tier_one_pool = Array[PackedScene]([])
+tier_one_slots = 0
+tier_three_pool = Array[PackedScene]([ExtResource("2")])
+tier_three_slots = 1
+spawn_delay = 1.0
+idle_seconds = Vector2(0, 0)
+quick_wake_chance = 0.0
+wake_distance = 20.0
+despawn_after = Vector2(10000, 10000)
+respawn_seconds = Vector2(6, 6)
+killed_respawn_factor = 1.0
+respawn_distance = Vector2(18, 35)
+break_respawn_cut = 5.0
+final_respawn_seconds = 1.0
+max_orbs_per_kind = 3
