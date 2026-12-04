@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://loot/loot_valuable.gd" id="1"]
+[ext_resource type="Resource" path="res://core/durability/strong.tres" id="2"]
+
+[sub_resource type="BoxShape3D" id="body"]
+size = Vector3(0.17, 0.08, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="notes"]
+albedo_color = Color(0.45, 0.62, 0.42, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="band"]
+albedo_color = Color(0.85, 0.78, 0.6, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="stack"]
+material = SubResource("notes")
+size = Vector3(0.17, 0.08, 0.08)
+
+[sub_resource type="BoxMesh" id="strap"]
+material = SubResource("band")
+size = Vector3(0.03, 0.084, 0.084)
+
+[node name="BanknoteBundle" type="RigidBody3D"]
+mass = 1.0
+script = ExtResource("1")
+value_min = 500
+value_max = 600
+debris_count = 8
+display_name = "Banknote Bundle"
+base_value = 500
+size = 1
+impact_rules = ExtResource("2")
+
+[node name="BodyShape" type="CollisionShape3D" parent="."]
+shape = SubResource("body")
+
+[node name="Stack" type="MeshInstance3D" parent="."]
+mesh = SubResource("stack")
+
+[node name="Strap" type="MeshInstance3D" parent="."]
+mesh = SubResource("strap")

@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://loot/loot_valuable.gd" id="1"]
+[ext_resource type="Resource" path="res://core/impact_rules.tres" id="2"]
+
+[sub_resource type="BoxShape3D" id="body"]
+size = Vector3(1.6, 0.95, 0.7)
+
+[sub_resource type="StandardMaterial3D" id="lacquer"]
+albedo_color = Color(0.12, 0.2, 0.16, 1)
+roughness = 0.25
+clearcoat_enabled = true
+
+[sub_resource type="StandardMaterial3D" id="gilt"]
+albedo_color = Color(0.82, 0.65, 0.3, 1)
+metallic = 0.85
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="ivory"]
+albedo_color = Color(0.95, 0.92, 0.84, 1)
+roughness = 0.3
+
+[sub_resource type="BoxMesh" id="case"]
+material = SubResource("lacquer")
+size = Vector3(1.6, 0.3, 0.7)
+
+[sub_resource type="BoxMesh" id="leg"]
+material = SubResource("gilt")
+size = Vector3(0.07, 0.65, 0.07)
+
+[sub_resource type="BoxMesh" id="keys"]
+material = SubResource("ivory")
+size = Vector3(0.9, 0.03, 0.16)
+
+[sub_resource type="BoxMesh" id="trim"]
+material = SubResource("gilt")
+size = Vector3(1.62, 0.03, 0.72)
+
+[node name="Harpsichord" type="RigidBody3D"]
+mass = 6.0
+script = ExtResource("1")
+value_min = 30000
+value_max = 45000
+debris_count = 24
+display_name = "Harpsichord"
+base_value = 30000
+size = 4
+impact_rules = ExtResource("2")
+
+[node name="BodyShape" type="CollisionShape3D" parent="."]
+shape = SubResource("body")
+
+[node name="Case" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.325, 0)
+mesh = SubResource("case")
+
+[node name="Trim" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.175, 0)
+mesh = SubResource("trim")
+
+[node name="Keys" type="MeshInstance3D" parent="."]
+position = Vector3(-0.2, 0.3, 0.3)
+mesh = SubResource("keys")
+
+[node name="LegA" type="MeshInstance3D" parent="."]
+position = Vector3(0.72, -0.15, 0.28)
+mesh = SubResource("leg")
+
+[node name="LegB" type="MeshInstance3D" parent="."]
+position = Vector3(-0.72, -0.15, 0.28)
+mesh = SubResource("leg")
+
+[node name="LegC" type="MeshInstance3D" parent="."]
+position = Vector3(0.72, -0.15, -0.28)
+mesh = SubResource("leg")
+
+[node name="LegD" type="MeshInstance3D" parent="."]
+position = Vector3(-0.72, -0.15, -0.28)
+mesh = SubResource("leg")

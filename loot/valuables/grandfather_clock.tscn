@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://loot/loot_valuable.gd" id="1"]
+[ext_resource type="Resource" path="res://core/durability/strong.tres" id="2"]
+
+[sub_resource type="BoxShape3D" id="body"]
+size = Vector3(0.5, 2.0, 0.35)
+
+[sub_resource type="StandardMaterial3D" id="walnut"]
+albedo_color = Color(0.3, 0.17, 0.09, 1)
+roughness = 0.4
+clearcoat_enabled = true
+
+[sub_resource type="StandardMaterial3D" id="dial"]
+albedo_color = Color(0.94, 0.9, 0.78, 1)
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="brass"]
+albedo_color = Color(0.8, 0.62, 0.3, 1)
+metallic = 0.9
+roughness = 0.3
+
+[sub_resource type="BoxMesh" id="case"]
+material = SubResource("walnut")
+size = Vector3(0.4, 1.5, 0.3)
+
+[sub_resource type="BoxMesh" id="hood"]
+material = SubResource("walnut")
+size = Vector3(0.5, 0.45, 0.35)
+
+[sub_resource type="BoxMesh" id="plinth"]
+material = SubResource("walnut")
+size = Vector3(0.48, 0.12, 0.34)
+
+[sub_resource type="CylinderMesh" id="face"]
+material = SubResource("dial")
+top_radius = 0.16
+bottom_radius = 0.16
+height = 0.02
+
+[sub_resource type="CylinderMesh" id="bob"]
+material = SubResource("brass")
+top_radius = 0.07
+bottom_radius = 0.07
+height = 0.015
+
+[sub_resource type="BoxMesh" id="rod"]
+material = SubResource("brass")
+size = Vector3(0.015, 0.6, 0.01)
+
+[node name="GrandfatherClock" type="RigidBody3D"]
+mass = 5.0
+script = ExtResource("1")
+value_min = 18000
+value_max = 25000
+debris_count = 20
+display_name = "Grandfather Clock"
+base_value = 18000
+size = 6
+impact_rules = ExtResource("2")
+
+[node name="BodyShape" type="CollisionShape3D" parent="."]
+shape = SubResource("body")
+
+[node name="Plinth" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.94, 0)
+mesh = SubResource("plinth")
+
+[node name="Case" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.13, 0)
+mesh = SubResource("case")
+
+[node name="Hood" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.775, 0)
+mesh = SubResource("hood")
+
+[node name="Face" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.775, 0.18)
+mesh = SubResource("face")
+
+[node name="Rod" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.1, 0.155)
+mesh = SubResource("rod")
+
+[node name="Bob" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, -0.2, 0.158)
+mesh = SubResource("bob")

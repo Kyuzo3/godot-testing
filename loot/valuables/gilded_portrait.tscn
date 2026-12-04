@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://loot/loot_valuable.gd" id="1"]
+[ext_resource type="Resource" path="res://core/durability/weak.tres" id="2"]
+
+[sub_resource type="BoxShape3D" id="body"]
+size = Vector3(1.0, 1.4, 0.08)
+
+[sub_resource type="StandardMaterial3D" id="gilt"]
+albedo_color = Color(0.82, 0.65, 0.3, 1)
+metallic = 0.85
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="canvas"]
+albedo_color = Color(0.3, 0.22, 0.16, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="face"]
+albedo_color = Color(0.85, 0.7, 0.58, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="frame"]
+material = SubResource("gilt")
+size = Vector3(1.0, 1.4, 0.06)
+
+[sub_resource type="BoxMesh" id="picture"]
+material = SubResource("canvas")
+size = Vector3(0.8, 1.2, 0.02)
+
+[sub_resource type="SphereMesh" id="sitter"]
+material = SubResource("face")
+radius = 0.14
+height = 0.36
+
+[node name="GildedPortrait" type="RigidBody3D"]
+mass = 4.0
+script = ExtResource("1")
+value_min = 18000
+value_max = 25000
+debris_count = 18
+display_name = "Gilded Portrait"
+base_value = 18000
+size = 5
+impact_rules = ExtResource("2")
+
+[node name="BodyShape" type="CollisionShape3D" parent="."]
+shape = SubResource("body")
+
+[node name="Frame" type="MeshInstance3D" parent="."]
+mesh = SubResource("frame")
+
+[node name="Picture" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0.03)
+mesh = SubResource("picture")
+
+[node name="Sitter" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.1, 0, 0.2, 0.04)
+mesh = SubResource("sitter")

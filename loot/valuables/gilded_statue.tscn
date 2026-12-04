@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://loot/loot_valuable.gd" id="1"]
+[ext_resource type="Resource" path="res://core/impact_rules.tres" id="2"]
+
+[sub_resource type="BoxShape3D" id="body"]
+size = Vector3(0.5, 1.9, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="gold"]
+albedo_color = Color(0.9, 0.7, 0.25, 1)
+metallic = 1.0
+roughness = 0.2
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_color = Color(0.25, 0.24, 0.26, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="plinth"]
+material = SubResource("stone")
+size = Vector3(0.5, 0.3, 0.5)
+
+[sub_resource type="CapsuleMesh" id="figure"]
+material = SubResource("gold")
+radius = 0.17
+height = 1.2
+
+[sub_resource type="SphereMesh" id="head"]
+material = SubResource("gold")
+radius = 0.12
+height = 0.24
+
+[sub_resource type="CapsuleMesh" id="arm"]
+material = SubResource("gold")
+radius = 0.05
+height = 0.5
+
+[node name="GildedStatue" type="RigidBody3D"]
+mass = 4.0
+script = ExtResource("1")
+value_min = 18000
+value_max = 25000
+debris_count = 20
+display_name = "Gilded Statue"
+base_value = 18000
+size = 6
+impact_rules = ExtResource("2")
+
+[node name="BodyShape" type="CollisionShape3D" parent="."]
+shape = SubResource("body")
+
+[node name="Plinth" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.8, 0)
+mesh = SubResource("plinth")
+
+[node name="Figure" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.05, 0)
+mesh = SubResource("figure")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.65, 0)
+mesh = SubResource("head")
+
+[node name="RaisedArm" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.94, 0.34, 0, -0.34, 0.94, 0, 0, 0, 1, 0.2, 0.55, 0)
+mesh = SubResource("arm")
+
+[node name="Arm" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.97, -0.26, 0, 0.26, 0.97, 0, 0, 0, 1, -0.22, 0.05, 0)
+mesh = SubResource("arm")
