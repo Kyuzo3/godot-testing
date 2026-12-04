@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EngiMineDef" format=3]
+
+[ext_resource type="Script" path="res://heroes/engineer/mine_def.gd" id="1"]
+[ext_resource type="PackedScene" path="res://heroes/engineer/mine.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+mine_scene = ExtResource("2")
+throw_speed = 25.0
+throw_lift = 4.0
+gravity = 25.0
+flight_timeout = 3.0
+max_active = 4
+weak_arm_time = 0.5
+full_arm_time = 3.0
+weak_coefficient = 3.0
+weak_trigger_radius = 3.0
+full_trigger_radius = 7.5
+blast_radius = 8.0
+id = &"tripwire_mines"
+display_name = "Tripwire Mines"
+description = "Throw a mine that arms in two stages: 300% when weakly armed, 900% when fully armed. Up to 4 out."
+icon_color = Color(0.5, 0.9, 0.35, 1)
+cooldown = 8.0
+stocks = 4
+damage_coefficient = 9.0
+proc_coefficient = 1.0
+usable_while_sprinting = true

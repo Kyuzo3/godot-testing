@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://heroes/engineer/sentry.gd" id="1"]
+[ext_resource type="Resource" path="res://heroes/engineer/sentry_stats.tres" id="2"]
+[ext_resource type="Script" path="res://items/inventory.gd" id="3"]
+
+[sub_resource type="CylinderShape3D" id="body_shape"]
+height = 1.4
+radius = 0.45
+
+[sub_resource type="StandardMaterial3D" id="frame"]
+albedo_color = Color(0.85, 0.65, 0.2, 1)
+metallic = 0.4
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.18, 0.19, 0.2, 1)
+metallic = 0.7
+roughness = 0.4
+
+[sub_resource type="CylinderMesh" id="leg_mesh"]
+material = SubResource("dark")
+top_radius = 0.05
+bottom_radius = 0.07
+height = 0.9
+
+[sub_resource type="CylinderMesh" id="hub_mesh"]
+material = SubResource("frame")
+top_radius = 0.25
+bottom_radius = 0.3
+height = 0.3
+
+[sub_resource type="BoxMesh" id="head_mesh"]
+material = SubResource("frame")
+size = Vector3(0.5, 0.35, 0.6)
+
+[sub_resource type="CylinderMesh" id="barrel_mesh"]
+material = SubResource("dark")
+top_radius = 0.06
+bottom_radius = 0.06
+height = 0.7
+
+[sub_resource type="StandardMaterial3D" id="eye_glow"]
+shading_mode = 0
+albedo_color = Color(0.4, 0.9, 1, 1)
+emission_enabled = true
+emission = Color(0.3, 0.85, 1, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="SphereMesh" id="eye_mesh"]
+material = SubResource("eye_glow")
+radius = 0.07
+height = 0.14
+
+[sub_resource type="StandardMaterial3D" id="bolt_glow"]
+shading_mode = 0
+albedo_color = Color(0.7, 0.95, 1, 1)
+emission_enabled = true
+emission = Color(0.4, 0.85, 1, 1)
+emission_energy_multiplier = 5.0
+
+[sub_resource type="BoxMesh" id="tracer_mesh"]
+material = SubResource("bolt_glow")
+size = Vector3(0.04, 0.04, 1)
+
+[node name="Sentry" type="CharacterBody3D" node_paths=PackedStringArray("head", "muzzle", "tracer", "inventory")]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1")
+head = NodePath("Model/Head")
+muzzle = NodePath("Model/Head/Muzzle")
+tracer = NodePath("Tracer")
+inventory = NodePath("SentryInventory")
+team = 0
+display_name = "Bolt Sentry"
+base_stats = ExtResource("2")
+aim_height = 0.9
+
+[node name="BodyShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("body_shape")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="LegFront" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 0.94, 0.342, 0, -0.342, 0.94, 0, 0.42, -0.15)
+mesh = SubResource("leg_mesh")
+
+[node name="LegLeft" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.94, 0.296, 0.171, -0.296, 0.814, 0.47, 0, -0.5, 0.866, -0.13, 0.42, 0.08)
+mesh = SubResource("leg_mesh")
+
+[node name="LegRight" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(0.94, -0.296, -0.171, 0.296, 0.814, 0.47, 0, -0.5, 0.866, 0.13, 0.42, 0.08)
+mesh = SubResource("leg_mesh")
+
+[node name="Hub" type="MeshInstance3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("hub_mesh")
+
+[node name="Head" type="Node3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+
+[node name="Housing" type="MeshInstance3D" parent="Model/Head"]
+mesh = SubResource("head_mesh")
+
+[node name="Barrel" type="MeshInstance3D" parent="Model/Head"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.5)
+mesh = SubResource("barrel_mesh")
+
+[node name="Eye" type="MeshInstance3D" parent="Model/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -0.3)
+cast_shadow = 0
+mesh = SubResource("eye_mesh")
+
+[node name="Muzzle" type="Marker3D" parent="Model/Head"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.9)
+
+[node name="Tracer" type="Node3D" parent="."]
+visible = false
+
+[node name="Beam" type="MeshInstance3D" parent="Tracer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.5)
+cast_shadow = 0
+mesh = SubResource("tracer_mesh")
+
+[node name="SentryInventory" type="Node" parent="."]
+script = ExtResource("3")
