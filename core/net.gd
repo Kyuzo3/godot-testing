@@ -38,6 +38,8 @@ var in_game: bool = false
 var auto_start_players: int = 0
 ## Host only: the address to listen on (empty = every network card). Local tests use 127.0.0.1.
 var bind_address: String = ""
+## Port from the command line (tests run several sessions side by side).
+var port_arg: int = DEFAULT_PORT
 ## Seed every machine uses for the stage layout (chests, teleporter spot), so they match. 0 offline.
 var run_seed: int = 0
 ## True once every player has the stage loaded (always true offline: see ready_to_play()).
@@ -395,6 +397,8 @@ func _read_command_line() -> void:
 			auto_start_players = int(arg.trim_prefix("--players="))
 		elif arg.begins_with("--name="):
 			local_name = arg.trim_prefix("--name=")
+		elif arg.begins_with("--port="):
+			port_arg = int(arg.trim_prefix("--port="))
 		elif arg.begins_with("--bind="):
 			bind_address = arg.trim_prefix("--bind=")
 	if net_arg.is_empty():
@@ -404,8 +408,8 @@ func _read_command_line() -> void:
 	# Wait a frame so the main scene is up before a session changes scenes.
 	await get_tree().process_frame
 	if net_arg == "host":
-		host()
+		host(port_arg)
 		if auto_start_players <= 1:
 			start_game()
 	elif net_arg.begins_with("join:"):
-		join(net_arg.trim_prefix("join:"))
+		join(net_arg.trim_prefix("join:"), port_arg)

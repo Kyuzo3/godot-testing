@@ -1,8 +1,10 @@
 ## Two machines, one run: the host and a client each see both heroes, the client's movement reaches the host,
 ## a client hit on a host-owned target is applied on the host (trusted, not re-checked), the host's kill
-## reaches the client, and a host-run monster hurts the client's hero on the client.
+## reaches the client, a host-run monster hurts the client's hero on the client, the client buys a chest and
+## gets its item (seen on the host too), the client starts the teleporter, the host's boss shows on the client,
+## one hero dying does not end the run, and leaving through the teleporter wins it on both machines.
 ## The same script runs on both sides; Net.is_host() says which.
-##   powershell -File .claude/scripts/play-net.ps1 -Scenario res://tools/scenarios/net_chain.gd -Seconds 90
+##   powershell -File .claude/scripts/play-net.ps1 -Scenario res://tools/scenarios/net_chain.gd -Seconds 150 -Port 24690
 extends Scenario
 
 const DUMMY_NAME := "NetDummy"
@@ -59,8 +61,44 @@ func _host(mine: Hero, other: Hero) -> void:
 		var m := director.spawn(card, point, 1.0, "scenario", "next to the client", true)
 		check(m != null, "spawned %s by the client" % (m.display_name if m != null else "nothing"))
 
+		var hurt := await wait_until(func() -> bool: return other.health < other.max_health(), 30.0)
+		check(hurt, "the host sees the client's hero hurt (%.0f/%.0f)" % [other.health, other.max_health()])
+		_clear_monsters()
+
+	step("host: the client's chest item")
+	var inventory := other.get_node(^"Inventory") as Inventory
+	var item := await wait_until(func() -> bool: return inventory.total_items() > 0, 30.0)
+	check(item, "the client's new item shows on the host's copy (%d items)" % inventory.total_items())
+
+	step("host: the client starts the teleporter")
+	var tp := main().stage.teleporter
+	var charging := await wait_until(func() -> bool: return tp.state == Teleporter.State.CHARGING, 30.0)
+	check(charging, "the client's use started the event on the host")
+	mine.global_position = tp.global_position + Vector3(2.0, 0.5, 0.0)
+	tp.charge = 0.98
+	var charged := await wait_until(func() -> bool: return tp.state == Teleporter.State.CHARGED, 15.0)
+	check(charged, "charged")
+	var boss_up := await wait_until(func() -> bool: return _bosses().size() > 0, 30.0)
+	check(boss_up, "the director spawned %d boss(es)" % _bosses().size())
+	await seconds(1.0)
+	_clear_monsters()
+	var cleared := await wait_until(func() -> bool: return tp.bosses_defeated, 10.0)
+	check(cleared, "the bosses are dead")
+
+	step("host: the client's hero dies")
+	var died := await wait_until(func() -> bool: return not is_instance_valid(other) or not other.alive, 30.0)
+	check(died, "the client's hero died on the host")
+	check(Run.running, "the run goes on with one hero alive")
+	await seconds(0.5)
+
+	step("host: leave")
+	var won := [false]
+	Run.run_ended.connect(func(w: bool) -> void: won[0] = w)
+	tp.interact(mine)
+	check(not Run.running and won[0], "leaving won the run on the host")
+
 	step("host: wait for the client to finish")
-	var left := await wait_until(func() -> bool: return Net.players.size() < 2, 40.0)
+	var left := await wait_until(func() -> bool: return Net.players.size() < 2, 60.0)
 	check(left, "the client finished and left")
 
 
@@ -96,4 +134,79 @@ func _client(mine: Hero, other: Hero) -> void:
 		if not (n as Node).is_multiplayer_authority():
 			monster_copy = true
 	check(monster_copy, "the client sees the host's monsters as copies")
+	var boss_seen := [false]
+	var bosses_dead := [false]
+	var won := [false]
+	Run.boss_spawned.connect(func(_b: Actor) -> void: boss_seen[0] = true)
+	Run.bosses_defeated.connect(func() -> void: bosses_dead[0] = true)
+	Run.run_ended.connect(func(w: bool) -> void: won[0] = w)
+	await seconds(1.0)
+
+	step("client: buy a chest")
+	Run.add_gold(5000, "scenario")
+	var chest := _nearest_chest(mine.global_position)
+	check(chest != null, "found a closed chest")
+	if chest != null:
+		# Behind the chest: the item pops out in front, so the hero is not standing where it lands.
+		mine.global_position = chest.global_position + chest.global_basis.z * 1.5 + Vector3.UP * 0.5
+		var price := chest.cost()
+		var gold := Run.gold
+		check(chest.interact(mine), "opened %s for %d" % [chest.name, price])
+		check(Run.gold == gold - price, "paid once (%d -> %d)" % [gold, Run.gold])
+		var spot := chest.global_position
+		var landed := await wait_until(func() -> bool: return _pickup_near(spot) != null and _pickup_near(spot).landed, 10.0)
+		check(landed, "the host's pickup appeared and landed")
+		if landed:
+			var inventory := mine.get_node(^"Inventory") as Inventory
+			var before := inventory.total_items()
+			mine.global_position = _pickup_near(spot).global_position
+			var got_item := await wait_until(func() -> bool: return inventory.total_items() > before, 10.0)
+			check(got_item, "the host granted the item to the client")
+
+	step("client: start the teleporter")
+	var tp := main().stage.teleporter
+	mine.global_position = tp.global_position + Vector3(0.0, 0.5, 2.0)
+	await seconds(0.3)
+	check(tp.interact(mine), "used the teleporter")
+	check(await wait_until(func() -> bool: return tp.state == Teleporter.State.CHARGING, 10.0), "the event started (synced from the host)")
+	check(await wait_until(func() -> bool: return boss_seen[0], 40.0), "the host's boss was announced here")
+	check(await wait_until(func() -> bool: return tp.state == Teleporter.State.CHARGED, 30.0), "charged (synced)")
+	check(await wait_until(func() -> bool: return bosses_dead[0], 30.0), "the bosses' defeat was announced here")
+
+	step("client: die")
+	Combat.deal(DamageInfo.fixed(10000000.0, &"net_test_fall"), mine)
+	check(not mine.alive, "the client's hero is dead")
+	check(Run.running, "the run goes on: the host's hero is alive")
+	check(await wait_until(func() -> bool: return not Run.running, 30.0), "the run ended when the host left")
+	check(won[0], "it ended as a win here too")
 	Net.leave("scenario done")
+
+
+# --- Helpers ------------------------------------------------------------------------------------
+
+func _clear_monsters() -> void:
+	for m in get_tree().get_nodes_in_group(&"monsters"):
+		var a := m as Actor
+		if a != null and a.alive:
+			Combat.deal(DamageInfo.fixed(10000000.0, &"net_test", hero()), a)
+
+
+func _bosses() -> Array:
+	return get_tree().get_nodes_in_group(&"monsters").filter(func(m: Node) -> bool: return (m as Actor).is_boss and (m as Actor).alive)
+
+
+func _nearest_chest(from: Vector3) -> Chest:
+	var best: Chest = null
+	for n in get_tree().get_nodes_in_group(&"interactables"):
+		var c := n as Chest
+		if c != null and not c.opened and (best == null or c.global_position.distance_to(from) < best.global_position.distance_to(from)):
+			best = c
+	return best
+
+
+func _pickup_near(point: Vector3) -> ItemPickup:
+	for n in main().find_children("Pickup_*", "", true, false):
+		var p := n as ItemPickup
+		if p != null and p.global_position.distance_to(point) < 8.0:
+			return p
+	return null

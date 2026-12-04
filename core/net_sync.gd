@@ -34,6 +34,8 @@ func _physics_process(delta: float) -> void:
 	if a == null:
 		return
 	if a.is_multiplayer_authority():
+		if not a.alive:
+			return  # its death went out with the kill; copies free themselves
 		_send_timer -= delta
 		if _send_timer <= 0.0:
 			_send_timer = 1.0 / send_rate

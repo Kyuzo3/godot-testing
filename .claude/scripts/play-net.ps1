@@ -10,7 +10,7 @@ $godot = Find-Godot
 
 & $godot --headless --path $ProjectPath --import 2>&1 | Out-Null
 
-$logDir = Join-Path $env:TEMP "stormreach-net"
+$logDir = Join-Path $env:TEMP "stormreach-net-$Port"
 New-Item -ItemType Directory -Force $logDir | Out-Null
 $hostLog = Join-Path $logDir "host.log"
 $clientLog = Join-Path $logDir "client.log"
@@ -21,8 +21,8 @@ $common = @('--headless', '--path', "`"$ProjectPath`"", '--quit-after', $frames)
 $userArgs = @()
 if ($Scenario) { $userArgs += "--scenario=$Scenario" }
 
-$hostArgs = $common + @('--log-file', "`"$hostLog`"", '--', '--net=host', '--bind=127.0.0.1', '--players=2', "--hero=$HostHero", '--name=Host') + $userArgs
-$clientArgs = $common + @('--log-file', "`"$clientLog`"", '--', "--net=join:127.0.0.1", "--hero=$ClientHero", '--name=Client') + $userArgs
+$hostArgs = $common + @('--log-file', "`"$hostLog`"", '--', '--net=host', "--port=$Port", '--bind=127.0.0.1', '--players=2', "--hero=$HostHero", '--name=Host') + $userArgs
+$clientArgs = $common + @('--log-file', "`"$clientLog`"", '--', "--net=join:127.0.0.1", "--port=$Port", "--hero=$ClientHero", '--name=Client') + $userArgs
 
 $hostProc = Start-Process -FilePath $godot -ArgumentList $hostArgs -WindowStyle Hidden -PassThru
 Start-Sleep -Milliseconds 1500
