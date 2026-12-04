@@ -98,7 +98,7 @@ func turn_item(motion: Vector2) -> void:
 func load_fraction() -> float:
 	if held == null:
 		return 0.0
-	return clampf(held.mass / tuning.lift_capacity, 0.0, 1.0)
+	return clampf(held.carry_mass() / tuning.lift_capacity, 0.0, 1.0)
 
 
 func _ray(length: float, mask: int) -> Dictionary:

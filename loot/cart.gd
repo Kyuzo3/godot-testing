@@ -11,7 +11,7 @@ signal contents_changed(count: int, value: int)
 ## Fastest the cart rolls when pushed by the handle, in m/s.
 @export_range(0.5, 10.0, 0.1) var push_max_speed: float = 3.5
 ## How fast it gets up to speed (m/s²).
-@export_range(1.0, 60.0, 0.5) var push_accel: float = 14.0
+@export_range(1.0, 60.0, 0.5) var push_accel: float = 8.0
 ## How eagerly the handle follows the hold point (1/s).
 @export_range(0.5, 20.0, 0.5) var push_gain: float = 6.0
 ## How eagerly it turns to face where the player looks (1/s).
@@ -61,6 +61,11 @@ func end_hold(speed_cap: float = 0.0) -> void:
 		Log.info("cart", "handle let go at %.1f m/s" % linear_velocity.length())
 	driving = false
 	super.end_hold(speed_cap)
+
+
+## Driven by the handle it rolls: no load on the player (REFERENCE §4.6, max speed = walk speed).
+func carry_mass() -> float:
+	return 0.0 if driving else mass
 
 
 func _near_handle(local_point: Vector3) -> bool:

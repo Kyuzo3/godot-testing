@@ -39,6 +39,8 @@ func _ready() -> void:
 	collision_mask = Layers.WORLD | Layers.PLAYER | Layers.MONSTER | Layers.ITEM
 	contact_monitor = true
 	max_contacts_reported = 4
+	# Small fast items must not pass through thin walls (cart sides, shelves).
+	continuous_cd = true
 	_born = now()
 	add_to_group(&"grabbable")
 
@@ -83,6 +85,11 @@ func end_hold(speed_cap: float = 0.0) -> void:
 		_v_out = linear_velocity
 	Log.info("grab", "%s released at %.1f m/s" % [display_name, linear_velocity.length()])
 	released.emit(by)
+
+
+## How heavy it feels to the holder (slows walking). Things that roll, like the driven cart, override it.
+func carry_mass() -> float:
+	return mass
 
 
 ## Where the held point is now, in world space.
