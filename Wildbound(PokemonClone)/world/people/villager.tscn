@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/people/world_person.gd" id="1_xy77p"]
+[ext_resource type="SpriteFrames" path="res://world/people/sprites/villager_frames.tres" id="2_kerlu"]
+
+[node name="Villager" type="Node2D" unique_id=363768354]
+script = ExtResource("1_xy77p")
+later_lines = PackedStringArray()
+lines = PackedStringArray()
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=141316491]
+position = Vector2(0, -8)
+sprite_frames = ExtResource("2_kerlu")
+animation = &"walk_down"
+centered = false

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="MoveData" format=3]
+
+[ext_resource type="Script" path="res://data/move_data.gd" id="1_t8xul"]
+
+[resource]
+script = ExtResource("1_t8xul")
+id = &"scowl"
+display_name = "Scowl"
+description = "A frightening scowl. Sharply lowers the foe's Speed."
+category = 2
+power = 0
+accuracy = 90
+pp = 10
+effect = 1
+stat_changes = {
+5: -2
+}

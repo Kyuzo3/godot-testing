@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://overworld/player.gd" id="1"]
+[ext_resource type="SpriteFrames" path="res://world/people/sprites/player_frames.tres" id="2"]
+
+[node name="Player" type="Node2D"]
+z_index = 1
+script = ExtResource("1")
+body_color = Color(0.82, 0.25, 0.25, 1)
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -8)
+sprite_frames = ExtResource("2")
+animation = &"walk_down"
+centered = false
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(8, 8)
+position_smoothing_enabled = false

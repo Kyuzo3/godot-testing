@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MoveData" format=3]
+
+[ext_resource type="Script" path="res://data/move_data.gd" id="1_m5muo"]
+
+[resource]
+script = ExtResource("1_m5muo")
+id = &"leech_bite"
+display_name = "Leech Bite"
+description = "A sucking bite. Restores half the damage dealt."
+type = 11
+power = 20
+pp = 15
+effect = 5
+effect_amount = 50

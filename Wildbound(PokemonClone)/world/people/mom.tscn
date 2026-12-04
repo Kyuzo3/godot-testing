@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/people/mom.gd" id="1_okhbf"]
+[ext_resource type="SpriteFrames" path="res://world/people/sprites/mom_frames.tres" id="2_1lfcj"]
+
+[node name="Mom" type="Node2D" unique_id=1063068945]
+script = ExtResource("1_okhbf")
+later_lines = PackedStringArray()
+lines = PackedStringArray()
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1634553489]
+position = Vector2(0, -8)
+sprite_frames = ExtResource("2_1lfcj")
+animation = &"walk_down"
+centered = false

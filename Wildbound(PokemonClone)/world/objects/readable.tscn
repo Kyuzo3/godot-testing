@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/objects/world_sign.gd" id="1_fvqdx"]
+
+[node name="Readable" type="Node2D" unique_id=708377716]
+script = ExtResource("1_fvqdx")
+lines = PackedStringArray()

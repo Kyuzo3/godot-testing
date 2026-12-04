@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="Species" format=3]
+
+[ext_resource type="Script" path="res://data/species.gd" id="1"]
+[ext_resource type="Texture2D" path="res://data/art/ripplet_back.png" id="1_mv8ij"]
+[ext_resource type="Texture2D" path="res://data/art/ripplet_front.png" id="2_r213l"]
+[ext_resource type="Texture2D" path="res://data/art/ripplet_icon.png" id="3_duxx5"]
+[ext_resource type="Script" path="res://data/learn_entry.gd" id="4_8ktya"]
+[ext_resource type="Resource" path="res://data/moves/scratch.tres" id="5_gjoc2"]
+[ext_resource type="Resource" path="res://data/moves/tail_flick.tres" id="6_5o5us"]
+[ext_resource type="Resource" path="res://data/moves/spray.tres" id="7_sdh4b"]
+[ext_resource type="Resource" path="res://data/moves/gnaw.tres" id="8_6w7ot"]
+[ext_resource type="Resource" path="res://data/moves/scowl.tres" id="9_pyxg4"]
+
+[sub_resource type="Resource" id="Resource_646tf"]
+script = ExtResource("4_8ktya")
+move = ExtResource("5_gjoc2")
+
+[sub_resource type="Resource" id="Resource_eh2t8"]
+script = ExtResource("4_8ktya")
+move = ExtResource("6_5o5us")
+
+[sub_resource type="Resource" id="Resource_g8gpo"]
+script = ExtResource("4_8ktya")
+level = 7
+move = ExtResource("7_sdh4b")
+
+[sub_resource type="Resource" id="Resource_iqds7"]
+script = ExtResource("4_8ktya")
+level = 11
+move = ExtResource("8_6w7ot")
+
+[sub_resource type="Resource" id="Resource_nk46d"]
+script = ExtResource("4_8ktya")
+level = 15
+move = ExtResource("9_pyxg4")
+
+[resource]
+script = ExtResource("1")
+id = &"ripplet"
+display_name = "Ripplet"
+description = "A sturdy river otter. It cracks river shells on its belly and loves to wrestle anything that will play along."
+type_1 = 2
+base_hp = 50
+base_attack = 65
+base_defense = 64
+base_sp_attack = 44
+base_sp_defense = 48
+base_speed = 43
+growth_rate = 2
+base_exp = 63
+ev_yield = PackedInt32Array(0, 1, 0, 0, 0, 0)
+catch_rate = 45
+learnset = Array[ExtResource("4_8ktya")]([SubResource("Resource_646tf"), SubResource("Resource_eh2t8"), SubResource("Resource_g8gpo"), SubResource("Resource_iqds7"), SubResource("Resource_nk46d")])
+front_texture = ExtResource("2_r213l")
+back_texture = ExtResource("1_mv8ij")
+icon_texture = ExtResource("3_duxx5")

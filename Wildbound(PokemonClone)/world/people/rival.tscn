@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/people/rival.gd" id="1_hxj41"]
+[ext_resource type="SpriteFrames" path="res://world/people/sprites/rival_frames.tres" id="2_jdwfp"]
+[ext_resource type="Texture2D" path="res://world/objects/art/alert.png" id="3_syuq8"]
+
+[node name="Rival" type="Node2D" unique_id=774700131]
+script = ExtResource("1_hxj41")
+later_lines = PackedStringArray()
+lines = PackedStringArray()
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=316785795]
+position = Vector2(0, -8)
+sprite_frames = ExtResource("2_jdwfp")
+animation = &"walk_down"
+centered = false
+
+[node name="Alert" type="Sprite2D" parent="." unique_id=1604154401]
+visible = false
+position = Vector2(0, -26)
+texture = ExtResource("3_syuq8")
+centered = false

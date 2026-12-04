@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="Species" format=3]
+
+[ext_resource type="Script" path="res://data/species.gd" id="1"]
+[ext_resource type="Texture2D" path="res://data/art/squirmle_back.png" id="1_ya7dl"]
+[ext_resource type="Texture2D" path="res://data/art/squirmle_front.png" id="2_nakc8"]
+[ext_resource type="Texture2D" path="res://data/art/squirmle_icon.png" id="3_05rjq"]
+[ext_resource type="Script" path="res://data/learn_entry.gd" id="4_628s6"]
+[ext_resource type="Resource" path="res://data/moves/tackle.tres" id="5_kukme"]
+[ext_resource type="Resource" path="res://data/moves/silk_spray.tres" id="6_mcfym"]
+[ext_resource type="Resource" path="res://data/moves/leech_bite.tres" id="7_bogkp"]
+[ext_resource type="Resource" path="res://data/moves/toughen.tres" id="8_csf33"]
+
+[sub_resource type="Resource" id="Resource_2ck30"]
+script = ExtResource("4_628s6")
+move = ExtResource("5_kukme")
+
+[sub_resource type="Resource" id="Resource_i3yh8"]
+script = ExtResource("4_628s6")
+move = ExtResource("6_mcfym")
+
+[sub_resource type="Resource" id="Resource_oa4dy"]
+script = ExtResource("4_628s6")
+level = 6
+move = ExtResource("7_bogkp")
+
+[sub_resource type="Resource" id="Resource_ki24o"]
+script = ExtResource("4_628s6")
+level = 12
+move = ExtResource("8_csf33")
+
+[resource]
+script = ExtResource("1")
+id = &"squirmle"
+display_name = "Squirmle"
+description = "It munches leaves from morning to night. When startled it rears up and waves its orange feelers."
+type_1 = 11
+base_attack = 30
+base_defense = 35
+base_sp_attack = 20
+base_sp_defense = 20
+base_exp = 53
+ev_yield = PackedInt32Array(1, 0, 0, 0, 0, 0)
+learnset = Array[ExtResource("4_628s6")]([SubResource("Resource_2ck30"), SubResource("Resource_i3yh8"), SubResource("Resource_oa4dy"), SubResource("Resource_ki24o")])
+front_texture = ExtResource("2_nakc8")
+back_texture = ExtResource("1_ya7dl")
+icon_texture = ExtResource("3_05rjq")

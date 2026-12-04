@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/objects/world_sign.gd" id="1_bjty5"]
+[ext_resource type="Texture2D" path="res://world/objects/art/sign.png" id="2_d1phu"]
+
+[node name="Sign" type="Node2D" unique_id=342106034]
+script = ExtResource("1_bjty5")
+lines = PackedStringArray()
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1799170140]
+texture = ExtResource("2_d1phu")
+centered = false

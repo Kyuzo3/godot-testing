@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MoveData" format=3]
+
+[ext_resource type="Script" path="res://data/move_data.gd" id="1_hton2"]
+
+[resource]
+script = ExtResource("1_hton2")
+id = &"toxic_dust"
+display_name = "Toxic Dust"
+description = "Shakes a cloud of bitter dust over the foe to poison it."
+type = 7
+category = 2
+power = 0
+accuracy = 75
+effect = 2
+status = 2

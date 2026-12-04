@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/people/partner.gd" id="1_74mo0"]
+
+[node name="Partner" type="Node2D" unique_id=71276327]
+script = ExtResource("1_74mo0")
+blocks_movement = false
+
+[node name="Icon" type="Sprite2D" parent="." unique_id=194687380]
+position = Vector2(-4, -8)
+centered = false

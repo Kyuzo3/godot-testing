@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="MoveData" format=3]
+
+[ext_resource type="Script" path="res://data/move_data.gd" id="1_2437k"]
+
+[resource]
+script = ExtResource("1_2437k")
+id = &"tail_flick"
+display_name = "Tail Flick"
+description = "Flicks its tail to distract the foe. Lowers the foe's Defense."
+category = 2
+power = 0
+pp = 30
+effect = 1
+stat_changes = {
+2: -1
+}

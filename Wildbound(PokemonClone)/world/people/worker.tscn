@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/people/world_person.gd" id="1_2q1k6"]
+[ext_resource type="SpriteFrames" path="res://world/people/sprites/worker_frames.tres" id="2_dpi63"]
+
+[node name="Worker" type="Node2D" unique_id=475228277]
+script = ExtResource("1_2q1k6")
+later_lines = PackedStringArray()
+lines = PackedStringArray()
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=948992136]
+position = Vector2(0, -8)
+sprite_frames = ExtResource("2_dpi63")
+animation = &"walk_down"
+centered = false

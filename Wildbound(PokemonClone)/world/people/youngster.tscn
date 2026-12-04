@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/people/trainer.gd" id="1_6cmt4"]
+[ext_resource type="SpriteFrames" path="res://world/people/sprites/youngster_frames.tres" id="2_kmk5k"]
+[ext_resource type="Texture2D" path="res://world/objects/art/alert.png" id="3_0b8uj"]
+
+[node name="Youngster" type="Node2D" unique_id=642839023]
+script = ExtResource("1_6cmt4")
+team_levels = PackedInt32Array()
+intro_lines = PackedStringArray()
+after_lines = PackedStringArray()
+later_lines = PackedStringArray()
+lines = PackedStringArray()
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=317947077]
+position = Vector2(0, -8)
+sprite_frames = ExtResource("2_kmk5k")
+animation = &"walk_down"
+centered = false
+
+[node name="Alert" type="Sprite2D" parent="." unique_id=1953140596]
+visible = false
+position = Vector2(0, -26)
+texture = ExtResource("3_0b8uj")
+centered = false

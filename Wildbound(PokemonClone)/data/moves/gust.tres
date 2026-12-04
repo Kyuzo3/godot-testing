@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MoveData" format=3]
+
+[ext_resource type="Script" path="res://data/move_data.gd" id="1_v0rc3"]
+
+[resource]
+script = ExtResource("1_v0rc3")
+id = &"gust"
+display_name = "Gust"
+description = "Beats its wings to whip up a blast of wind."
+type = 9
+category = 1

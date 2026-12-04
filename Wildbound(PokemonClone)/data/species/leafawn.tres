@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="Species" format=3]
+
+[ext_resource type="Script" path="res://data/species.gd" id="1"]
+[ext_resource type="Texture2D" path="res://data/art/leafawn_back.png" id="1_fw6ya"]
+[ext_resource type="Texture2D" path="res://data/art/leafawn_front.png" id="2_1miu3"]
+[ext_resource type="Texture2D" path="res://data/art/leafawn_icon.png" id="3_nchnl"]
+[ext_resource type="Script" path="res://data/learn_entry.gd" id="4_j2vwh"]
+[ext_resource type="Resource" path="res://data/moves/tackle.tres" id="5_picm0"]
+[ext_resource type="Resource" path="res://data/moves/growl.tres" id="6_1861w"]
+[ext_resource type="Resource" path="res://data/moves/tendril.tres" id="7_xjk52"]
+[ext_resource type="Resource" path="res://data/moves/drowsy_dust.tres" id="8_ejdea"]
+[ext_resource type="Resource" path="res://data/moves/leaf_cutter.tres" id="9_8rrvu"]
+
+[sub_resource type="Resource" id="Resource_crpoc"]
+script = ExtResource("4_j2vwh")
+move = ExtResource("5_picm0")
+
+[sub_resource type="Resource" id="Resource_krm7c"]
+script = ExtResource("4_j2vwh")
+move = ExtResource("6_1861w")
+
+[sub_resource type="Resource" id="Resource_amh00"]
+script = ExtResource("4_j2vwh")
+level = 7
+move = ExtResource("7_xjk52")
+
+[sub_resource type="Resource" id="Resource_0s5q1"]
+script = ExtResource("4_j2vwh")
+level = 10
+move = ExtResource("8_ejdea")
+
+[sub_resource type="Resource" id="Resource_2bj6s"]
+script = ExtResource("4_j2vwh")
+level = 13
+move = ExtResource("9_8rrvu")
+
+[resource]
+script = ExtResource("1")
+id = &"leafawn"
+display_name = "Leafawn"
+description = "A shy fawn that sleeps in sunny clearings. The leaves on its head turn toward the light, and it grows restless on cloudy days."
+type_1 = 3
+base_attack = 49
+base_defense = 65
+base_sp_attack = 49
+base_sp_defense = 65
+growth_rate = 2
+base_exp = 64
+ev_yield = PackedInt32Array(0, 0, 0, 0, 1, 0)
+catch_rate = 45
+learnset = Array[ExtResource("4_j2vwh")]([SubResource("Resource_crpoc"), SubResource("Resource_krm7c"), SubResource("Resource_amh00"), SubResource("Resource_0s5q1"), SubResource("Resource_2bj6s")])
+front_texture = ExtResource("2_1miu3")
+back_texture = ExtResource("1_fw6ya")
+icon_texture = ExtResource("3_nchnl")

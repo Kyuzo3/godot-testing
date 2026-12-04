@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="WildEncounterTable" format=3]
+
+[ext_resource type="Script" path="res://world/encounters/wild_encounter_table.gd" id="1_glifx"]
+
+[resource]
+script = ExtResource("1_glifx")
+slot_weights = PackedInt32Array(20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1)
+levels = PackedInt32Array(2, 3, 2, 3, 3, 4, 2, 4, 3, 4, 4, 4)
+morning = Array[StringName]([&"peckit", &"peckit", &"nibblet", &"peckit", &"squirmle", &"nibblet", &"peckit", &"squirmle", &"nibblet", &"puffhog", &"zaplet", &"puffhog"])
+day = Array[StringName]([&"nibblet", &"peckit", &"nibblet", &"squirmle", &"peckit", &"squirmle", &"nibblet", &"peckit", &"squirmle", &"puffhog", &"zaplet", &"zaplet"])
+night = Array[StringName]([&"dozemoth", &"dozemoth", &"nibblet", &"dozemoth", &"nibblet", &"dozemoth", &"squirmle", &"dozemoth", &"nibblet", &"dozemoth", &"puffhog", &"zaplet"])

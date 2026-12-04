@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MoveData" format=3]
+
+[ext_resource type="Script" path="res://data/move_data.gd" id="1_23oab"]
+
+[resource]
+script = ExtResource("1_23oab")
+id = &"t_drain"
+display_name = "Sap"
+type = 3
+category = 1
+power = 20
+pp = 25
+effect = 5
+effect_amount = 50
