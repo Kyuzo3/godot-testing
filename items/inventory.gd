@@ -58,6 +58,8 @@ func add_item(def: ItemDef, amount: int = 1) -> void:
 	Log.info("inventory", "item added: %s (%s) x%d%s" % [def.display_name, ItemDef.rarity_name(def.rarity), count, (": " + effect) if not effect.is_empty() else ""])
 	item_added.emit(def, count)
 	items_changed.emit()
+	if is_local() and Net.online():
+		_mirror_add.rpc(def.resource_path, amount)
 
 
 ## Takes away up to `amount` copies of `def` and re-applies its effect at the new count.
@@ -139,11 +141,27 @@ func base_damage(crit: bool = false) -> float:
 	return stats.value(Stats.DAMAGE) * (stats.value(Stats.CRIT_MULTIPLIER) if crit else 1.0)
 
 
+## Item effects (procs, ticks, blocks) run only on the machine that owns this hero. Copies only hold
+## the items, so stats and the HUD match.
+func is_local() -> bool:
+	return not Net.online() or (owner_actor != null and owner_actor.is_multiplayer_authority())
+
+
+## Other machines add the same item to their copy of this hero.
+@rpc("any_peer", "reliable")
+func _mirror_add(def_path: String, amount: int) -> void:
+	var def := load(def_path) as ItemDef
+	if def == null:
+		push_warning("[inventory] mirror: no item at %s" % def_path)
+		return
+	add_item(def, amount)
+
+
 # --- Combat events -------------------------------------------------------------
 
 ## Items that change or stop a hit on the owner before it lands (block) define before_owner_hit().
 func _on_before_hit(info: DamageInfo, victim: Actor) -> void:
-	if not is_instance_valid(owner_actor) or victim != owner_actor:
+	if not is_instance_valid(owner_actor) or not is_local() or victim != owner_actor:
 		return
 	for def in items():
 		if def.has_method(&"before_owner_hit") and not info.canceled:
@@ -151,7 +169,7 @@ func _on_before_hit(info: DamageInfo, victim: Actor) -> void:
 
 
 func _on_hit_landed(info: DamageInfo, victim: Actor, dealt: float) -> void:
-	if not is_instance_valid(owner_actor):
+	if not is_instance_valid(owner_actor) or not is_local():
 		return
 	if victim == owner_actor:
 		seconds_since_hurt = 0.0
@@ -166,14 +184,14 @@ func _on_hit_landed(info: DamageInfo, victim: Actor, dealt: float) -> void:
 
 
 func _on_actor_killed(info: DamageInfo, victim: Actor) -> void:
-	if not is_instance_valid(owner_actor) or info.attacker != owner_actor:
+	if not is_instance_valid(owner_actor) or not is_local() or info.attacker != owner_actor:
 		return
 	for def in items():
 		def.on_kill(self, info, victim, _counts[def.id])
 
 
 func _physics_process(delta: float) -> void:
-	if owner_actor == null or not owner_actor.alive:
+	if owner_actor == null or not owner_actor.alive or not is_local():
 		return
 	seconds_since_hurt += delta
 	for def in items():

@@ -11,13 +11,14 @@ config_version=5
 [application]
 
 config/name="Stormreach"
-run/main_scene="res://main.tscn"
+run/main_scene="res://ui/lobby.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
 [autoload]
 
 Controls="*res://core/controls.gd"
+Net="*res://core/net.gd"
 Run="*res://core/run.gd"
 Combat="*res://core/combat.gd"
 ScenarioRunner="*res://tools/scenario_runner.gd"

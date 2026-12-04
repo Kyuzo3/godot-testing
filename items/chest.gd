@@ -48,11 +48,22 @@ func _use(_hero: Actor) -> void:
 	var item := catalog.pick(rarity, rng)
 	Log.info("chest", "%s opened: rolled %s (%s), drops %s" % [name, ItemDef.rarity_name(rarity), def.odds_text(),
 		item.display_name if item != null else "nothing"])
-	create_tween().tween_property(lid, ^"rotation_degrees:x", lid_open_degrees, lid_open_time).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if Net.online():
+		_show_open.rpc()
+	else:
+		_show_open()
 	if item == null:
 		return
-	var pickup := pickup_scene.instantiate() as ItemPickup
-	get_parent().add_child(pickup)
 	var from := global_position + Vector3.UP * 1.0
 	var to := global_position - global_basis.z * drop_distance
-	pickup.drop(item, from, to)
+	Net.spawn(pickup_scene.resource_path, get_parent(), Net.unique_name("Pickup_%s" % item.id), Transform3D(Basis(), from), 1,
+		{"item": item.resource_path, "from": from, "to": to})
+
+
+## On every machine: the chest is open and the lid swings.
+@rpc("authority", "call_local", "reliable")
+func _show_open() -> void:
+	opened = true
+	set_deferred(&"collision_layer", 0)
+	set_deferred(&"monitorable", false)
+	create_tween().tween_property(lid, ^"rotation_degrees:x", lid_open_degrees, lid_open_time).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

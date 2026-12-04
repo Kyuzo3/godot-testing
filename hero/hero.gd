@@ -51,7 +51,11 @@ func _ready() -> void:
 	spring_arm.position.x = tuning.shoulder_offset
 	spring_arm.add_excluded_object(get_rid())
 	camera.fov = tuning.field_of_view
-	camera.make_current()
+	if is_local():
+		camera.make_current()
+	else:
+		camera.current = false
+		input_enabled = false
 	for slot: StringName in SLOTS:
 		var ability := get_node_or_null(SLOTS[slot]) as Ability
 		if ability == null:
@@ -60,12 +64,14 @@ func _ready() -> void:
 		ability.user = self
 		skills[slot] = ability
 	_apply_camera()
-	if DisplayServer.get_name() != "headless":
+	if DisplayServer.get_name() != "headless" and is_local():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Run.register_hero(self)
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not is_local():
+		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and input_enabled:
 		var motion := event as InputEventMouseMotion
 		_yaw -= motion.relative.x * Controls.mouse_sensitivity
@@ -78,6 +84,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if not is_local():
+		# A copy of another player's hero: NetSync moves it, net_apply() turns it.
+		return
 	if not alive:
 		velocity.y -= _gravity() * delta
 		move_and_slide()
@@ -95,6 +104,30 @@ func _physics_process(delta: float) -> void:
 	_face(wish, delta)
 	_check_fall()
 	_face_aim_left = maxf(_face_aim_left - delta, 0.0)
+
+
+# --- Network -----------------------------------------------------------------
+
+## True offline, or when this machine is the player of this hero.
+func is_local() -> bool:
+	return not Net.online() or is_multiplayer_authority()
+
+
+## Facing, camera yaw and pitch (radians), sprinting.
+func net_state() -> Array:
+	return [model.rotation.y, deg_to_rad(_yaw), deg_to_rad(_pitch), sprinting]
+
+
+func net_apply(state: Array) -> void:
+	if state.size() < 4:
+		return
+	model.rotation.y = state[0]
+	_yaw = rad_to_deg(state[1])
+	_pitch = rad_to_deg(state[2])
+	_apply_camera()
+	if bool(state[3]) != sprinting:
+		sprinting = state[3]
+		sprint_changed.emit(sprinting)
 
 
 # --- Camera and aim ---------------------------------------------------------
@@ -299,5 +332,8 @@ func _on_death(info: DamageInfo) -> void:
 	for ability: Ability in skills.values():
 		ability.held = false
 	model.rotation.x = deg_to_rad(-80.0)
-	Log.info("hero", "died to %s" % (info.source if info != null else "unknown"))
-	Run.end_run(false, "the hero died")
+	Log.info("hero", "%s died to %s" % [display_name, info.source if info != null else "unknown"])
+	if Run.living_heroes().is_empty():
+		Run.end_run(false, "every hero died" if Run.heroes.size() > 1 else "the hero died")
+	else:
+		Log.info("hero", "%d heroes still alive: the run goes on" % Run.living_heroes().size())

@@ -22,6 +22,8 @@ var target: Actor
 var direction: Vector3 = Vector3.FORWARD
 var _age: float = 0.0
 var _mask: int = Layers.WORLD
+## A copy of another machine's shot, for show. It deals damage only to this machine's own hero.
+var is_copy: bool = false
 
 
 ## Sets it flying. `shooter_team` decides what it can hit.
@@ -35,6 +37,8 @@ func launch(from: Vector3, toward: Vector3, damage: DamageInfo, homing_target: A
 	if not passes_through_world:
 		_mask |= Layers.WORLD
 	_face()
+	if not is_copy and Net.online() and damage.attacker != null and damage.attacker.is_multiplayer_authority():
+		Net.echo_projectile(self, from, toward, damage, homing_target)
 
 
 func _physics_process(delta: float) -> void:
@@ -53,6 +57,11 @@ func _physics_process(delta: float) -> void:
 	var exclude: Array[RID] = []
 	if info != null and is_instance_valid(info.attacker):
 		exclude.append(info.attacker.get_rid())
+	if Net.online() and _mask & Layers.HERO:
+		# A hit on a hero is decided by that hero's machine, with its own copy of this shot.
+		for h in Run.heroes:
+			if is_instance_valid(h) and not h.is_multiplayer_authority():
+				exclude.append(h.get_rid())
 	var query := PhysicsRayQueryParameters3D.create(global_position, next, _mask, exclude)
 	var result := get_world_3d().direct_space_state.intersect_ray(query)
 	if result.is_empty():
@@ -61,7 +70,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var victim := result.collider as Actor
 	info.position = result.position
-	if victim != null:
+	if victim != null and (not is_copy or victim.team == Actor.Team.HERO):
 		Combat.deal(info, victim)
 	hit.emit(victim, result.position)
 	queue_free()

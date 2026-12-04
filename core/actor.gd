@@ -38,6 +38,10 @@ func _enter_tree() -> void:
 		_last_max_health = health
 		stats.changed.connect(_on_stats_changed)
 	add_to_group(&"actors")
+	if get_node_or_null(^"NetSync") == null:
+		var sync := NetSync.new()
+		sync.name = "NetSync"
+		add_child.call_deferred(sync)
 
 
 func max_health() -> float:
@@ -66,12 +70,44 @@ func heal(amount: float, reason: String) -> float:
 	return health - before
 
 
+## Damage this hit would do after armor, without applying it (what an attacker shows for a hit it sent away).
+func predict_damage(info: DamageInfo) -> float:
+	return info.amount * _armor_factor()
+
+
+func _armor_factor() -> float:
+	var armor := stats.value(Stats.ARMOR)
+	return 100.0 / (100.0 + armor) if armor >= 0.0 else 2.0 - 100.0 / (100.0 - armor)
+
+
+## Extras sent to remote copies a few times a second (aim, facing). Floats are angles in radians.
+func net_state() -> Array:
+	return [rotation.y]
+
+
+## Applies net_state() on a remote copy.
+func net_apply(state: Array) -> void:
+	if state.size() >= 1:
+		rotation.y = state[0]
+
+
+## A remote copy hears that this actor died on the machine that owns it.
+func remote_died(info: DamageInfo) -> void:
+	if not alive:
+		return
+	health = 0.0
+	alive = false
+	last_hit = info
+	health_changed.emit(health, max_health())
+	_on_death(info)
+	died.emit(info)
+
+
 ## Called only by Combat.deal. Returns the damage taken after armor.
 func apply_damage(info: DamageInfo) -> float:
 	if not alive:
 		return 0.0
-	var armor := stats.value(Stats.ARMOR)
-	var taken := info.amount * (100.0 / (100.0 + armor) if armor >= 0.0 else 2.0 - 100.0 / (100.0 - armor))
+	var taken := info.amount * _armor_factor()
 	health = maxf(health - taken, 0.0)
 	last_hit = info
 	if info.force != Vector3.ZERO:

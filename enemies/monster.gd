@@ -32,6 +32,8 @@ var _think_left: float = 0.0
 var _repath_left: float = 0.0
 ## Projectiles it fired. When it is removed they are cut loose so a late hit never names a freed attacker.
 var _fired: Array[Projectile] = []
+## Set by net_setup() when the host spawned it: applied in _ready once stats exist.
+var _spawn_data: Dictionary = {}
 
 @onready var model: Node3D = $Model
 @onready var nav: NavigationAgent3D = get_node_or_null(^"NavigationAgent") as NavigationAgent3D
@@ -46,10 +48,16 @@ func _ready() -> void:
 		push_error("[monster] %s has no tuning resource" % name)
 	if not flying and nav == null:
 		push_error("[monster] %s walks but has no NavigationAgent node" % name)
+	if _spawn_data.has("level"):
+		stats.level = int(_spawn_data.level)
+		model.rotation.y = float(_spawn_data.get("yaw", 0.0))
 
 
 func _physics_process(delta: float) -> void:
 	if not alive or tuning == null:
+		return
+	if Net.online() and not is_multiplayer_authority():
+		# The host runs every monster; this copy is moved by NetSync.
 		return
 	_update_target()
 	for a: MonsterAttack in _cooldowns:
@@ -125,8 +133,7 @@ func _attack_move_intent(_a: MonsterAttack, _delta: float) -> Vector3:
 # --- Target and movement ----------------------------------------------------
 
 func _update_target() -> void:
-	var hero := Run.hero
-	var found: Actor = hero if is_instance_valid(hero) and hero.alive else null
+	var found: Actor = Run.nearest_hero(global_position)
 	if not aware:
 		# Looking is a ray cast: spread it over frames instead of every monster every frame.
 		if found == null or (Engine.get_physics_frames() + get_instance_id()) % 10 != 0:
@@ -334,15 +341,23 @@ func hit_area(area: Area3D, a: MonsterAttack) -> int:
 
 ## Deals attack `a` to every enemy within its blast_radius of `point`, with a flash. Returns the number hit.
 func blast(point: Vector3, a: MonsterAttack) -> int:
-	var fx := BLAST_FX.instantiate() as BlastFlash
-	get_tree().current_scene.add_child(fx)
-	fx.play(point, a.blast_radius)
+	if Net.online():
+		_blast_fx.rpc(point, a.blast_radius)
+	else:
+		_blast_fx(point, a.blast_radius)
 	var victims := Targeting.enemies_near(self, point, a.blast_radius)
 	for victim in victims:
 		deal_to(victim, a, point)
 	if victims.is_empty():
 		Log.info("monster", "%s %s blast missed" % [display_name, a.id])
 	return victims.size()
+
+
+@rpc("authority", "call_local", "unreliable")
+func _blast_fx(point: Vector3, radius: float) -> void:
+	var fx := BLAST_FX.instantiate() as BlastFlash
+	get_tree().current_scene.add_child(fx)
+	fx.play(point, radius)
 
 
 ## Fires the attack's projectile scene from `from` toward `toward`. Returns it, or null if the scene is missing.
@@ -379,6 +394,31 @@ func _release_fired() -> void:
 		if is_instance_valid(shot) and shot.info != null:
 			shot.info.attacker = null
 	_fired.clear()
+
+
+# --- Network -----------------------------------------------------------------
+
+## The host spawned it through Net.spawn: rewards, awareness, level and facing.
+func net_setup(data: Dictionary) -> void:
+	_spawn_data = data
+	aware = data.get("aware", true)
+	gold_reward = data.get("gold", gold_reward)
+	xp_reward = data.get("xp", xp_reward)
+
+
+## Facing and attack phase (copies glow while it winds up).
+func net_state() -> Array:
+	return [model.rotation.y, phase]
+
+
+func net_apply(state: Array) -> void:
+	if state.size() < 2:
+		return
+	model.rotation.y = state[0]
+	var p := int(state[1]) as Phase
+	if p != phase:
+		phase = p
+		_set_overlay(telegraph_overlay if phase == Phase.WINDUP else null)
 
 
 # --- Death ------------------------------------------------------------------

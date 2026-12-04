@@ -20,7 +20,8 @@ var placed: Array[Chest] = []
 
 
 func _ready() -> void:
-	rng.randomize()
+	# Seeded from the run online, so every machine places the same chests with the same names.
+	rng = Net.layout_rng(1)
 	spawn_chests()
 
 

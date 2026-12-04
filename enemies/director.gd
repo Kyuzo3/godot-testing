@@ -45,6 +45,12 @@ func _ready() -> void:
 	if tuning == null:
 		push_error("[director] no DirectorTuning set")
 		return
+	if not Net.is_host():
+		# Monsters are the host's: it spawns them on every machine through Net.spawn.
+		enabled = false
+		set_physics_process(false)
+		Log.info("director", "off on this client: the host spawns monsters")
+		return
 	if tuning.cards.is_empty():
 		push_error("[director] no monster cards in the tuning")
 	if tuning.boss_cards.is_empty():
@@ -58,13 +64,14 @@ func _ready() -> void:
 	Run.teleporter_charged.connect(_on_teleporter_charged)
 	Log.info("director", "ready: %d monster cards, %d boss cards, cap %d, %s" % [
 		tuning.cards.size(), tuning.boss_cards.size(), tuning.monster_cap, "spawning on" if enabled else "spawning off"])
+	await Net.wait_for_everyone()
 	await _wait_for_navigation()
 	if enabled:
 		_spawn_stage_start()
 
 
 func _physics_process(delta: float) -> void:
-	if not enabled or not navigation_ready or not Run.running or not _natural_spawning:
+	if not enabled or not navigation_ready or not Run.running or not _natural_spawning or not Net.ready_to_play():
 		return
 	for combat in _combat:
 		combat.tick(delta)
@@ -126,9 +133,10 @@ func alive_monsters() -> int:
 
 # --- Placement --------------------------------------------------------------
 
-## Where continuous spawns gather around: the hero, or this node if there is none.
+## Where continuous spawns gather around: a random living hero, or this node if there is none.
 func spawn_center() -> Vector3:
-	return Run.hero.global_position if is_instance_valid(Run.hero) else global_position
+	var alive := Run.living_heroes()
+	return alive.pick_random().global_position if not alive.is_empty() else global_position
 
 
 ## A point on the navigation mesh between `min_distance` and `max_distance` from `around` (flat distance),
@@ -167,20 +175,17 @@ func _lift(point: Vector3, flying: bool) -> Vector3:
 ## Spawns `card` at `point`, at the current monster level, with rewards from its cost and `reward_multiplier`.
 ## `source` is who paid and `note` the details, for the log. An unaware monster idles until it sees the hero or is hit.
 func spawn(card: SpawnCard, point: Vector3, reward_multiplier: float, source: String, note: String = "", aware: bool = true) -> Monster:
-	var monster := card.scene.instantiate() as Monster
-	if monster == null:
-		push_error("[director] %s does not instance a Monster" % card.scene.resource_path)
-		return null
-	monster.aware = aware
-	add_child(monster)
-	monster.global_position = point
-	monster.stats.level = Run.monster_level()
 	var xp := Run.difficulty * card.cost * reward_multiplier
-	monster.xp_reward = roundi(xp)
-	monster.gold_reward = roundi(xp * tuning.gold_per_xp)
-	if is_instance_valid(Run.hero):
-		var to_hero := Run.hero.global_position - point
-		monster.model.rotation.y = atan2(-to_hero.x, -to_hero.z)
+	var yaw := 0.0
+	var near := Run.nearest_hero(point)
+	if near != null:
+		var to_hero := near.global_position - point
+		yaw = atan2(-to_hero.x, -to_hero.z)
+	var data := {"aware": aware, "level": Run.monster_level(), "xp": roundi(xp), "gold": roundi(xp * tuning.gold_per_xp), "yaw": yaw}
+	var monster := Net.spawn(card.scene.resource_path, self, Net.unique_name(card_name(card).replace(" ", "")), Transform3D(Basis(), point), 1, data) as Monster
+	if monster == null:
+		push_error("[director] %s did not spawn a Monster" % card.scene.resource_path)
+		return null
 	Log.info("director", "spawned %s lvl %d at (%.0f, %.0f, %.0f), %.0f m from the hero, reward %d gold %d xp, %d alive: %s %s" % [
 		monster.display_name, monster.stats.level, point.x, point.y, point.z,
 		point.distance_to(spawn_center()), monster.gold_reward, monster.xp_reward, alive_monsters(), source, note])
@@ -246,12 +251,12 @@ func _spawn_bosses(origin: Vector3) -> void:
 		var boss := spawn(card, point, tuning.boss_reward_multiplier, "boss", "%d/%d" % [i + 1, count])
 		if boss == null:
 			continue
-		boss.is_boss = true
-		if Run.player_count > 1:
-			boss.stats.set_modifier(&"players", Stats.MAX_HEALTH, 0.0, 100.0 * (Run.player_count - 1))
+		_make_boss(boss)
 		bosses.append(boss)
 		boss.died.connect(_on_boss_died.bind(boss))
 		Run.boss_spawned.emit(boss)
+		if Net.online():
+			_boss_announced.rpc(boss.get_path())
 	if bosses.is_empty():
 		push_error("[director] the teleporter event spawned no boss")
 
@@ -263,6 +268,32 @@ func _on_boss_died(_info: DamageInfo, boss: Monster) -> void:
 		_bosses_defeated = true
 		Log.info("director", "all bosses defeated")
 		Run.bosses_defeated.emit()
+		if Net.online():
+			_bosses_defeated_remote.rpc()
+
+
+## Boss health grows with the players (REFERENCE §6), on every machine so health bars agree.
+func _make_boss(boss: Monster) -> void:
+	boss.is_boss = true
+	if Run.player_count > 1:
+		boss.stats.set_modifier(&"players", Stats.MAX_HEALTH, 0.0, 100.0 * (Run.player_count - 1))
+
+
+@rpc("authority", "reliable")
+func _boss_announced(path: NodePath) -> void:
+	var boss := Net.find(path) as Monster
+	if boss == null:
+		push_warning("[director] the host announced a boss that is not here: %s" % path)
+		return
+	_make_boss(boss)
+	Log.info("director", "boss %s announced by the host" % boss.display_name)
+	Run.boss_spawned.emit(boss)
+
+
+@rpc("authority", "reliable")
+func _bosses_defeated_remote() -> void:
+	Log.info("director", "all bosses defeated (on the host)")
+	Run.bosses_defeated.emit()
 
 
 func _on_teleporter_charged() -> void:

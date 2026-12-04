@@ -57,7 +57,7 @@ func _place_teleporter() -> void:
 	var index := teleporter_spot_index
 	var why := "set on the stage"
 	if index < 0 or index >= spots.size():
-		index = randi() % spots.size()
+		index = Net.layout_rng(2).randi() % spots.size()
 		why = "random of %d" % spots.size()
 	var spot := spots[index]
 	teleporter = teleporter_scene.instantiate() as Teleporter

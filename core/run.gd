@@ -24,7 +24,10 @@ signal run_ended(won: bool)
 
 const RULES: RunRules = preload("res://core/run_rules.tres")
 
+## This machine's hero (the one the player controls and the HUD shows).
 var hero: Actor
+## Every hero in the run, local and remote. Monsters pick targets from here.
+var heroes: Array[Actor] = []
 var gold: int = 0
 var xp: float = 0.0
 var level: int = 1
@@ -43,6 +46,8 @@ func start_run() -> void:
 	elapsed = 0.0
 	stages_completed = 0
 	running = true
+	heroes.clear()
+	player_count = Net.player_count()
 	_tier = ""
 	_update_difficulty()
 	Log.info("run", "started: gold %d, difficulty %.2f (%s)" % [gold, difficulty, _tier])
@@ -51,10 +56,36 @@ func start_run() -> void:
 
 
 func register_hero(new_hero: Actor) -> void:
-	hero = new_hero
-	hero.stats.level = level
-	Log.info("run", "hero spawned: %s, %s" % [hero.display_name, hero.stats.describe()])
-	hero_spawned.emit(hero)
+	if not heroes.has(new_hero):
+		heroes.append(new_hero)
+	new_hero.stats.level = level
+	new_hero.tree_exiting.connect(func() -> void: heroes.erase(new_hero))
+	var local := not Net.online() or new_hero.is_multiplayer_authority()
+	Log.info("run", "hero spawned: %s (%s), %s" % [new_hero.display_name, "local" if local else "remote, peer %d" % new_hero.get_multiplayer_authority(), new_hero.stats.describe()])
+	if local:
+		hero = new_hero
+		hero_spawned.emit(new_hero)
+
+
+## Heroes still alive.
+func living_heroes() -> Array[Actor]:
+	var list: Array[Actor] = []
+	for h in heroes:
+		if is_instance_valid(h) and h.alive:
+			list.append(h)
+	return list
+
+
+## The living hero nearest to `pos`, or null.
+func nearest_hero(pos: Vector3) -> Actor:
+	var best: Actor = null
+	var best_d := INF
+	for h in living_heroes():
+		var d := h.global_position.distance_squared_to(pos)
+		if d < best_d:
+			best_d = d
+			best = h
+	return best
 
 
 func _process(delta: float) -> void:
@@ -124,8 +155,10 @@ func add_xp(amount: float, reason: String) -> void:
 		xp -= xp_needed()
 		level += 1
 		Log.info("run", "level up to %d (%s)" % [level, reason])
+		for h in heroes:
+			if is_instance_valid(h):
+				h.stats.level = level
 		if hero != null:
-			hero.stats.level = level
 			Log.info("run", "hero stats now %s" % hero.stats.describe())
 		leveled_up.emit(level)
 	xp_changed.emit(xp, xp_needed(), level)

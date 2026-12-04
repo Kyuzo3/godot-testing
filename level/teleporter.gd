@@ -8,6 +8,8 @@ extends Interactable
 ## Bosses come from the director through Run.boss_spawned and Run.bosses_defeated. If no boss is
 ## reported within boss_grace_seconds of the start, the bosses count as defeated.
 ## Charge time, radius and the gold rate are in teleporter_tuning.tres.
+## Online the host runs it: any living hero in the zone charges it, and each state, the charge and the
+## objective are sent to the other machines. Each player turns their own unspent gold into experience.
 
 signal state_changed(state: State)
 
@@ -44,6 +46,7 @@ var _grace_left: float = 0.0
 var _hero_inside: bool = false
 var _next_milestone: int = 0
 var _pulse_time: float = 0.0
+var _charge_send_left: float = 0.0
 
 @onready var charge_zone: Area3D = $ChargeZone
 @onready var charge_zone_shape: CollisionShape3D = $ChargeZone/ChargeZoneShape
@@ -113,7 +116,7 @@ func _start_event() -> void:
 	Log.info("teleporter", "event started: %.0f s to charge within %.0f m, hero %s the zone, boss grace %.1f s" % [
 		tuning.charge_seconds, tuning.radius, "inside" if _hero_inside else "outside", tuning.boss_grace_seconds])
 	Run.teleporter_event_started.emit(self)
-	Run.set_objective("Charge the teleporter (0%)")
+	_objective("Charge the teleporter (0%)")
 
 
 func _convert_gold() -> void:
@@ -130,11 +133,14 @@ func _convert_gold() -> void:
 func _leave() -> void:
 	_set_state(State.CLEARED, "the hero used it to leave")
 	radius_mesh.visible = false
-	Run.set_objective("Stage cleared")
+	_objective("Stage cleared")
 	Run.stage_cleared.emit()
 
 
 func _physics_process(delta: float) -> void:
+	if not Net.is_host():
+		_tick_look(delta)
+		return
 	if state == State.CHARGING or state == State.CHARGED:
 		_tick_boss_grace(delta)
 	if state == State.CHARGING:
@@ -148,16 +154,21 @@ func _tick_charge(delta: float) -> void:
 		_hero_inside = inside
 		if inside:
 			Log.info("teleporter", "hero entered the zone: charging resumes at %d%%" % _percent())
-			Run.set_objective("Charge the teleporter (%d%%)" % _percent())
+			_objective("Charge the teleporter (%d%%)" % _percent())
 		else:
 			Log.info("teleporter", "hero left the zone: charging paused at %d%%" % _percent())
-			Run.set_objective("Return to the teleporter (%d%%)" % _percent())
+			_objective("Return to the teleporter (%d%%)" % _percent())
 	if not inside:
 		return
 	charge = minf(charge + delta / maxf(tuning.charge_seconds, 0.01), 1.0)
+	if Net.online():
+		_charge_send_left -= delta
+		if _charge_send_left <= 0.0 or charge >= 1.0:
+			_charge_send_left = 0.25
+			_sync_charge.rpc(charge)
 	while _next_milestone < tuning.milestones.size() and _percent() >= tuning.milestones[_next_milestone]:
 		Log.info("teleporter", "charge reached %d%%" % tuning.milestones[_next_milestone])
-		Run.set_objective("Charge the teleporter (%d%%)" % tuning.milestones[_next_milestone])
+		_objective("Charge the teleporter (%d%%)" % tuning.milestones[_next_milestone])
 		_next_milestone += 1
 	if charge >= 1.0:
 		_set_state(State.CHARGED, "charge reached 100%")
@@ -180,11 +191,11 @@ func _update_charged_objective() -> void:
 	if bosses_defeated:
 		Log.info("teleporter", "ready to leave: charged and the bosses are dead, prompt \"Leave\"")
 		prompt = "Leave"
-		Run.set_objective("Enter the teleporter")
+		_objective("Enter the teleporter")
 	else:
 		Log.info("teleporter", "charged, waiting for the bosses to die (%d alive)" % bosses.size())
 		prompt = PROMPTS[State.CHARGED]
-		Run.set_objective("Defeat the boss")
+		_objective("Defeat the boss")
 
 
 func _on_boss_spawned(boss: Actor) -> void:
@@ -214,8 +225,10 @@ func _on_bosses_defeated() -> void:
 
 
 func _hero_in_zone() -> bool:
-	var hero := Run.hero
-	return hero != null and is_instance_valid(hero) and hero.alive and charge_zone.overlaps_body(hero)
+	for hero in Run.living_heroes():
+		if charge_zone.overlaps_body(hero):
+			return true
+	return false
 
 
 func _percent() -> int:
@@ -227,6 +240,46 @@ func _set_state(new_state: State, reason: String) -> void:
 	prompt = PROMPTS[new_state]
 	Log.info("teleporter", "%s: %s (%s), prompt \"%s\"" % [name, State.keys()[new_state], reason, prompt])
 	state_changed.emit(new_state)
+	if Net.online() and multiplayer.is_server() and is_node_ready():
+		_sync_state.rpc(new_state, reason, prompt)
+
+
+## On the other machines: the host changed state.
+@rpc("authority", "reliable")
+func _sync_state(new_state: State, reason: String, new_prompt: String) -> void:
+	var old := state
+	state = new_state
+	prompt = new_prompt
+	Log.info("teleporter", "%s: %s on the host (%s), prompt \"%s\"" % [name, State.keys()[new_state], reason, prompt])
+	radius_mesh.visible = state == State.CHARGING or state == State.CHARGED
+	state_changed.emit(new_state)
+	if new_state == State.CHARGING and old == State.IDLE:
+		charge = 0.0
+		_convert_gold()
+		Run.teleporter_event_started.emit(self)
+	elif new_state == State.CHARGED:
+		charge = 1.0
+		Run.teleporter_charged.emit()
+	elif new_state == State.CLEARED:
+		Run.stage_cleared.emit()
+
+
+@rpc("authority", "unreliable_ordered")
+func _sync_charge(value: float) -> void:
+	charge = value
+
+
+## Sets the objective here and, on the host, for everyone.
+func _objective(text: String) -> void:
+	Run.set_objective(text)
+	if Net.online() and multiplayer.is_server():
+		_sync_objective.rpc(text, prompt)
+
+
+@rpc("authority", "reliable")
+func _sync_objective(text: String, new_prompt: String) -> void:
+	prompt = new_prompt
+	Run.set_objective(text)
 
 
 func _tick_look(delta: float) -> void:
