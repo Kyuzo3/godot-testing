@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://level/prop.gd" id="1"]
+[ext_resource type="Material" path="res://level/pieces/materials/cloth.tres" id="2"]
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(0.65, 0.22, 0.45)
+
+[sub_resource type="BoxMesh" id="mesh"]
+material = ExtResource("2")
+size = Vector3(0.65, 0.22, 0.45)
+
+[node name="Suitcase" type="RigidBody3D"]
+mass = 2.0
+script = ExtResource("1")
+display_name = "Suitcase"
+
+[node name="BodyShape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.11, 0)
+shape = SubResource("shape")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.11, 0)
+mesh = SubResource("mesh")

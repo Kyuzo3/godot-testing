@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://level/pieces/materials/dark_wood.tres" id="dark_wood"]
+[ext_resource type="Material" path="res://level/pieces/materials/linen.tres" id="linen"]
+[ext_resource type="Material" path="res://level/pieces/materials/cloth.tres" id="cloth"]
+[ext_resource type="Material" path="res://level/pieces/materials/metal.tres" id="metal"]
+
+[sub_resource type="BoxShape3D" id="Body_s"]
+size = Vector3(2.1,0.45,1.5)
+
+[sub_resource type="BoxMesh" id="Body_m"]
+material = ExtResource("dark_wood")
+size = Vector3(2.1,0.45,1.5)
+
+[sub_resource type="BoxShape3D" id="Mattress_s"]
+size = Vector3(2.0,0.2,1.4)
+
+[sub_resource type="BoxMesh" id="Mattress_m"]
+material = ExtResource("linen")
+size = Vector3(2.0,0.2,1.4)
+
+[sub_resource type="BoxShape3D" id="Headboard_s"]
+size = Vector3(0.1,1.1,1.5)
+
+[sub_resource type="BoxMesh" id="Headboard_m"]
+material = ExtResource("dark_wood")
+size = Vector3(0.1,1.1,1.5)
+
+[node name="Bed" type="StaticBody3D"]
+
+[node name="BodyShape" type="CollisionShape3D" parent="."]
+position = Vector3(0,0.225,0)
+shape = SubResource("Body_s")
+
+[node name="BodyMesh" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.225,0)
+mesh = SubResource("Body_m")
+
+[node name="MattressShape" type="CollisionShape3D" parent="."]
+position = Vector3(0,0.55,0)
+shape = SubResource("Mattress_s")
+
+[node name="MattressMesh" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.55,0)
+mesh = SubResource("Mattress_m")
+
+[node name="HeadboardShape" type="CollisionShape3D" parent="."]
+position = Vector3(-1.0,0.55,0)
+shape = SubResource("Headboard_s")
+
+[node name="HeadboardMesh" type="MeshInstance3D" parent="."]
+position = Vector3(-1.0,0.55,0)
+mesh = SubResource("Headboard_m")

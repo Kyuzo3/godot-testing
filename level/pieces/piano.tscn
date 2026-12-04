@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://level/pieces/materials/dark_wood.tres" id="dark_wood"]
+[ext_resource type="Material" path="res://level/pieces/materials/linen.tres" id="linen"]
+[ext_resource type="Material" path="res://level/pieces/materials/cloth.tres" id="cloth"]
+[ext_resource type="Material" path="res://level/pieces/materials/metal.tres" id="metal"]
+
+[sub_resource type="BoxShape3D" id="Body_s"]
+size = Vector3(1.6,1.25,0.65)
+
+[sub_resource type="BoxMesh" id="Body_m"]
+material = ExtResource("dark_wood")
+size = Vector3(1.6,1.25,0.65)
+
+[sub_resource type="BoxShape3D" id="Keys_s"]
+size = Vector3(1.4,0.08,0.25)
+
+[sub_resource type="BoxMesh" id="Keys_m"]
+material = ExtResource("linen")
+size = Vector3(1.4,0.08,0.25)
+
+[node name="Piano" type="StaticBody3D"]
+
+[node name="BodyShape" type="CollisionShape3D" parent="."]
+position = Vector3(0,0.625,0)
+shape = SubResource("Body_s")
+
+[node name="BodyMesh" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.625,0)
+mesh = SubResource("Body_m")
+
+[node name="KeysShape" type="CollisionShape3D" parent="."]
+position = Vector3(0,0.72,0.42)
+shape = SubResource("Keys_s")
+
+[node name="KeysMesh" type="MeshInstance3D" parent="."]
+position = Vector3(0,0.72,0.42)
+mesh = SubResource("Keys_m")

@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "linen"
+albedo_color = Color(0.7, 0.68, 0.62, 1)
+roughness = 1.0
+

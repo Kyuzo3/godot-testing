@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://level/pieces/shelf.gd" id="1"]
+[ext_resource type="Material" path="res://level/pieces/materials/light_wood.tres" id="2"]
+
+[sub_resource type="BoxShape3D" id="plank_shape"]
+resource_local_to_scene = true
+size = Vector3(0.04, 0.04, 0.04)
+
+[sub_resource type="BoxMesh" id="plank_mesh"]
+resource_local_to_scene = true
+size = Vector3(0.04, 0.04, 0.04)
+
+[node name="Shelf" type="StaticBody3D"]
+script = ExtResource("1")
+material = ExtResource("2")
+
+[node name="BackShape" type="CollisionShape3D" parent="."]
+shape = SubResource("plank_shape")
+
+[node name="BackMesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("plank_mesh")
+
+[node name="SideLShape" type="CollisionShape3D" parent="."]
+shape = SubResource("plank_shape")
+
+[node name="SideLMesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("plank_mesh")
+
+[node name="SideRShape" type="CollisionShape3D" parent="."]
+shape = SubResource("plank_shape")
+
+[node name="SideRMesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("plank_mesh")
+
+[node name="Board0Shape" type="CollisionShape3D" parent="."]
+shape = SubResource("plank_shape")
+
+[node name="Board0Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("plank_mesh")
+
+[node name="Board1Shape" type="CollisionShape3D" parent="."]
+shape = SubResource("plank_shape")
+
+[node name="Board1Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("plank_mesh")
+
+[node name="Board2Shape" type="CollisionShape3D" parent="."]
+shape = SubResource("plank_shape")
+
+[node name="Board2Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("plank_mesh")
+
+[node name="Board3Shape" type="CollisionShape3D" parent="."]
+shape = SubResource("plank_shape")
+
+[node name="Board3Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("plank_mesh")

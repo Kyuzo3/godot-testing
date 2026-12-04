@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://level/pieces/stairs.gd" id="1"]
+[ext_resource type="Material" path="res://level/pieces/materials/carpet.tres" id="2"]
+
+[sub_resource type="BoxShape3D" id="ramp"]
+resource_local_to_scene = true
+size = Vector3(2, 0.2, 9.34)
+
+[node name="Stairs" type="StaticBody3D"]
+script = ExtResource("1")
+material = ExtResource("2")
+
+[node name="BodyShape" type="CollisionShape3D" parent="."]
+shape = SubResource("ramp")

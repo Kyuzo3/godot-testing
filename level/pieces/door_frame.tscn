@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://level/pieces/door_frame.gd" id="1"]
+[ext_resource type="PackedScene" path="res://level/pieces/wall.tscn" id="2"]
+
+[node name="DoorFrame" type="Node3D"]
+script = ExtResource("1")
+
+[node name="LeftWall" parent="." instance=ExtResource("2")]
+
+[node name="RightWall" parent="." instance=ExtResource("2")]
+
+[node name="Lintel" parent="." instance=ExtResource("2")]

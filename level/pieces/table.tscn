@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://level/pieces/table.gd" id="1"]
+[ext_resource type="Material" path="res://level/pieces/materials/dark_wood.tres" id="2"]
+
+[sub_resource type="BoxShape3D" id="top_shape"]
+resource_local_to_scene = true
+size = Vector3(1.6, 0.06, 0.9)
+
+[sub_resource type="BoxMesh" id="top_mesh"]
+resource_local_to_scene = true
+size = Vector3(1.6, 0.06, 0.9)
+
+[sub_resource type="BoxShape3D" id="leg_shape"]
+resource_local_to_scene = true
+size = Vector3(0.08, 0.74, 0.08)
+
+[sub_resource type="BoxMesh" id="leg_mesh"]
+resource_local_to_scene = true
+size = Vector3(0.08, 0.74, 0.08)
+
+[node name="Table" type="StaticBody3D"]
+script = ExtResource("1")
+material = ExtResource("2")
+
+[node name="BodyShape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.77, 0)
+shape = SubResource("top_shape")
+
+[node name="TopMesh" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.77, 0)
+mesh = SubResource("top_mesh")
+
+[node name="LegShapeA" type="CollisionShape3D" parent="."]
+position = Vector3(-0.72, 0.37, -0.37)
+shape = SubResource("leg_shape")
+
+[node name="LegMeshA" type="MeshInstance3D" parent="."]
+position = Vector3(-0.72, 0.37, -0.37)
+mesh = SubResource("leg_mesh")
+
+[node name="LegShapeB" type="CollisionShape3D" parent="."]
+position = Vector3(0.72, 0.37, -0.37)
+shape = SubResource("leg_shape")
+
+[node name="LegMeshB" type="MeshInstance3D" parent="."]
+position = Vector3(0.72, 0.37, -0.37)
+mesh = SubResource("leg_mesh")
+
+[node name="LegShapeC" type="CollisionShape3D" parent="."]
+position = Vector3(-0.72, 0.37, 0.37)
+shape = SubResource("leg_shape")
+
+[node name="LegMeshC" type="MeshInstance3D" parent="."]
+position = Vector3(-0.72, 0.37, 0.37)
+mesh = SubResource("leg_mesh")
+
+[node name="LegShapeD" type="CollisionShape3D" parent="."]
+position = Vector3(0.72, 0.37, 0.37)
+shape = SubResource("leg_shape")
+
+[node name="LegMeshD" type="MeshInstance3D" parent="."]
+position = Vector3(0.72, 0.37, 0.37)
+mesh = SubResource("leg_mesh")
