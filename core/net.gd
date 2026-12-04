@@ -9,7 +9,7 @@ extends Node
 ## - Offline (no session) every call works locally, so single player is unchanged.
 ##
 ## Command line (tests, quick starts): -- --net=host | --net=join:127.0.0.1 [--hero=ranger|engineer]
-##   [--players=N: the host starts the game once N players are in] [--name=Name]
+##   [--players=N: the host starts the game once N players are in] [--name=Name] [--bind=127.0.0.1]
 
 signal players_changed
 signal session_failed(reason: String)
@@ -36,6 +36,8 @@ var local_hero: String = "ranger"
 var in_game: bool = false
 ## Host only: start the game by itself once this many players are in (0 = wait for start_game()).
 var auto_start_players: int = 0
+## Host only: the address to listen on (empty = every network card). Local tests use 127.0.0.1.
+var bind_address: String = ""
 ## Seed every machine uses for the stage layout (chests, teleporter spot), so they match. 0 offline.
 var run_seed: int = 0
 ## True once every player has the stage loaded (always true offline: see ready_to_play()).
@@ -86,6 +88,8 @@ func peer_label(peer: int) -> String:
 
 func host(port: int = DEFAULT_PORT) -> bool:
 	var peer := ENetMultiplayerPeer.new()
+	if not bind_address.is_empty():
+		peer.set_bind_ip(bind_address)
 	var err := peer.create_server(port, max_players - 1)
 	if err != OK:
 		_fail("could not host on port %d: %s" % [port, error_string(err)])
@@ -337,6 +341,8 @@ func _echo_projectile(scene_path: String, from: Vector3, toward: Vector3, speed:
 	info.proc_coefficient = proc
 	info.crit = crit
 	shot.is_copy = true
+	# The attacker's copy may go first (a monster dies): the shot must not name a freed node.
+	info.attacker.tree_exiting.connect(func() -> void: info.attacker = null, CONNECT_ONE_SHOT)
 	shot.speed = speed
 	shot.lifetime = lifetime
 	main.add_child(shot)
@@ -346,6 +352,34 @@ func _echo_projectile(scene_path: String, from: Vector3, toward: Vector3, speed:
 ## The node at `path` here, or null (it may be gone already).
 func find(path: NodePath) -> Node:
 	return get_node_or_null(path) if not path.is_empty() else null
+
+
+# --- Copies for show --------------------------------------------------------------------------
+
+## Shows a scene on every other machine, for show only (a skill's zone, a boss's shard, a tracer).
+## The copy gets `is_copy = true` if it has that property, before it enters the tree; then it is put at
+## `xform` under the current scene and `setup` is called on it with `args` (no Nodes: send paths).
+## A copy never deals damage, except a monster's attack to this machine's own hero (Projectile rule).
+func show_copy(scene_path: String, xform: Transform3D, setup: StringName = &"", args: Array = []) -> void:
+	if online():
+		_show_copy.rpc(scene_path, xform, setup, args)
+
+
+@rpc("any_peer", "reliable")
+func _show_copy(scene_path: String, xform: Transform3D, setup: StringName, args: Array) -> void:
+	var scene := load(scene_path) as PackedScene
+	var main := get_tree().current_scene
+	if scene == null or main == null:
+		push_warning("[net] cannot show a copy of %s" % scene_path)
+		return
+	var node := scene.instantiate()
+	if &"is_copy" in node:
+		node.set(&"is_copy", true)
+	main.add_child(node)
+	if node is Node3D:
+		(node as Node3D).global_transform = xform
+	if setup != &"" and node.has_method(setup):
+		node.callv(setup, args)
 
 
 # --- Command line -------------------------------------------------------------------------------
@@ -361,6 +395,8 @@ func _read_command_line() -> void:
 			auto_start_players = int(arg.trim_prefix("--players="))
 		elif arg.begins_with("--name="):
 			local_name = arg.trim_prefix("--name=")
+		elif arg.begins_with("--bind="):
+			bind_address = arg.trim_prefix("--bind=")
 	if net_arg.is_empty():
 		return
 	if local_name == "Player":

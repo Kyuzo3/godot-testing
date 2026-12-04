@@ -16,7 +16,7 @@ var hero: Hero
 func _enter_tree() -> void:
 	# Before any child is ready, so the heroes register with a fresh run.
 	Run.start_run()
-	if Net.online():
+	if _per_player():
 		var placeholder := get_node_or_null(^"Hero")
 		if placeholder != null:
 			remove_child(placeholder)
@@ -25,7 +25,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	var spawn := stage.hero_spawn()
-	if Net.online():
+	if _per_player():
 		_spawn_heroes(spawn)
 	else:
 		hero = $Hero as Hero
@@ -34,6 +34,11 @@ func _ready() -> void:
 	Run.set_objective("Find the teleporter")
 	Net.report_loaded()
 	Log.info("main", "stage %s started, %d hero(es) at (%.0f, %.0f, %.0f)" % [stage.name, Run.heroes.size(), spawn.origin.x, spawn.origin.y, spawn.origin.z])
+
+
+## Online, or offline after the lobby (the hero picked there). Scenarios keep the scene's Hero.
+func _per_player() -> bool:
+	return Net.online() or not Net.players.is_empty()
 
 
 func _spawn_heroes(spawn: Transform3D) -> void:

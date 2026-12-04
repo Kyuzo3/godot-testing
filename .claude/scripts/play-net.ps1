@@ -21,7 +21,7 @@ $common = @('--headless', '--path', "`"$ProjectPath`"", '--quit-after', $frames)
 $userArgs = @()
 if ($Scenario) { $userArgs += "--scenario=$Scenario" }
 
-$hostArgs = $common + @('--log-file', "`"$hostLog`"", '--', '--net=host', '--players=2', "--hero=$HostHero", '--name=Host') + $userArgs
+$hostArgs = $common + @('--log-file', "`"$hostLog`"", '--', '--net=host', '--bind=127.0.0.1', '--players=2', "--hero=$HostHero", '--name=Host') + $userArgs
 $clientArgs = $common + @('--log-file', "`"$clientLog`"", '--', "--net=join:127.0.0.1", "--hero=$ClientHero", '--name=Client') + $userArgs
 
 $hostProc = Start-Process -FilePath $godot -ArgumentList $hostArgs -WindowStyle Hidden -PassThru

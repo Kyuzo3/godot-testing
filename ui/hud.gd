@@ -105,8 +105,16 @@ func _process(_delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if run_end.visible and _is_restart(event):
-		Log.info("hud", "restart pressed on the run-end screen: reloading the scene")
 		get_viewport().set_input_as_handled()
+		if Net.online():
+			if multiplayer.is_server():
+				Log.info("hud", "restart pressed on the run-end screen: the host starts a new run for everyone")
+				Net.start_game()
+			else:
+				Log.info("hud", "restart pressed on a client: only the host can start a new run")
+				run_end_hint.text = "Waiting for the host to start a new run"
+			return
+		Log.info("hud", "restart pressed on the run-end screen: reloading the scene")
 		get_tree().reload_current_scene()
 
 

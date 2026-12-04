@@ -240,7 +240,7 @@ func _set_state(new_state: State, reason: String) -> void:
 	prompt = PROMPTS[new_state]
 	Log.info("teleporter", "%s: %s (%s), prompt \"%s\"" % [name, State.keys()[new_state], reason, prompt])
 	state_changed.emit(new_state)
-	if Net.online() and multiplayer.is_server() and is_node_ready():
+	if Net.online() and multiplayer.is_server() and Net.everyone_in:
 		_sync_state.rpc(new_state, reason, prompt)
 
 
