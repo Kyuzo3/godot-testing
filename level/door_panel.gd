@@ -13,6 +13,8 @@ signal closed
 @export_range(0.0, 5000.0, 10.0) var push_gain: float = 500.0
 ## Hinge angle in degrees past which the door counts as open (for the log and `opened`).
 @export_range(1.0, 90.0, 1.0) var open_angle: float = 20.0
+## Width of the leaf in metres: a sudden change of spin times this is the knock at its edge.
+@export_range(0.3, 3.0, 0.01) var leaf_width: float = 1.42
 ## Hinge angle below which an open door counts as closed again.
 @export_range(0.0, 45.0, 1.0) var closed_angle: float = 5.0
 
@@ -22,6 +24,7 @@ var is_open: bool = false
 var _rest_x: Vector3
 var _pushers: Dictionary = {}
 var _last_pusher: Node = null
+var _last_spin: float = 0.0
 
 
 func _ready() -> void:
@@ -44,6 +47,7 @@ func angle() -> float:
 func _physics_process(_delta: float) -> void:
 	_push_from_walkers()
 	_track_open()
+	_slam_noise()
 
 
 func _push_from_walkers() -> void:
@@ -100,3 +104,14 @@ func _apply_hold(state: PhysicsDirectBodyState3D, dt: float) -> void:
 
 func _door_name() -> String:
 	return get_parent().name if get_parent() != null else name
+
+
+## The leaf hangs on its hinge and seldom touches anything, so Grabbable's contact knocks miss it.
+## A sudden stop or kick of its swing (slamming into the hinge stop, a thrown item, a hard shove)
+## is the knock instead.
+func _slam_noise() -> void:
+	var spin := angular_velocity.y
+	var change := absf(spin - _last_spin) * leaf_width
+	_last_spin = spin
+	if change >= noise_min_speed:
+		knock_noise(change, "its frame" if absf(angle()) > 85.0 else "something")

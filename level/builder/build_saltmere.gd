@@ -300,19 +300,16 @@ func _lobby() -> void:
 	var desk := _piece("counter", room, "ReceptionDesk", Vector3(3, 0.55, 7), 0.0, {"size": Vector3(4, 1.1, 0.7)})
 	_spot(TINY, desk.position + Vector3(-1.2, 0.55, 0), "ReceptionDesk")
 	_spot(SMALL, desk.position + Vector3(0, 0.55, 0), "ReceptionDesk")
-	_spot(TINY, desk.position + Vector3(1.3, 0.55, 0), "ReceptionDesk")
 	var keys := _piece("shelf", room, "KeyShelf", Vector3(3, 0, 4.6)) as Shelf
-	_shelf_spots(keys, [[TINY, -0.4, 1], [SMALL, 0.4, 2]], "KeyShelf")
+	_shelf_spots(keys, [[SMALL, 0.4, 2]], "KeyShelf")
 	_piece("sofa", room, "SofaWest", Vector3(-6.6, 0, 13), 90.0)
 	_piece("sofa", room, "SofaEast", Vector3(-1.4, 0, 13), -90.0)
 	_piece("table", room, "CoffeeTable", Vector3(-4, 0, 13), 0.0, {"size": Vector3(0.8, 0.45, 1.4)})
 	_spot(TINY, Vector3(-4, 0.45, 12.6), "CoffeeTable")
-	_spot(SMALL, Vector3(-4, 0.45, 13.4), "CoffeeTable")
 	_piece("table", room, "EntranceTable", Vector3(8.6, 0, 18.4), 0.0, {"size": Vector3(0.7, 0.8, 0.7)})
 	_spot(TINY, Vector3(8.6, 0.8, 18.4), "EntranceTable")
 	_piece("table", room, "MezzanineTable", Vector3(-9.4, UPPER_Y, 3.2), 0.0, {"size": Vector3(0.8, 0.8, 0.6)})
 	_spot(TINY, Vector3(-9.4, UPPER_Y + 0.8, 3.2), "MezzanineTable")
-	_spot(MEDIUM, Vector3(8, 0, 11), "LobbyFloor")
 	_prop("suitcase", Vector3(6, 0, 16), 15.0, "Suitcase")
 	_prop("suitcase", Vector3(6.9, 0, 16.7), -30.0, "Suitcase")
 	_prop("suitcase", Vector3(-8, 0, 8), 80.0, "Suitcase")
@@ -333,13 +330,12 @@ func _dining() -> void:
 	_piece("table", room, "BanquetTableSouth", Vector3(-17, 0, 9.5), 0.0, {"size": Vector3(4, 1.15, 1.2)})
 	_spot(TINY, Vector3(-18.5, 1.15, 9.5), "BanquetSouth")
 	_spot(SMALL, Vector3(-17, 1.15, 9.5), "BanquetSouth")
-	_spot(TINY, Vector3(-15.5, 1.15, 9.5), "BanquetSouth")
 	_piece("table", room, "BanquetTableNorth", Vector3(-17, 0, 15), 0.0, {"size": Vector3(4, 1.15, 1.2)})
 	_spot(TINY, Vector3(-18.5, 1.15, 15), "BanquetNorth")
 	_spot(MEDIUM, Vector3(-16.8, 1.15, 15), "BanquetNorth")
 	_spot(SMALL, Vector3(-15.4, 1.15, 15.2), "BanquetNorth")
 	var board := _piece("shelf", room, "Sideboard", Vector3(-23.5, 0, 12), 90.0, {"size": Vector3(2.4, 1.9, 0.45)}) as Shelf
-	_shelf_spots(board, [[TINY, -0.6, 1], [SMALL, 0.6, 1], [TINY, 0.0, 2]], "Sideboard")
+	_shelf_spots(board, [[TINY, -0.6, 1], [SMALL, 0.6, 1]], "Sideboard")
 	_spot(MEDIUM, Vector3(-22.5, 0, 18.5), "DiningFloor")
 	_prop("chair", Vector3(-18, 0, 8.3), 0.0, "DiningChair")
 	_prop("chair", Vector3(-16, 0, 8.3), 0.0, "DiningChair")
@@ -362,7 +358,6 @@ func _kitchen() -> void:
 	var counter := _piece("counter", room, "CounterNorth", Vector3(-16, 0.475, -11.5), 0.0, {"size": Vector3(4.5, 0.95, 0.7), "material": mats["metal"]})
 	_spot(TINY, counter.position + Vector3(-1.5, 0.475, 0), "CounterNorth")
 	_spot(SMALL, counter.position + Vector3(0.3, 0.475, 0), "CounterNorth")
-	_spot(TINY, counter.position + Vector3(1.8, 0.475, 0), "CounterNorth")
 	_piece("stove", room, "Stove", Vector3(-12, 0, -11.45))
 	var side := _piece("counter", room, "CounterWest", Vector3(-23.5, 0.475, -3), 0.0, {"size": Vector3(0.7, 0.95, 5), "material": mats["metal"]})
 	_spot(TINY, side.position + Vector3(0, 0.475, -1.5), "CounterWest")
@@ -371,8 +366,7 @@ func _kitchen() -> void:
 	_spot(TINY, Vector3(-17.8, 0.9, -4), "PrepTable")
 	_spot(SMALL, Vector3(-16.2, 0.9, -4), "PrepTable")
 	var pantry := _piece("shelf", room, "PantryShelf", Vector3(-22, 0, -11.6), 0.0, {"size": Vector3(3.0, 1.9, 0.45)}) as Shelf
-	_shelf_spots(pantry, [[TINY, -1.0, 1], [SMALL, 1.0, 1], [TINY, 0.0, 2], [SMALL, -0.8, 3]], "PantryShelf")
-	_spot(MEDIUM, Vector3(-12, 0, 2.5), "KitchenFloor")
+	_shelf_spots(pantry, [[TINY, -1.0, 1], [SMALL, 1.0, 1]], "PantryShelf")
 	_prop("bucket", Vector3(-21, 0, 1), 0.0, "Bucket")
 	_prop("crate_prop", Vector3(-11.3, 0, -8.5), 90.0, "Crate")
 	_lamp(Vector3(-17, 3.1, -4), "KitchenTube", COLD, 1.1, 9.0, true)
@@ -402,12 +396,11 @@ func _laundry() -> void:
 	var m1 := _piece("stove", room, "WashingMachine", Vector3(-8, 0, -13.45), 0.0)
 	var m2 := _piece("stove", room, "WashingMachine", Vector3(-5.8, 0, -13.45), 0.0)
 	_spot(TINY, m1.position + Vector3(0, 0.95, 0), "WashingMachine")
-	_spot(SMALL, m2.position + Vector3(0, 0.95, 0), "WashingMachine")
 	_piece("table", room, "FoldingTable", Vector3(-5, 0, -9), 0.0, {"size": Vector3(2.0, 0.9, 1.0), "material": mats["light_wood"]})
 	_spot(SMALL, Vector3(-5.5, 0.9, -9), "FoldingTable")
 	_spot(TINY, Vector3(-4.4, 0.9, -9), "FoldingTable")
 	var linen := _piece("shelf", room, "LinenShelf", Vector3(-0.4, 0, -9.5), -90.0, {"size": Vector3(2.4, 1.9, 0.45)}) as Shelf
-	_shelf_spots(linen, [[TINY, -0.6, 1], [SMALL, 0.6, 2]], "LinenShelf")
+	_shelf_spots(linen, [[TINY, -0.6, 1]], "LinenShelf")
 	_spot(MEDIUM, Vector3(-8.5, 0, -6), "LaundryFloor")
 	_prop("bucket", Vector3(-2, 0, -12.5), 0.0, "Bucket")
 	_prop("crate_prop", Vector3(-9, 0, -11), 0.0, "Crate")
@@ -427,7 +420,7 @@ func _office() -> void:
 	_spot(TINY, Vector3(2.5, 0.78, -8), "Desk")
 	_spot(SMALL, Vector3(3.5, 0.78, -8), "Desk")
 	var files := _piece("shelf", room, "FileShelf", Vector3(0.4, 0, -9.5), 90.0, {"size": Vector3(2.4, 1.9, 0.45)}) as Shelf
-	_shelf_spots(files, [[TINY, -0.6, 1], [TINY, 0.6, 2], [SMALL, 0.0, 3]], "FileShelf")
+	_shelf_spots(files, [[TINY, -0.6, 1], [SMALL, 0.0, 3]], "FileShelf")
 	var closet := _piece("shelf", room, "ClosetShelf", Vector3(8, 0, -13.6), 0.0, {"size": Vector3(3.0, 1.9, 0.4)}) as Shelf
 	_shelf_spots(closet, [[TINY, -0.8, 1], [SMALL, 0.8, 2]], "ClosetShelf")
 	_prop("chair", Vector3(3, 0, -7.2), 180.0, "OfficeChair")
@@ -445,12 +438,10 @@ func _ballroom() -> void:
 	_spot(MEDIUM, Vector3(17.5, 0.5, -14.5), "Stage")
 	_piece("piano", room, "Piano", Vector3(24, 0, 7.4), 180.0)
 	_spot(TINY, Vector3(23.5, 1.25, 7.4), "Piano")
-	_spot(SMALL, Vector3(24.5, 1.25, 7.4), "Piano")
 	for t in [[Vector3(14, 0, 4), TINY], [Vector3(14, 0, -12), SMALL], [Vector3(24, 0, -12), TINY], [Vector3(24, 0, -1), SMALL]]:
 		_piece("table", room, "RoundTable", t[0], 0.0, {"size": Vector3(1.2, 0.8, 1.2), "material": mats["dark_wood"]})
 		_spot(t[1], t[0] + Vector3(0.2, 0.8, 0), "RoundTable")
 	_spot(MEDIUM, Vector3(26.5, 0, 6.3), "BallroomFloor")
-	_spot(MEDIUM, Vector3(11.5, 0, -14.5), "BallroomFloor")
 	_prop("chair", Vector3(13, 0, 4), 90.0, "BallroomChair")
 	_prop("chair", Vector3(15, 0, 4.6), -100.0, "BallroomChair")
 	_prop("chair", Vector3(25.1, 0, -12), -90.0, "BallroomChair")
@@ -482,14 +473,12 @@ func _upstairs() -> void:
 	_piece("wardrobe", room, "Wardrobe", Vector3(-5, y, -13.6))
 	var ws := _piece("shelf", room, "WalkInShelf", Vector3(-8.5, y, -13.6), 0.0, {"size": Vector3(2.6, 1.9, 0.4)}) as Shelf
 	_shelf_spots(ws, [[TINY, -0.6, 1], [SMALL, 0.6, 2]], "WalkInShelf")
-	_spot(MEDIUM, Vector3(-4, y, -6.5), "GuestRoom1Floor")
 	_prop("suitcase", Vector3(-3.5, y, -11), 10.0, "Suitcase")
 	# Guest room 2
 	_piece("bed", room, "Bed", Vector3(8.75, y, -13), 180.0)
 	_spot(SMALL, Vector3(8.75, y + 0.65, -13), "Bed2")
 	_piece("table", room, "WritingDesk", Vector3(2, y, -13.4), 0.0, {"size": Vector3(1.2, 0.78, 0.6)})
 	_spot(TINY, Vector3(1.6, y + 0.78, -13.4), "WritingDesk")
-	_spot(SMALL, Vector3(2.4, y + 0.78, -13.4), "WritingDesk")
 	_piece("wardrobe", room, "Wardrobe", Vector3(5, y, -13.6))
 	_piece("sofa", room, "Sofa", Vector3(8.6, y, -7), -90.0)
 	_prop("chair", Vector3(2, y, -12.5), 180.0, "DeskChair")
@@ -575,4 +564,6 @@ func _navigation_mesh() -> NavigationMesh:
 	nm.agent_height = 1.75
 	nm.agent_max_climb = 0.25
 	nm.agent_max_slope = 40.0
+	# Drops walkable islands under ~4 m² (tabletops, beds), so closest-point queries snap to floors.
+	nm.region_min_size = 8.0
 	return nm

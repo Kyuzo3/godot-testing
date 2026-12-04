@@ -50,6 +50,16 @@ func run() -> void:
 	check(walked and p.global_position.distance_to(first.global_position) < 2.0,
 		"player walked to %s, now %.1f m from it" % [first.name, p.global_position.distance_to(first.global_position)])
 
+	step("walk up the grand stairs to the guest corridor and back down")
+	var upstairs := lvl.get_node(^"MonsterSpots/MonsterUpperCorridorEnd") as Node3D
+	await _walk_path(_path_from_player(upstairs.global_position))
+	check(absf(p.global_position.y - 4.0) < 0.2 and p.global_position.distance_to(upstairs.global_position) < 1.5,
+		"player climbed to the upper floor at %s" % p.global_position)
+	var lobby := Vector3(0, 0, 10)
+	await _walk_path(_path_from_player(lobby))
+	check(absf(p.global_position.y) < 0.2 and p.global_position.distance_to(lobby) < 1.5,
+		"player came back down to the lobby at %s" % p.global_position)
+
 	step("valuable spots")
 	_check_spots()
 
@@ -64,13 +74,14 @@ func run() -> void:
 			"monster spot %s on the navmesh (%.2f m off), %.0f m from the truck, %s" % [m.name, snapped.distance_to(at), at.distance_to(truck.global_position), _describe(path)])
 
 	step("door: walk into it")
-	var office := lvl.get_node(^"Doors/DoorOffice/Panel") as DoorPanel
-	p.global_position = Vector3(5, 0.05, -1.2)
+	# The office closet door is on no route walked above, so it is still shut.
+	var closet := lvl.get_node(^"Doors/DoorOfficeCloset/Panel") as DoorPanel
+	p.global_position = Vector3(8, 0.05, -8.3)
 	p.velocity = Vector3.ZERO
 	await frames(5)
-	var before := office.angle()
-	await walk_to(Vector3(5, 0, -6.5), 0.4, 6.0)
-	check(absf(office.angle() - before) > 30.0, "walking through swung DoorOffice %.0f° -> %.0f°" % [before, office.angle()])
+	var before := closet.angle()
+	await walk_to(Vector3(8, 0, -12.6), 0.4, 6.0)
+	check(absf(closet.angle() - before) > 30.0, "walking through swung DoorOfficeCloset %.0f° -> %.0f°" % [before, closet.angle()])
 
 	step("door: pull it with the beam")
 	var laundry := lvl.get_node(^"Doors/DoorLaundry/Panel") as DoorPanel
@@ -85,6 +96,22 @@ func run() -> void:
 		await frames(3)
 	await let_go()
 	check(absf(laundry.angle() - before) > 15.0, "the beam swung DoorLaundry %.0f° -> %.0f°" % [before, laundry.angle()])
+
+	step("door: a knock on a door makes noise")
+	var pantry := lvl.get_node(^"Doors/DoorPantry/Panel") as DoorPanel
+	var crate := lvl.get_node(^"Props/Crate") as Prop
+	var heard := [0]
+	var listen := func(_at: Vector3, radius: float, source: Node, why: String) -> void:
+		if source == pantry:
+			heard[0] += 1
+			Log.info("scenario", "heard: %s, within %.0f m" % [why, radius])
+	Hearing.made.connect(listen)
+	# Throw a crate at the shut pantry door.
+	crate.global_position = pantry.global_position + Vector3(0.2, 0.0, 2.0)
+	crate.linear_velocity = Vector3(0, 0, -9.0)
+	await seconds(1.5)
+	Hearing.made.disconnect(listen)
+	check(heard[0] > 0, "a crate thrown at DoorPantry made it knock %d time(s); it swung to %.0f°" % [heard[0], pantry.angle()])
 
 	step("blackout on the final extraction")
 	var lamps := get_tree().get_nodes_in_group(&"level_lights")
@@ -104,6 +131,11 @@ func run() -> void:
 
 func _path_to(target: Vector3) -> PackedVector3Array:
 	return NavigationServer3D.map_get_path(map, start, target, true)
+
+
+func _path_from_player(target: Vector3) -> PackedVector3Array:
+	var from := NavigationServer3D.map_get_closest_point(map, player().global_position)
+	return NavigationServer3D.map_get_path(map, from, target, true)
 
 
 func _reaches(path: PackedVector3Array, target: Vector3, tolerance: float) -> bool:

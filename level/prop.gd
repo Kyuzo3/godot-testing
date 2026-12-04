@@ -27,6 +27,11 @@ func _ready() -> void:
 func _on_impact(change: float, other: Node) -> void:
 	if hurts_on_impact:
 		super._on_impact(change, other)
+	knock_noise(change, (other.name as String) if other != null else "something")
+
+
+## Makes the noise of a knock of `change` m/s against `what`, unless it is too soft or too soon.
+func knock_noise(change: float, what: String) -> void:
 	if change < noise_min_speed:
 		return
 	var now := Time.get_ticks_msec() / 1000.0
@@ -34,5 +39,4 @@ func _on_impact(change: float, other: Node) -> void:
 		return
 	_last_noise = now
 	var t := clampf(inverse_lerp(noise_min_speed, noise_max_speed, change), 0.0, 1.0)
-	var what := (other.name as String) if other != null else "something"
 	Hearing.make(global_position, lerpf(noise_radius.x, noise_radius.y, t), self, "%s knocked %s at %.1f m/s" % [display_name, what, change])

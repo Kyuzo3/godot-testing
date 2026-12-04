@@ -49,6 +49,10 @@ func _camera_shots() -> void:
 	for s in SHOTS:
 		cam.position = s[1]
 		var up := Vector3.FORWARD if s[0] == "top_down" else Vector3.UP
+		# The top-down shot looks in through the roofs.
+		var ceilings := level().get_node_or_null(^"Ceilings") as Node3D
+		if ceilings != null:
+			ceilings.visible = s[0] != "top_down"
 		cam.look_at(s[2], up)
 		await frames(8)
 		await RenderingServer.frame_post_draw

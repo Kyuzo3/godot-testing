@@ -12,6 +12,9 @@ extends Node
 
 func _ready() -> void:
 	Haul.all_extracted.connect(_on_all_extracted)
+	# The Environment is shared by every load of the level scene; dim a copy, so a retry starts lit.
+	if environment != null and environment.environment != null:
+		environment.environment = environment.environment.duplicate()
 
 
 func _on_all_extracted() -> void:
