@@ -19,6 +19,9 @@ extends Resource
 @export_range(0.0, 500.0, 0.5) var stun_min_damage: float = 1.0
 ## How long a stun lasts.
 @export_range(0.0, 10.0, 0.1) var stun_seconds: float = 2.0
+## Hits within this many seconds of the last one are ignored, so one thrown item that bounces
+## or gets wedged against it counts once.
+@export_range(0.0, 2.0, 0.05) var hit_cooldown: float = 0.3
 
 @export_group("Movement")
 ## Speed while wandering with nothing to do.

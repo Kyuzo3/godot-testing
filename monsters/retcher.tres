@@ -35,6 +35,7 @@ orb_value = Vector2i(2000, 3000)
 latch_seconds = 15.0
 latch_offset = 0.6
 retch_interval = Vector2(3, 6)
+latch_clearance = 0.7
 relatch_cooldown = 8.0
 wobble_speed = 1.0
 wobble_period = 1.6

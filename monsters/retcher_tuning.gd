@@ -10,6 +10,8 @@ extends MonsterTuning
 @export_range(0.2, 2.0, 0.05) var latch_offset: float = 0.6
 ## Seconds between retches while latched, random between x and y.
 @export var retch_interval: Vector2 = Vector2(3.0, 6.0)
+## When it lets go it backs off to this far beyond its own radius from the player's centre.
+@export_range(0.2, 3.0, 0.05) var latch_clearance: float = 0.7
 ## Seconds after letting go before it can latch again.
 @export_range(0.0, 60.0, 0.5) var relatch_cooldown: float = 8.0
 

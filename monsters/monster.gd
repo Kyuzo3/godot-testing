@@ -54,6 +54,7 @@ func _ready() -> void:
 	add_to_group(&"monsters")
 	health.max_health = tuning.max_health
 	health.current = tuning.max_health
+	health.invulnerable_seconds = tuning.hit_cooldown
 	health.hurt_taken.connect(_on_hurt)
 	health.died.connect(_on_died)
 	Hearing.made.connect(_on_noise)
@@ -129,6 +130,10 @@ func _move(delta: float) -> void:
 	else:
 		velocity.y -= tuning.gravity * delta
 	move_and_slide()
+	# A floater keeps the height it spawned at; bumps and push-outs must not sink or lift it.
+	# (Attacks may place it elsewhere, such as a face it latches onto.)
+	if tuning.floats and state != State.ATTACK:
+		global_position.y = _home.y
 
 
 # --- senses -------------------------------------------------------------------------------------
@@ -415,7 +420,8 @@ func _on_spotted(_p: Player) -> void:
 # --- damage and death ---------------------------------------------------------------------------
 
 func _on_hurt(amount: float, _source: Node, reason: String) -> void:
-	if state == State.DEAD or health.dead:
+	# A killing blow: died() follows this signal, so no stun first.
+	if state == State.DEAD or health.dead or health.current <= 0.0:
 		return
 	if amount >= tuning.stun_min_damage:
 		_change_state(State.STUNNED, "stunned %.1f s by %s (%.0f damage)" % [tuning.stun_seconds, reason, amount])

@@ -84,6 +84,12 @@ func _retch(p: Player) -> void:
 func _end_attack() -> void:
 	var t := _rt()
 	if _latched_to != null and is_instance_valid(_latched_to):
+		# Back off clear of the player before it can collide with them again.
+		var away := global_position - _latched_to.global_position
+		away.y = 0.0
+		away = away.normalized() if away.length() > 0.01 else global_basis.z
+		var clear := (body_shape.shape as SphereShape3D).radius + t.latch_clearance if t != null else 1.0
+		global_position = _latched_to.global_position + away * clear
 		remove_collision_exception_with(_latched_to)
 		Log.info("monster", "%s lets go of the player's face" % name)
 	_latched_to = null
