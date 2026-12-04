@@ -58,6 +58,9 @@ func _check_grenades(h: Hero) -> void:
 	h.look_toward(d.center())
 	await frames(2)
 	_hits.clear()
+	# No random spread for this count check: a grenade grazing the dummy's edge made it flaky.
+	var spread := g.spread_degrees
+	g.spread_degrees = 0.0
 	Input.action_press(&"primary")
 	await seconds(g.charge_time + 0.2)
 	check(skill.is_charging(), "still charging after %.1f s of holding" % (g.charge_time + 0.2))
@@ -66,6 +69,7 @@ func _check_grenades(h: Hero) -> void:
 	var dummy_id := d.get_instance_id()
 	await wait_until(func() -> bool: return _gone_or_dead(dummy_id), 4.0)
 	await seconds(0.3)
+	g.spread_degrees = spread
 	var hits := _hits_by(&"ricochet_grenades", h)
 	check(hits.size() == g.max_grenades, "%d grenade hits from the hero (expected %d)" % [hits.size(), g.max_grenades])
 	var amounts_ok := true

@@ -4,6 +4,8 @@ extends Node3D
 ## times, and blows up on the first enemy it touches, on the world contact after its last bounce,
 ## or when its fuse runs out. The blast hits every enemy within blast_radius.
 ## Numbers come from the skill's EngiGrenadeDef; this scene holds only the look.
+## Online, other machines run a copy (is_copy, made by Net.show_copy and setup_copy): it flies and
+## blows up for show but never deals damage. Only the thrower's machine judges the blast.
 
 ## The body mesh, hidden when it blows up.
 @export var body: Node3D
@@ -23,6 +25,19 @@ var bounces: int = 0
 var _age: float = 0.0
 var _done: bool = false
 var _mask: int = Layers.WORLD
+## A copy of another machine's grenade, for show only. Set by Net.show_copy.
+var is_copy: bool = false
+
+
+## On other machines: the same flight from paths and numbers (show_copy sends no Nodes).
+func setup_copy(owner_path: NodePath, def_path: String, launch_velocity: Vector3) -> void:
+	var by := Net.find(owner_path) as Actor
+	var grenade_def := load(def_path) as EngiGrenadeDef
+	if by == null or grenade_def == null:
+		Log.info("grenade", "copy dropped: no thrower at %s or no def at %s here" % [owner_path, def_path])
+		queue_free()
+		return
+	setup(by, grenade_def, launch_velocity)
 
 
 func setup(by: Actor, grenade_def: EngiGrenadeDef, launch_velocity: Vector3) -> void:
@@ -67,9 +82,13 @@ func _physics_process(delta: float) -> void:
 
 func _explode(reason: String, struck: Actor = null) -> void:
 	_done = true
-	var count := _blast(global_position, struck)
-	Log.info("grenade", "exploded at (%.1f, %.1f, %.1f): %s, %d enemies in %.1f m" % [
-		global_position.x, global_position.y, global_position.z, reason, count, _def.blast_radius])
+	if is_copy:
+		Log.info("grenade", "copy of %s's grenade popped at (%.1f, %.1f, %.1f): %s (no damage here)" % [
+			_owner_actor.display_name, global_position.x, global_position.y, global_position.z, reason])
+	else:
+		var count := _blast(global_position, struck)
+		Log.info("grenade", "exploded at (%.1f, %.1f, %.1f): %s, %d enemies in %.1f m" % [
+			global_position.x, global_position.y, global_position.z, reason, count, _def.blast_radius])
 	exploded.emit(bounces, reason)
 	if body != null:
 		body.visible = false

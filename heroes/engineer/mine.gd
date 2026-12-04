@@ -5,6 +5,9 @@ extends Node3D
 ## watches its Trigger area each physics frame and goes off when an enemy is inside, hitting every
 ## enemy within blast_radius. Numbers come from the skill's EngiMineDef; this scene holds the look
 ## and the Trigger, whose TriggerShape is resized to each stage's radius.
+## Online, other machines hold a copy with the same name (is_copy, made by Net.show_copy and
+## setup_copy). It flies, sticks and lights up for show; it never watches or deals damage, and pops
+## or goes only when the owner's mine says so (_copy_event).
 
 enum State { FLYING, UNARMED, WEAK, FULL, SPENT }
 
@@ -30,6 +33,26 @@ var _def: EngiMineDef
 var _velocity: Vector3 = Vector3.ZERO
 var _age: float = 0.0
 var _landed_for: float = 0.0
+## A copy of another machine's mine, for show only. Set by Net.show_copy.
+var is_copy: bool = false
+## The peer whose mine this copy shows; only it may send _copy_event.
+var _owner_peer: int = 1
+
+
+## On other machines: the same throw from paths and numbers, under the owner's mine's name.
+func setup_copy(node_name: String, owner_path: NodePath, def_path: String, launch_velocity: Vector3) -> void:
+	var by := Net.find(owner_path) as Actor
+	var mine_def := load(def_path) as EngiMineDef
+	if by == null or mine_def == null:
+		Log.info("mine", "copy dropped: no thrower at %s or no def at %s here" % [owner_path, def_path])
+		queue_free()
+		return
+	name = node_name
+	if name != node_name:
+		push_warning("[mine] copy could not take the name %s (got %s): the owner's events will miss it" % [node_name, name])
+	_owner_peer = by.get_multiplayer_authority()
+	setup(by, mine_def, launch_velocity)
+	Log.info("mine", "copy %s of %s's mine thrown here" % [name, by.display_name])
 
 
 func setup(by: Actor, mine_def: EngiMineDef, launch_velocity: Vector3) -> void:
@@ -104,7 +127,7 @@ static func _basis_on(normal: Vector3) -> Basis:
 func _arm(new_state: State, radius: float) -> void:
 	state = new_state
 	(trigger_shape.shape as SphereShape3D).radius = radius
-	trigger.monitoring = true
+	trigger.monitoring = not is_copy
 	if range_ring != null:
 		range_ring.visible = true
 		range_ring.scale = Vector3(radius, 1.0, radius)
@@ -120,6 +143,8 @@ func _coefficient() -> float:
 
 ## Polled every frame: an enemy already inside at arm time, or moved in, still sets it off.
 func _watch() -> void:
+	if is_copy:
+		return  # the owner's mine decides when it goes off
 	for body_node in trigger.get_overlapping_bodies():
 		var victim := body_node as Actor
 		if victim != null and victim.alive and _owner_actor.is_enemy_of(victim):
@@ -134,13 +159,20 @@ func _detonate(reason: String, trigger_victim: Actor) -> void:
 	trigger.set_deferred(&"monitoring", false)
 	var count := _blast(global_position, coefficient, trigger_victim)
 	Log.info("mine", "%s went off %s (%s): %.0f%% to %d enemies in %.1f m" % [name, stage_name, reason, coefficient * 100.0, count, _def.blast_radius])
+	_tell_copies("pop")
+	_pop()
+
+
+## The blast's look: hide the mine, flash, then free it.
+func _pop() -> void:
+	state = State.SPENT
 	if body != null:
 		body.visible = false
 	if range_ring != null:
 		range_ring.visible = false
 	if flash != null and flash_time > 0.0:
 		flash.visible = true
-		flash.scale = Vector3.ONE * _def.blast_radius
+		flash.scale = Vector3.ONE * (_def.blast_radius if _def != null else 1.0)
 		get_tree().create_timer(flash_time, false, true).timeout.connect(queue_free)
 	else:
 		queue_free()
@@ -165,4 +197,32 @@ func retire(reason: String) -> void:
 		return
 	Log.info("mine", "%s removed while %s: %s" % [name, STATE_NAMES[state], reason])
 	state = State.SPENT
+	if not is_copy:
+		_tell_copies("remove")
 	queue_free()
+
+
+# --- Network ----------------------------------------------------------------------
+
+## The owner's mine tells its copies on the other machines (same name) to pop or go.
+func _tell_copies(event: String) -> void:
+	if Net.online() and not is_copy:
+		_copy_event.rpc(event)
+
+
+@rpc("any_peer", "reliable")
+func _copy_event(event: String) -> void:
+	if not is_copy:
+		return
+	var sender := multiplayer.get_remote_sender_id()
+	if sender != _owner_peer:
+		push_warning("[mine] %s: event %s from peer %d, but the mine is peer %d's" % [name, event, sender, _owner_peer])
+		return
+	match event:
+		"pop":
+			Log.info("mine", "copy %s went off on its owner's machine: popping here (no damage here)" % name)
+			_pop()
+		"remove":
+			Log.info("mine", "copy %s removed on its owner's machine" % name)
+			state = State.SPENT
+			queue_free()

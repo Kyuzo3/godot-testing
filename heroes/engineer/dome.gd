@@ -8,9 +8,16 @@ extends Node3D
 ##   canceled through Combat.before_hit. Enemies that walk inside can still hit.
 ## Numbers come from the skill's EngiDomeDef; this scene holds the look and the DomeArea, whose
 ## DomeShape is resized to the radius.
+##
+## Online it is protective, so it exists and works on every machine (Net.spawn, owned by the
+## builder's peer): each machine stops the shots it simulates and cancels the hits it decides
+## (a hit on a hero is decided by that hero's machine). Only the owner ends it, with Net.despawn;
+## the others stop blocking at the same time and wait for that.
 
 ## Frames of travel looked ahead when checking whether a shot is about to enter.
 const LOOKAHEAD_STEPS := 2.0
+## Seconds a non-owner copy waits for the owner's despawn after its own timer ran out.
+const DESPAWN_GRACE := 3.0
 
 ## The dome's extent, sized to the def's radius (the radius source of truth at runtime is the def).
 @export var dome_area: Area3D
@@ -21,15 +28,46 @@ const LOOKAHEAD_STEPS := 2.0
 var blocked_shots: int = 0
 var blocked_hits: int = 0
 var _owner_actor: Actor
+## The builder's team, kept so the dome works on after its builder leaves.
+var _team: Actor.Team = Actor.Team.HERO
 var _def: EngiDomeDef
 var _radius: float = 1.0
 var _time_left: float = 0.0
 var _warned: bool = false
 var _running: bool = false
+var _ended: bool = false
+## From Net.spawn: {"owner": NodePath of the builder, "def": EngiDomeDef path}.
+var _spawn_data: Dictionary = {}
+
+
+## Called by Net before the dome enters the tree, on every machine (offline too).
+func net_setup(data: Dictionary) -> void:
+	_spawn_data = data
+
+
+func _ready() -> void:
+	if not _spawn_data.is_empty():
+		# Deferred: Net places the node after it enters the tree.
+		_setup_from_data.call_deferred()
+
+
+func _setup_from_data() -> void:
+	var by := Net.find(_spawn_data.get("owner", NodePath())) as Actor
+	var dome_def := load(String(_spawn_data.get("def", ""))) as EngiDomeDef
+	if by == null or dome_def == null:
+		push_warning("[dome] %s: no builder at %s or no def at %s here" % [name, _spawn_data.get("owner"), _spawn_data.get("def")])
+		return
+	setup(by, dome_def)
+
+
+## True offline, or on the machine of the player who placed it.
+func is_owner_machine() -> bool:
+	return not Net.online() or is_multiplayer_authority()
 
 
 func setup(by: Actor, dome_def: EngiDomeDef) -> void:
 	_owner_actor = by
+	_team = by.team
 	_def = dome_def
 	_radius = dome_def.radius
 	_time_left = dome_def.duration
@@ -42,8 +80,9 @@ func setup(by: Actor, dome_def: EngiDomeDef) -> void:
 		bubble.scale = Vector3.ONE * _radius
 	Combat.before_hit.connect(_on_before_hit)
 	_running = true
-	Log.info("dome", "%s up at (%.1f, %.1f, %.1f): radius %.1f m for %.1f s" % [
-		name, global_position.x, global_position.y, global_position.z, _radius, _time_left])
+	Log.info("dome", "%s up at (%.1f, %.1f, %.1f): radius %.1f m for %.1f s (%s)" % [
+		name, global_position.x, global_position.y, global_position.z, _radius, _time_left,
+		"placed here" if is_owner_machine() else "%s's, peer %d" % [by.display_name, get_multiplayer_authority()]])
 
 
 func is_inside(point: Vector3) -> bool:
@@ -67,10 +106,7 @@ func _physics_process(delta: float) -> void:
 
 ## Destroys hostile projectiles that are outside now and inside within a couple of steps.
 func _stop_incoming(delta: float) -> void:
-	var scene := get_tree().current_scene
-	if scene == null:
-		return
-	for node in scene.get_children():
+	for node in get_tree().get_nodes_in_group(&"projectiles"):
 		var shot := node as Projectile
 		if shot == null or shot.is_queued_for_deletion() or not _is_hostile(shot):
 			continue
@@ -86,7 +122,7 @@ func _is_hostile(shot: Projectile) -> bool:
 	# A shot whose attacker is gone (its monster died) still counts as an enemy shot.
 	if shot.info == null or not is_instance_valid(shot.info.attacker):
 		return true
-	return _owner_actor.is_enemy_of(shot.info.attacker)
+	return shot.info.attacker.team != _team
 
 
 ## True when the straight path from `a` to `b` passes within the radius.
@@ -109,24 +145,37 @@ func _block_shot(shot: Projectile) -> void:
 
 ## The block decision for any other hit: from an enemy outside onto the owner's team inside.
 func _on_before_hit(info: DamageInfo, victim: Actor) -> void:
-	if not _running or info.canceled or not is_instance_valid(_owner_actor):
+	if not _running or info.canceled:
 		return
-	if victim == null or _owner_actor.is_enemy_of(victim) or not is_inside(victim.center()):
+	if victim == null or victim.team != _team or not is_inside(victim.center()):
 		return
-	if info.attacker == null or not _owner_actor.is_enemy_of(info.attacker) or is_inside(info.attacker.center()):
+	if info.attacker == null or info.attacker.team == _team or is_inside(info.attacker.center()):
 		return
 	blocked_hits += 1
 	info.canceled = true
 	info.cancel_reason = "%s blocks hits from outside" % name
 
 
+## Ends the dome. The owner removes it everywhere; another machine only stops blocking and waits
+## for the owner's despawn (with a fallback if it never comes, for an owner who left).
 func retire(reason: String) -> void:
-	if not _running:
+	if _ended:
 		return
+	_ended = true
 	_running = false
 	if Combat.before_hit.is_connected(_on_before_hit):
 		Combat.before_hit.disconnect(_on_before_hit)
-	Log.info("dome", "%s down (%s): %d shots and %d hits stopped" % [name, reason, blocked_shots, blocked_hits])
+	Log.info("dome", "%s down (%s): %d shots and %d hits stopped here" % [name, reason, blocked_shots, blocked_hits])
+	if bubble != null:
+		bubble.visible = false
+	if is_owner_machine():
+		Net.despawn(self)
+	else:
+		get_tree().create_timer(DESPAWN_GRACE, false, true).timeout.connect(_despawn_fallback)
+
+
+func _despawn_fallback() -> void:
+	Log.info("dome", "%s: no despawn from its owner within %.1f s, removing it here" % [name, DESPAWN_GRACE])
 	queue_free()
 
 

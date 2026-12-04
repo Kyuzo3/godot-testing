@@ -20,3 +20,5 @@ extends AbilityDef
 @export_range(5.0, 500.0, 1.0) var shot_range: float = 200.0
 ## Seconds the shot's tracer stays visible.
 @export_range(0.0, 1.0, 0.01) var tracer_time: float = 0.06
+## The tracer other machines show for each bolt (Net.show_copy); its root runs bolt_tracer.gd.
+@export var tracer_copy_scene: PackedScene

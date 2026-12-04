@@ -109,11 +109,13 @@ func _launch_one() -> void:
 	if direction.length() < 0.01:
 		direction = Vector3.FORWARD
 	direction = _spread(direction, g)
-	var grenade := _spawn_object(g.grenade_scene, Transform3D(Basis.IDENTITY, from)) as EngiGrenade
+	var xform := Transform3D(Basis.IDENTITY, from)
+	var grenade := _spawn_object(g.grenade_scene, xform) as EngiGrenade
 	if grenade == null:
 		return
 	_fired += 1
 	grenade.setup(user, g, direction * g.speed)
+	_show_copies(g.grenade_scene, xform, &"setup_copy", [user.get_path(), g.resource_path, direction * g.speed])
 
 
 ## `direction` lobbed up by lob_degrees and turned by a random angle up to spread_degrees.

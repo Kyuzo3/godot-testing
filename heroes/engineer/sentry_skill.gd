@@ -20,10 +20,11 @@ func _activate() -> void:
 	var s := def as EngiSentryDef
 	var ground := _ground_target(s.place_range)
 	var point: Vector3 = ground.point
-	var sentry := _spawn_object(s.sentry_scene, _upright_at(point)) as EngiSentry
+	# Every machine gets the sentry, owned by this player; it sets itself up from this data (EngiSentry.net_setup).
+	var data := { "builder": user.get_path(), "def": s.resource_path }
+	var sentry := _spawn_object(s.sentry_scene, _upright_at(point), Reach.SHARED, data) as EngiSentry
 	if sentry == null:
 		return
-	sentry.setup(user, s)
 	Log.info("skill", "%s placed %s, %.1f m from %s" % [def.display_name, ground.why, user.global_position.distance_to(point), user.display_name])
 	_prune(sentries)
 	sentries.append(sentry)
