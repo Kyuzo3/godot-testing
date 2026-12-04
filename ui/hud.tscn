@@ -1,0 +1,345 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/hud.gd" id="1"]
+[ext_resource type="Script" path="res://ui/crosshair.gd" id="2"]
+[ext_resource type="Script" path="res://ui/map.gd" id="3"]
+[ext_resource type="Script" path="res://ui/end_screen.gd" id="4"]
+
+[sub_resource type="StyleBoxFlat" id="bar_back"]
+bg_color = Color(0, 0, 0, 0.55)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="health_fill"]
+bg_color = Color(0.35, 0.85, 0.4, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="stamina_fill"]
+bg_color = Color(1, 0.82, 0.25, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+bg_color = Color(0, 0, 0, 0.45)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+
+[sub_resource type="LabelSettings" id="small"]
+font_size = 18
+outline_size = 5
+outline_color = Color(0, 0, 0, 0.85)
+
+[sub_resource type="LabelSettings" id="big"]
+font_size = 28
+outline_size = 6
+outline_color = Color(0, 0, 0, 0.85)
+
+[sub_resource type="LabelSettings" id="extraction"]
+font_size = 22
+font_color = Color(0.45, 0.95, 1, 1)
+outline_size = 6
+outline_color = Color(0, 0, 0, 0.85)
+
+[sub_resource type="LabelSettings" id="prompt"]
+font_size = 20
+font_color = Color(1, 0.95, 0.8, 1)
+outline_size = 6
+outline_color = Color(0, 0, 0, 0.9)
+
+[sub_resource type="LabelSettings" id="held"]
+font_size = 22
+font_color = Color(1, 0.75, 0.35, 1)
+outline_size = 6
+outline_color = Color(0, 0, 0, 0.9)
+
+[sub_resource type="LabelSettings" id="objective"]
+font_size = 22
+font_color = Color(0.92, 0.92, 0.85, 1)
+outline_size = 6
+outline_color = Color(0, 0, 0, 0.9)
+
+[sub_resource type="LabelSettings" id="title"]
+font_size = 64
+outline_size = 10
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="end_line"]
+font_size = 30
+outline_size = 6
+outline_color = Color(0, 0, 0, 1)
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1")
+
+[node name="Screen" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Vitals" type="VBoxContainer" parent="Screen"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 300.0
+offset_bottom = 80.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="HealthRow" type="HBoxContainer" parent="Screen/Vitals"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="HealthIcon" type="Label" parent="Screen/Vitals/HealthRow"]
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+text = "HP"
+label_settings = SubResource("small")
+
+[node name="HealthBar" type="ProgressBar" parent="Screen/Vitals/HealthRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 16)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = SubResource("bar_back")
+theme_override_styles/fill = SubResource("health_fill")
+value = 100.0
+show_percentage = false
+
+[node name="HealthLabel" type="Label" parent="Screen/Vitals/HealthRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "100"
+label_settings = SubResource("small")
+
+[node name="StaminaRow" type="HBoxContainer" parent="Screen/Vitals"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="StaminaIcon" type="Label" parent="Screen/Vitals/StaminaRow"]
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+text = "EN"
+label_settings = SubResource("small")
+
+[node name="StaminaBar" type="ProgressBar" parent="Screen/Vitals/StaminaRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 16)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = SubResource("bar_back")
+theme_override_styles/fill = SubResource("stamina_fill")
+max_value = 40.0
+value = 40.0
+show_percentage = false
+
+[node name="StaminaLabel" type="Label" parent="Screen/Vitals/StaminaRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "40"
+label_settings = SubResource("small")
+
+[node name="HaulPanel" type="VBoxContainer" parent="Screen"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -320.0
+offset_top = 16.0
+offset_right = 320.0
+offset_bottom = 96.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="HaulLabel" type="Label" parent="Screen/HaulPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Hauled $0 / $0"
+label_settings = SubResource("big")
+horizontal_alignment = 1
+
+[node name="ExtractionLabel" type="Label" parent="Screen/HaulPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Extraction  $0 / $0"
+label_settings = SubResource("extraction")
+horizontal_alignment = 1
+
+[node name="Crosshair" type="Control" parent="Screen"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2")
+
+[node name="AimInfo" type="VBoxContainer" parent="Screen"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -350.0
+offset_top = 28.0
+offset_right = 350.0
+offset_bottom = 110.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="PromptLabel" type="Label" parent="Screen/AimInfo"]
+unique_name_in_owner = true
+layout_mode = 2
+label_settings = SubResource("prompt")
+horizontal_alignment = 1
+
+[node name="HeldLabel" type="Label" parent="Screen/AimInfo"]
+unique_name_in_owner = true
+layout_mode = 2
+label_settings = SubResource("held")
+horizontal_alignment = 1
+
+[node name="ObjectivePanel" type="PanelContainer" parent="Screen"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -64.0
+offset_right = 700.0
+offset_bottom = -24.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("panel")
+
+[node name="ObjectiveLabel" type="Label" parent="Screen/ObjectivePanel"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Activate an extraction point"
+label_settings = SubResource("objective")
+
+[node name="Popups" type="Control" parent="Screen"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Map" type="Control" parent="Screen"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3")
+
+[node name="EndScreen" type="Control" parent="Screen"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4")
+
+[node name="Shade" type="ColorRect" parent="Screen/EndScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.72)
+
+[node name="Lines" type="VBoxContainer" parent="Screen/EndScreen"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -500.0
+offset_top = -180.0
+offset_right = 500.0
+offset_bottom = 180.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="Screen/EndScreen/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Hauled away!"
+label_settings = SubResource("title")
+horizontal_alignment = 1
+
+[node name="EndHaulLabel" type="Label" parent="Screen/EndScreen/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Hauled $0 of $0"
+label_settings = SubResource("end_line")
+horizontal_alignment = 1
+
+[node name="TimeLabel" type="Label" parent="Screen/EndScreen/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Time  0:00"
+label_settings = SubResource("end_line")
+horizontal_alignment = 1
+
+[node name="ReasonLabel" type="Label" parent="Screen/EndScreen/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+label_settings = SubResource("small")
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="HintLabel" type="Label" parent="Screen/EndScreen/Lines"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Press Enter to play again"
+label_settings = SubResource("small")
+horizontal_alignment = 1
