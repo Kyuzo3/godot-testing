@@ -32,6 +32,7 @@ func launch(from: Vector3, toward: Vector3, damage: DamageInfo, homing_target: A
 	direction = (toward - from).normalized()
 	info = damage
 	target = homing_target
+	add_to_group(&"projectiles")
 	var shooter_team := damage.attacker.team if damage.attacker != null else Actor.Team.MONSTER
 	_mask = Layers.MONSTER if shooter_team == Actor.Team.HERO else Layers.HERO
 	if not passes_through_world:
