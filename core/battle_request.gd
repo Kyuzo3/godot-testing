@@ -11,7 +11,7 @@ var foes: Array[Creature] = []
 var trainer_name: String = ""
 var intro_line: String = ""
 var defeat_line: String = ""
-## Money paid on a win: base payout x the highest foe level (REFERENCE §9).
+## Money paid on a win: base payout x the level of the last foe creature (REFERENCE §9).
 var prize_base: int = 0
 ## The trainer's picture in battle, if any.
 var trainer_texture: Texture2D

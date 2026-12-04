@@ -55,7 +55,8 @@ func step(direction: Vector2i, seconds: float, hop: bool = false) -> bool:
 	var tiles := 2 if hop else 1
 	var target := cell() + direction * tiles
 	var map := World.map
-	if map == null or (not hop and map.is_blocked(target, self)):
+	# A hop checks its landing tile; the ledge tile it jumps over is "blocked" by design.
+	if map == null or map.is_blocked(target, self):
 		return false
 	moving = true
 	var start := position
