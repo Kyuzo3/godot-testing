@@ -37,6 +37,7 @@
 [ext_resource type="PackedScene" path="res://extraction/truck.tscn" id="35_7r8iq"]
 [ext_resource type="PackedScene" path="res://extraction/extraction_point.tscn" id="36_bv88k"]
 [ext_resource type="Script" path="res://level/blackout.gd" id="37_sjn34"]
+[ext_resource type="PackedScene" path="res://loot/cart.tscn" id="90_cart"]
 
 [sub_resource type="Environment" id="Environment_bl4bq"]
 background_mode = 1
@@ -1103,3 +1104,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, -5)
 [node name="Blackout" type="Node" parent="." unique_id=150850280 node_paths=PackedStringArray("environment")]
 script = ExtResource("37_sjn34")
 environment = NodePath("../WorldEnvironment")
+
+[node name="Cart" parent="." instance=ExtResource("90_cart")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.8, 0.05, 24.5)
