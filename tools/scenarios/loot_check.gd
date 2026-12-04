@@ -1,7 +1,7 @@
 ## The loot and UI check on ui/test_main.tscn: the spawner fills the spots under its rules, a
 ## valuable shatters into debris at 0, items in the cart ride along when it is pushed by the handle,
-## the HUD shows the haul, the extraction goal and the held item's value, the map opens, the lose
-## screen appears when the player dies, and Enter's restart reloads and refills the level.
+## the HUD shows the haul, the goal, the aim prompts and the held item's value, the map opens, the lose
+## screen appears when the player dies, Enter reloads and refills the level, and the win screen shows.
 ##   powershell -File .claude/scripts/play.ps1 -Scene res://ui/test_main.tscn -Scenario res://tools/scenarios/loot_check.gd -Seconds 120
 extends Scenario
 
@@ -16,6 +16,7 @@ func run() -> void:
 	await check_spawner()
 	await check_break()
 	await check_cart()
+	await check_big_scenes()
 	await check_hud()
 	await check_lose_and_restart()
 
@@ -157,20 +158,29 @@ func check_hud() -> void:
 	check(h.haul_label.text.contains("$%s" % quota) and h.haul_label.text.contains("$%s" % Money.format(Haul.extracted)), "haul label: '%s'" % h.haul_label.text)
 	check(h.objective_label.text.begins_with("Activate an extraction point"), "objective before activating: '%s'" % h.objective_label.text)
 	var west := level().get_node(^"ExtractionWest") as ExtractionPoint
-	west.interact(p)
+	var button := west.get_node(^"Button") as Node3D
+	p.global_position = west.global_position + Vector3(1.75, 0, 0.2)
+	await frames(3)
+	p.look_toward(button.global_position)
+	await frames(3)
+	check(h.crosshair.mode == Crosshair.Mode.INTERACT and h.prompt_label.visible and h.prompt_label.text.contains(west.interact_prompt()), "aiming at the button: crosshair %s, prompt '%s'" % [Crosshair.Mode.keys()[h.crosshair.mode], h.prompt_label.text])
+	p.interact()
 	await frames(3)
 	check(h.extraction_label.visible and h.extraction_label.text.contains("$%s" % Money.format(west.goal)), "extraction label: '%s' (goal %d)" % [h.extraction_label.text, west.goal])
 	check(h.objective_label.text.begins_with("Fill the extraction") and h.objective_label.text.contains(Money.format(west.goal)), "objective while active: '%s'" % h.objective_label.text)
 
 	var goblet := spawn(GOBLET, p.global_position + Vector3(0, 0.3, -1.5))
 	await seconds(0.6)
+	p.look_toward(goblet.global_position)
+	await frames(3)
+	check(h.crosshair.mode == Crosshair.Mode.GRAB and h.prompt_label.text.contains(goblet.display_name), "aiming at the goblet: crosshair %s, prompt '%s'" % [Crosshair.Mode.keys()[h.crosshair.mode], h.prompt_label.text])
 	check(await grab(goblet), "the beam holds the goblet")
 	await frames(3)
 	var held_text := h.held_label.text
 	check(h.held_label.visible and held_text.contains(goblet.display_name) and held_text.contains("$%s" % Money.format(goblet.value())), "held label: '%s' (value %d)" % [held_text, goblet.value()])
 	check(h.crosshair.mode == Crosshair.Mode.HOLDING, "crosshair shows holding")
 	var popups_before := h.popups.get_child_count()
-	h._on_valuable_damaged(goblet, 30, "scenario poke")
+	Haul.valuable_damaged.emit(goblet, 30, "scenario poke")
 	check(h.popups.get_child_count() > popups_before, "a -$ popup shows for the held item")
 	await _screenshot("hud")
 	await let_go()
@@ -201,6 +211,36 @@ func check_lose_and_restart() -> void:
 	var s := spawner()
 	check(s != null and s.placed.size() > 0, "the new spawner filled the level again (%d placed)" % (s.placed.size() if s != null else 0))
 	check(hud() != null and not hud().end_screen.visible, "the new HUD has no end screen up")
+
+	step("the win screen appears when the level is won")
+	Haul.state = Haul.State.ALL_EXTRACTED
+	Haul.win()
+	await frames(3)
+	var es := hud().end_screen
+	check(es.visible and es.title_label.text == "Hauled away!", "win screen: '%s' / '%s' / '%s'" % [es.title_label.text, es.haul_label.text, es.time_label.text])
+	check(not player().controls_enabled, "the player's controls are off on the win screen")
+
+
+func check_big_scenes() -> void:
+	step("the big, wide, tall and very tall scenes stand and settle without damage")
+	var s := spawner()
+	var scenes: Array[PackedScene] = []
+	for scene: PackedScene in s._scene_sizes:
+		if s._scene_sizes[scene] >= Valuable.Size.BIG:
+			scenes.append(scene)
+	var items: Array[Valuable] = []
+	var x := -6.0
+	for scene in scenes:
+		var v := scene.instantiate() as Valuable
+		main().add_child(v)
+		v.global_position = Vector3(x, s._bottom_offset(v) + s.drop_height, -2.5)
+		items.append(v)
+		x += 2.4
+	await seconds(3.0)
+	for v in items:
+		var ok := is_instance_valid(v) and v.value() == v.base_value and v.global_basis.y.dot(Vector3.UP) > 0.95
+		check(ok, "%s (%s, mass %.1f) stands at full value %d" % [v.display_name, Valuable.Size.keys()[v.size], v.mass, v.value()])
+		v.queue_free()
 
 
 ## Headless runs use a dummy renderer: this logs whether a frame could be captured.
