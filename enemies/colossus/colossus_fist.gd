@@ -13,6 +13,36 @@ extends Node3D
 @onready var locked_ring: MeshInstance3D = $LockedRing
 @onready var spike: Node3D = $Spike
 
+## A copy of the host's fist (Net.show_copy): it follows the same hero until the host locks it, and the
+## host's Colossus tells it when to lock and strike. Visual only, like the original.
+var is_copy: bool = false
+var _follow: Actor
+var _caster: Colossus
+var _locked: bool = false
+
+
+## On other machines: the fist of the colossus at `colossus_path`, tracking the hero at `target_path`.
+func setup_copy(colossus_path: NodePath, target_path: NodePath, point: Vector3, radius: float) -> void:
+	_caster = Net.find(colossus_path) as Colossus
+	_follow = Net.find(target_path) as Actor
+	setup(point, radius)
+	if _caster == null:
+		Log.info("monster", "fist copy dropped: no colossus at %s here" % colossus_path)
+		queue_free()
+		return
+	_caster.adopt_fist_copy(self)
+	Log.info("monster", "showing %s's fist ring on %s" % [_caster.display_name, _follow.display_name if _follow != null else "nobody"])
+
+
+func _physics_process(_delta: float) -> void:
+	if not is_copy:
+		return
+	if not is_instance_valid(_caster) or not _caster.alive:
+		queue_free()
+		return
+	if not _locked and is_instance_valid(_follow):
+		follow(_follow.global_position)
+
 
 func setup(point: Vector3, radius: float) -> void:
 	ring.scale = Vector3(radius, 1.0, radius)
@@ -31,7 +61,14 @@ func follow(point: Vector3) -> void:
 
 ## The ring stops following and turns solid: the fist is coming.
 func lock() -> void:
+	_locked = true
 	locked_ring.visible = true
+
+
+## A copy locks where the host locked, so the fist rises where the host's blast lands.
+func lock_at(point: Vector3) -> void:
+	global_position = point
+	lock()
 
 
 func strike() -> void:

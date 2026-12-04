@@ -69,6 +69,8 @@ func _shoot_one(a: MonsterAttack) -> void:
 	var tracer := TRACER.instantiate() as Tracer
 	get_tree().current_scene.add_child(tracer)
 	tracer.play(from, end)
+	# The streak is only a look; the hit below is routed by Combat to the victim's machine.
+	Net.show_copy(TRACER.resource_path, Transform3D(Basis(), from), &"play", [from, end])
 	var victim := hit.get("collider") as Actor
 	if victim != null and victim.alive and is_enemy_of(victim):
 		deal_to(victim, a, from)
@@ -136,3 +138,14 @@ func _set_mode(mode: String) -> void:
 	if mode != _mode:
 		_mode = mode
 		Log.info("monster", "%s %s (%.0f m from %s)" % [display_name, mode, distance_to_target(), target.display_name])
+
+
+## Online, snapshots also carry the core swelling before a burst, which only the host animates.
+func net_state() -> Array:
+	return super() + [core.scale.x]
+
+
+func net_apply(state: Array) -> void:
+	super(state)
+	if state.size() >= 3:
+		core.scale = Vector3.ONE * float(state[2])

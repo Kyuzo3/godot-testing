@@ -30,6 +30,9 @@ var _hits: int = 0
 var _victims: Array[Actor] = []
 var _slowed: Array[Actor] = []
 var _running: bool = false
+## A copy of another machine's zone (see Net.show_copy): it shows the arrows and slows the monsters
+## this machine runs, but never hits; the caster's machine deals every hit.
+var is_copy: bool = false
 
 
 ## A basis whose Y axis is `normal`, for standing things on a surface.
@@ -68,6 +71,17 @@ func setup(by: Actor, rain: ArrowRainDef, point: Vector3, normal: Vector3) -> vo
 		point.x, point.y, point.z, rain.zone_radius, rain.hit_count, rain.damage_coefficient * 100.0, rain.zone_duration, rain.slow_percent])
 
 
+## On other machines: the zone cast by the Arrow Rain skill at `ability_path` (Net.show_copy setup).
+func setup_copy(ability_path: NodePath, point: Vector3, normal: Vector3) -> void:
+	var skill := Net.find(ability_path) as ArrowRain
+	if skill == null or skill.user == null or not skill.def is ArrowRainDef:
+		push_warning("[arrow_rain] zone copy: no Arrow Rain skill at %s here" % ability_path)
+		queue_free()
+		return
+	Log.info("arrow_rain", "showing %s's zone (copy: no hits, slows only monsters this machine runs)" % skill.user.display_name)
+	setup(skill.user, skill.def as ArrowRainDef, point, normal)
+
+
 func _physics_process(delta: float) -> void:
 	if not _running:
 		return
@@ -84,6 +98,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _hit_all() -> void:
+	if is_copy:
+		return
 	for body in hitbox.get_overlapping_bodies():
 		var victim := body as Actor
 		if victim == null or not victim.alive or not _user.is_enemy_of(victim):
@@ -99,6 +115,9 @@ func _hit_all() -> void:
 func _on_body_entered(body: Node3D) -> void:
 	var victim := body as Actor
 	if not _running or victim == null or not victim.alive or not _user.is_enemy_of(victim) or _slowed.has(victim):
+		return
+	if Net.online() and not victim.is_multiplayer_authority():
+		# Speed is changed by the machine that runs the victim: its zone (original or copy) slows it.
 		return
 	victim.stats.set_modifier(SLOW_SOURCE, Stats.MOVE_SPEED, 0.0, -_def.slow_percent)
 	_slowed.append(victim)

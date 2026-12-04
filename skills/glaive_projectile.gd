@@ -23,6 +23,9 @@ var _coefficient: float = 0.0
 var _total: float = 0.0
 var _leg_age: float = 0.0
 var _done: bool = false
+## A copy of one leg of another machine's glaive (see Net.show_copy): it flies to the target the thrower
+## picked and vanishes there. It never hits and never picks targets; each bounce is a new leg copy.
+var is_copy: bool = false
 
 
 ## Starts the flight from `from` toward `first_target`, using `skill`'s user and numbers.
@@ -33,6 +36,42 @@ func launch(skill: LaserGlaive, from: Vector3, first_target: Actor) -> void:
 	_coefficient = _def.damage_coefficient
 	global_position = from
 	Log.info("glaive", "thrown at %s (%.1f m away, %.0f m/s)" % [first_target.display_name, from.distance_to(first_target.center()), _def.speed])
+	_show_leg()
+
+
+## On other machines: one leg of the glaive thrown by the skill at `skill_path`, toward `target_path`.
+func setup_copy(skill_path: NodePath, target_path: NodePath) -> void:
+	_skill = Net.find(skill_path) as LaserGlaive
+	_target = Net.find(target_path) as Actor
+	if _skill == null or not _skill.def is GlaiveDef or _target == null:
+		Log.info("glaive", "leg copy dropped: thrower or target is gone here (%s -> %s)" % [skill_path, target_path])
+		_done = true
+		queue_free()
+		return
+	_def = _skill.def as GlaiveDef
+	Log.info("glaive", "showing a leg copy toward %s" % _target.display_name)
+
+
+## Shows the leg toward `_target` on the other machines.
+func _show_leg() -> void:
+	if not is_copy and Net.online():
+		Net.show_copy(scene_file_path, global_transform, &"setup_copy", [_skill.get_path(), _target.get_path()])
+
+
+## A leg copy: fly to the target, then vanish. The thrower's machine sends the next leg.
+func _copy_physics(delta: float) -> void:
+	_leg_age += delta
+	if not is_instance_valid(_target) or not _target.alive or _leg_age > _def.leg_timeout:
+		_done = true
+		queue_free()
+		return
+	var to := _target.center() - global_position
+	var step := _def.speed * delta
+	if to.length() <= step:
+		_done = true
+		queue_free()
+	else:
+		global_position += to.normalized() * step
 
 
 func _process(delta: float) -> void:
@@ -42,6 +81,9 @@ func _process(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	if _done:
+		return
+	if is_copy:
+		_copy_physics(delta)
 		return
 	if not is_instance_valid(_skill) or not is_instance_valid(_skill.user):
 		_finish("its thrower is gone")
@@ -54,6 +96,7 @@ func _physics_process(delta: float) -> void:
 		Log.info("glaive", "target lost in flight, seeking %s instead" % replacement.display_name)
 		_target = replacement
 		_leg_age = 0.0
+		_show_leg()
 	_leg_age += delta
 	if _leg_age > _def.leg_timeout:
 		_finish("could not reach %s in %.1f s" % [_target.display_name, _def.leg_timeout])
@@ -87,6 +130,7 @@ func _hit(victim: Actor) -> void:
 	_coefficient *= _def.bounce_damage_multiplier
 	_target = next
 	_leg_age = 0.0
+	_show_leg()
 	Log.info("glaive", "bounce %d/%d to %s (%.1f m), next hit %.0f%%" % [bounces_done + 1, _def.max_bounces, next.display_name, victim.center().distance_to(next.center()), _coefficient * 100.0])
 
 

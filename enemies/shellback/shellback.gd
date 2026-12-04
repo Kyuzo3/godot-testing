@@ -30,3 +30,14 @@ func _fire(a: MonsterAttack) -> void:
 
 func _attack_cancelled(_a: MonsterAttack) -> void:
 	body.rotation_degrees.x = 0.0
+
+
+## Online, snapshots also carry the rear-up and headbutt, which only the host animates.
+func net_state() -> Array:
+	return super() + [body.rotation.x]
+
+
+func net_apply(state: Array) -> void:
+	super(state)
+	if state.size() >= 3:
+		body.rotation.x = state[2]
