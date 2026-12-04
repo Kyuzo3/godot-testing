@@ -180,14 +180,81 @@ func run() -> void:
 	var alive := pack.filter(func(m: Monster) -> bool: return is_instance_valid(m) and m.is_alive()).size()
 	check(alive == 4, "chipping loot did not hurt the pack (%d/4 alive)" % alive)
 
+	step("a Nibbler that spots the player alerts its pack")
+	var lead: Monster = pack[0]
+	var ahead_n := -lead.global_basis.z
+	ahead_n.y = 0.0
+	var near_spot := lead.global_position + ahead_n.normalized() * 4.0
+	Input.action_release(&"crouch")
+	teleport_player(Vector3(clampf(near_spot.x, -13.0, 13.0), 0.1, clampf(near_spot.z, -13.0, 13.0)))
+	t = _clock
+	var spotted := func(c: Dictionary) -> bool: return c.time >= t and c.to == Monster.State.CHASE and not (c.reason as String).begins_with("alerted by")
+	var alerted := func(c: Dictionary) -> bool: return c.time >= t and (c.reason as String).begins_with("alerted by")
+	check(await wait_until(func() -> bool: return not changes.filter(spotted).is_empty(), 4.0), "a Nibbler spotted the player")
+	await seconds(0.2)
+	check(changes.filter(alerted).size() >= 1, "%d pack mates within reach were alerted and chase too" % changes.filter(alerted).size())
+	for m in pack:
+		if is_instance_valid(m) and m.is_alive():
+			dir.despawn(m, "scenario: clears the pack")
+	await frames(2)
+	check(dir.monsters().all(func(m: Monster) -> bool: return not m.name.begins_with("Nibbler")) and dir.pending_respawns().size() >= 4,
+		"the pack is despawned and queued to come back (%d respawns waiting)" % dir.pending_respawns().size())
+	Input.action_press(&"crouch")
+	teleport_player(Vector3(-12, 0.1, 12))
+	p.health.heal(100.0)
+	await seconds(1.0)
+
+	step("a Retcher latches on, retches and knocks the held item out")
+	var r2: Monster = null
+	for m in dir.monsters():
+		if m.name.begins_with("Retcher") and m.is_alive():
+			r2 = m
+	var held: Valuable = vases[0] if is_instance_valid(vases[0]) else vases[1]
+	var spare: Valuable = vases[1] if held == vases[0] else vases[0]
+	Input.action_release(&"crouch")
+	teleport_player(Vector3(-10, 0.1, 8))
+	held.global_position = Vector3(-10, 0.4, 6.6)
+	held.linear_velocity = Vector3.ZERO
+	await seconds(0.6)
+	check(await grab(held), "the player holds %s" % held.display_name)
+	# Within its 2 m notice radius, beside the player, so facing does not matter.
+	place(r2, Vector3(-8.3, 0, 8), p.global_position)
+	t = _clock
+	var hp_before := p.health.current
+	# The grab button stays pressed in a scenario, so the beam grabs again at once: watch the release.
+	var dropped := [false]
+	held.released.connect(func(_by: Node) -> void: dropped[0] = true, CONNECT_ONE_SHOT)
+	check(await wait_until(func() -> bool: return entered(r2, Monster.State.ATTACK, t), 5.0), "the Retcher reached the player and latched on")
+	check(await wait_until(func() -> bool: return p.health.current < hp_before, 8.0), "it retched on the player: %.0f -> %.0f" % [hp_before, p.health.current])
+	check(dropped[0], "the retch knocked the vase out of the beam")
+	await let_go()
+	if is_instance_valid(spare):
+		var away := (r2.get_node(^"BodyShape") as Node3D).global_position - p.eye_position()
+		away.y = 0.0
+		t = _clock
+		throw_at(spare, r2, away.normalized() * 2.5, 12.0)
+		await seconds(0.5)
+		check(entered(r2, Monster.State.STUNNED, t), "a vase hit knocked it off the face")
+		check(r2.is_alive() and absf(r2.global_position.y) < 0.2, "one throw counted once (%.0f HP left) and it dropped back to its float height (y %.2f)" % [r2.health.current, r2.global_position.y])
+	Input.action_press(&"crouch")
+	teleport_player(Vector3(-12, 0.1, 12))
+	p.health.heal(100.0)
+
 	step("a Warden shoots at a noise it hears in a clear line")
 	var dummy := level().get_node(^"TargetDummy") as Node3D
 	var dummy_hp := Health.of(dummy).current
 	var w := dir.spawn_monster(WARDEN, dummy.global_position + Vector3(0, 0, 7), 0.0, "scenario")
 	await frames(5)
-	t = _clock
-	Hearing.make(dummy.global_position, 3.0, dummy, "test knock")
-	await seconds(0.1)
-	check(entered(w, Monster.State.ATTACK, t), "the Warden heard a 3 m knock 7 m away (5x hearing) and aims")
+	# Other noises (loot still rolling) may keep it busy aiming: knock again once it is free.
+	var aimed := false
+	for attempt in 3:
+		await wait_until(func() -> bool: return w.state != Monster.State.ATTACK, 4.0)
+		t = _clock
+		Hearing.make(dummy.global_position, 3.0, dummy, "test knock")
+		await seconds(0.1)
+		if entered(w, Monster.State.ATTACK, t) and (w.get(&"_aim_point") as Vector3).distance_to(dummy.global_position) < 1.5:
+			aimed = true
+			break
+	check(aimed, "the Warden heard a 3 m knock %.1f m away (5x hearing) and aims at it" % w.global_position.distance_to(dummy.global_position))
 	check(await wait_until(func() -> bool: return Health.of(dummy).current < dummy_hp, 3.0), "its shot hit the dummy: %.0f -> %.0f" % [dummy_hp, Health.of(dummy).current])
 	Input.action_release(&"crouch")
