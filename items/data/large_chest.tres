@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1")
 display_name = "Sealed Strongbox"
-base_cost = 50
+base_cost = 12
 common_weight = 0.0
 uncommon_weight = 80.0
 legendary_weight = 20.0

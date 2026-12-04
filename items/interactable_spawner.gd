@@ -9,9 +9,9 @@ extends Node3D
 
 @export_group("Count")
 ## Fewest chests placed per stage (if there are enough spots).
-@export_range(0, 50) var chests_min: int = 6
+@export_range(0, 50) var chests_min: int = 24
 ## Most chests placed per stage.
-@export_range(0, 50) var chests_max: int = 10
+@export_range(0, 50) var chests_max: int = 28
 ## Chance in percent that a placed chest is a large one.
 @export_range(0.0, 100.0, 0.5) var large_chest_chance: float = 15.0
 
