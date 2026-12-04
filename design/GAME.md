@@ -13,6 +13,8 @@ A third-person action roguelite. The goal is for it to play like the first stage
 |---|---|
 | Ranger | Archer hero |
 | Strafe, Laser Glaive, Blink, Arrow Rain | Ranger skills |
+| Fabricator | Second hero (builder with grenades, mines, a dome and sentries), in `heroes/engineer/` |
+| Ricochet Grenades, Tripwire Mines, Ward Dome, Bolt Sentry | Fabricator skills |
 | Stage 1 | The first stage |
 
 Monster and item names are chosen by the agent that builds them, and listed in their folder.
@@ -28,6 +30,7 @@ Monster and item names are chosen by the agent that builds them, and listed in t
 | `level/` | Stage scenes, the teleporter | level agent |
 | `items/` | Items, Inventory, chests, InteractableSpawner | items agent |
 | `ui/` | HUD | items agent |
+| `heroes/engineer/` | The Fabricator: hero scene, four skills, test arena | engineer agent |
 | `tools/` | Scenario runner, scenario base, test arena | lead |
 
 ## Contracts in short
