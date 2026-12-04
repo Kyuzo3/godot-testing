@@ -56,3 +56,28 @@ Monster and item names are chosen by the agent that builds them, and listed in t
 - **Test arena** (`tools/arena/arena_main.tscn`): the full game on a flat stage with known blocks. A scenario that relies on exact positions runs there with `play.ps1 -Scene res://tools/arena/arena_main.tscn`.
 - **Scenario** (`tools/scenarios/scenario.gd`): the base for headless checks.
   - `tools/scenarios/core_chain.gd` proves the whole chain.
+
+## Multiplayer
+
+Up to 4 players. The game opens on the lobby (`ui/lobby.tscn`): pick a name and a hero, then **Single player**, **Host** or **Join** (the host's address, port 24680). The host presses **Start the run**.
+
+Trust model (`core/net.gd`): smooth clients over cheat-proofing.
+- Each player's machine runs its own hero: movement, aim, skills and the hits its attacks land. The host takes those hits as sent, with no rewind or re-check. The attacker sees its damage at once.
+- A hit on a hero is decided by that hero's machine.
+- The host runs the world: monsters, the director, bosses, chests, pickups and the teleporter.
+- Each player has their own gold. Experience and levels are shared.
+- Offline, every call works locally, so single player is unchanged.
+
+Seams every part uses:
+- `Net.spawn` / `Net.despawn`: shared runtime objects, with an owner.
+- `NetSync`: added to every Actor automatically. Snapshots are interpolated 0.1 s behind, and extras come from `net_state()` / `net_apply()`.
+- `Combat.deal`: routes the hit to the victim's owner, and the owner announces kills.
+- `Net.show_copy` / `is_copy`: copies shown for effect only. A copy never deals damage, except a monster shot on this machine's own hero.
+- `Interactable.interact`: the player pays locally, and the host runs `_use`.
+- `Net.layout_rng`: the same chests and teleporter spot on every machine.
+
+**Testing:**
+- **Two headless machines with a scenario:**
+  `powershell -File .claude/scripts/play-net.ps1 -Scenario res://tools/scenarios/net_chain.gd -Seconds 150 -Port 24690`
+- **By hand in the editor:** Debug → Customize Run Instances → enable multiple instances, set 2. In one window press Host and in the other Join (127.0.0.1).
+- **With friends:** the host forwards UDP 24680, or everyone uses a LAN or VPN (Tailscale, ZeroTier). Friends join with the host's address.
