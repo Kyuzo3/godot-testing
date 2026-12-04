@@ -451,3 +451,61 @@ Source: TP and DIR.
 - Level-up heal, starting gold.
 - Teleporter: boss-alive behaviour.
 - Map: size, chest count, teleporter spots.
+
+---
+
+## 9. Engineer (our Fabricator)
+
+Sources: E = https://riskofrain2.wiki.gg/wiki/Engineer, T = https://riskofrain2.wiki.gg/wiki/TR12_Gauss_Auto-Turret, MOD3 = https://thunderstore.io/c/riskofrain2/p/SeekingUpdates/HIFUEngineerTweaks/ (vanilla values read from its "X => Y" changes). Checked 2026-12-04. Status keys as at the top.
+
+Our names: Fabricator (hero), Ricochet Grenades, Tripwire Mines, Ward Dome, Bolt Sentry. Files are in `heroes/engineer/`.
+
+### 9a. Base stats
+
+| Stat | Value | Status | Tuned in |
+|---|---|---|---|
+| Max health | 130 (+39/lvl) | wiki (E) | `engineer_stats.tres` max_health, max_health_per_level |
+| Regen (Rainstorm) | 1.0 HP/s (+0.2/lvl) | wiki (E) | regen, regen_per_level |
+| Damage | 14 (+2.8/lvl) | wiki (E) | damage, damage_per_level |
+| Armor | 0 | wiki (E) | armor |
+| Move speed | 7 m/s | wiki (E) | move_speed |
+| Movement, jump, camera | same as the Ranger | inferred | `engineer_tuning.tres` (HeroTuning defaults) |
+
+### 9b. Skills
+
+| Skill | Number | Value | Status | Tuned in (`heroes/engineer/`) |
+|---|---|---|---|---|
+| Bouncing Grenades (primary) | Damage per grenade | 100%, proc 1.0 | wiki (E) | `grenades.tres` damage_coefficient, proc_coefficient |
+| | Max grenades | 8 | wiki (E) | max_grenades |
+| | Grenades at a tap | 1 | **unconfirmed** | min_grenades |
+| | Full charge time | 2 s | wiki (E) | charge_time |
+| | Fires itself after | 3 s of holding | wiki (E) | auto_fire_time |
+| | Burst duration | 0.7 s at attack speed 1 | wiki (E) | fire_duration |
+| | Blast radius | 3.5 m | wiki (E); MOD3 confirms vanilla 3.5 m | blast_radius |
+| | Spread | 2° random cone | **unconfirmed** (no source gives it) | spread_degrees |
+| | Bounces off the world | 2, then blows up on the next contact; blows up at once on an enemy | **unconfirmed** | max_bounces, bounce_keep |
+| | Speed / gravity / fuse | 40 m/s, 20 m/s², 2 s | **unconfirmed** | speed, gravity, fuse |
+| Pressure Mines (secondary) | Damage | 300% weakly armed, 900% fully armed, no falloff, proc 1.0 | wiki (E) | `mines.tres` weak_coefficient, damage_coefficient |
+| | Cooldown / charges | 8 s, 4 charges | wiki (cooldown, E); mod-page (4 charges, MOD3) | cooldown, stocks |
+| | Max out at once | 4 (the oldest goes) | wiki (E: "Can place up to 4") | max_active |
+| | Trigger radius, full arm | 7.5 m | wiki (E) | full_trigger_radius |
+| | Trigger radius, weak arm | 3 m | **unconfirmed** | weak_trigger_radius |
+| | Arm times | weak 0.5 s, full 3 s after landing | **unconfirmed** (wiki: "a few seconds") | weak_arm_time, full_arm_time |
+| | Blast radius | 8 m | **unconfirmed** (kept ≥ the trigger radius so the trigger is always hit) | blast_radius |
+| | Throw | 25 m/s + 4 m/s up, 25 m/s² gravity; sticks to the world, passes enemies | **unconfirmed** (wiki: does not stick to enemies) | throw_speed, throw_lift, gravity |
+| Bubble Shield (utility) | Cooldown | 25 s, 1 charge | wiki (E) | `dome.tres` cooldown, stocks |
+| | Duration / radius | 15 s, 10 m | wiki (E); MOD3 confirms both | duration, radius |
+| | Max out at once | 1 | wiki (E) | max_active |
+| | Blocks | enemy shots and hits coming in from outside; shots from inside go out; enemies that walk in can hit | wiki (E) | `dome.gd` |
+| | Warning flash | last 2 s | wiki (behaviour) / **unconfirmed** (time) | warn_time |
+| | Placement | on the ground under the crosshair, up to 12 m away (RoR2 throws it) | **unconfirmed** | place_range |
+| TR12 Gauss Auto-Turret (special) | Cooldown / charges | 30 s, 2 charges | wiki (T) | `sentry.tres` cooldown, stocks |
+| | Max out at once | 2 (a third removes the oldest) | wiki (cap, T) / **unconfirmed** (what a third does) | max_active |
+| | Health / regen | 130 (+39/lvl), 1.5 (+0.3/lvl) | wiki (T) | `sentry_stats.tres` |
+| | Damage stat | 16 (+3.2/lvl) | wiki (T) | `sentry_stats.tres` damage |
+| | Shot | 70% per shot, proc 1.0, every 0.35 s (≈3/s, ≈200%/s) | wiki (T notes; the tooltip says 100%) | damage_coefficient, proc_coefficient, shot_interval |
+| | Range | targets within 60 m; shots reach 200 m | wiki (T) | target_range, shot_range |
+| | Items | copies all the Engineer's items when placed; later pickups only reach a new turret | wiki (T) | `sentry.gd` _copy_items |
+| | Level | follows its builder | inferred | `sentry.gd` _follow_level |
+| | Placement | on the ground under the crosshair, up to 12 m away (RoR2 uses a blueprint) | **unconfirmed** | place_range |
+| | Shot falloff | not modelled | wiki says default falloff applies | – |
