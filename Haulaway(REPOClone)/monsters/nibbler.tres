@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="NibblerTuning" format=3]
+
+[ext_resource type="Script" path="res://monsters/nibbler_tuning.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Nibbler"
+tier = 1
+group_size = 4
+max_health = 20.0
+stun_min_damage = 1.0
+stun_seconds = 3.0
+wander_speed = 2.5
+investigate_speed = 3.0
+chase_speed = 3.5
+turn_speed = 540.0
+wander_radius = 8.0
+sight_range = 15.0
+sight_cone_degrees = 90.0
+detect_seconds = 1.0
+detect_seconds_crouched = 2.25
+proximity_radius = 2.0
+proximity_radius_crouched = 1.5
+lose_track_seconds = 3.0
+search_seconds = 6.0
+search_radius = 4.0
+hearing_factor = 1.0
+attack_name = "pick"
+attack_range = 0.9
+attack_damage = 10.0
+attack_windup = 0.4
+attack_cooldown = 1.2
+orb_value = Vector2i(0, 0)
+pack_alert_radius = 12.0
+loot_sense_range = 6.0
+loot_look_interval = 0.5
+swing_reach = 0.9
+swing_speed = 5.5
+swing_interval = 1.5

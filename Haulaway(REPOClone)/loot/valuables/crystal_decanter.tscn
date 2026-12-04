@@ -1,0 +1,73 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://loot/loot_valuable.gd" id="1"]
+[ext_resource type="Resource" path="res://core/durability/weak_plus_plus.tres" id="2"]
+
+[sub_resource type="CylinderShape3D" id="body"]
+height = 0.34
+radius = 0.08
+
+[sub_resource type="StandardMaterial3D" id="crystal"]
+transparency = 1
+albedo_color = Color(0.85, 0.92, 0.95, 0.4)
+metallic = 0.3
+roughness = 0.0
+
+[sub_resource type="StandardMaterial3D" id="liquor"]
+albedo_color = Color(0.55, 0.25, 0.05, 1)
+roughness = 0.1
+
+[sub_resource type="CylinderMesh" id="belly"]
+material = SubResource("crystal")
+top_radius = 0.06
+bottom_radius = 0.08
+height = 0.18
+
+[sub_resource type="CylinderMesh" id="drink"]
+material = SubResource("liquor")
+top_radius = 0.068
+bottom_radius = 0.075
+height = 0.1
+
+[sub_resource type="CylinderMesh" id="neck"]
+material = SubResource("crystal")
+top_radius = 0.025
+bottom_radius = 0.04
+height = 0.08
+
+[sub_resource type="SphereMesh" id="stopper"]
+material = SubResource("crystal")
+radius = 0.035
+height = 0.07
+radial_segments = 8
+rings = 4
+
+[node name="CrystalDecanter" type="RigidBody3D"]
+mass = 0.8
+script = ExtResource("1")
+value_min = 2000
+value_max = 3000
+debris_count = 12
+display_name = "Crystal Decanter"
+base_value = 2000
+size = 2
+impact_rules = ExtResource("2")
+
+[node name="BodyShape" type="CollisionShape3D" parent="."]
+shape = SubResource("body")
+
+[node name="Drink" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.11, 0)
+mesh = SubResource("drink")
+
+[node name="Belly" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.08, 0)
+mesh = SubResource("belly")
+
+[node name="Neck" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.05, 0)
+mesh = SubResource("neck")
+
+[node name="Stopper" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.125, 0)
+mesh = SubResource("stopper")

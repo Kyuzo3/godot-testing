@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://level/pieces/materials/dark_wood.tres" id="dark_wood"]
+[ext_resource type="Material" path="res://level/pieces/materials/linen.tres" id="linen"]
+[ext_resource type="Material" path="res://level/pieces/materials/cloth.tres" id="cloth"]
+[ext_resource type="Material" path="res://level/pieces/materials/metal.tres" id="metal"]
+
+[sub_resource type="BoxShape3D" id="Body_s"]
+size = Vector3(1.2,2.1,0.6)
+
+[sub_resource type="BoxMesh" id="Body_m"]
+material = ExtResource("dark_wood")
+size = Vector3(1.2,2.1,0.6)
+
+[node name="Wardrobe" type="StaticBody3D"]
+
+[node name="BodyShape" type="CollisionShape3D" parent="."]
+position = Vector3(0,1.05,0)
+shape = SubResource("Body_s")
+
+[node name="BodyMesh" type="MeshInstance3D" parent="."]
+position = Vector3(0,1.05,0)
+mesh = SubResource("Body_m")

@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "wallpaper_red"
+albedo_color = Color(0.38, 0.17, 0.16, 1)
+roughness = 0.9
+uv1_triplanar = true

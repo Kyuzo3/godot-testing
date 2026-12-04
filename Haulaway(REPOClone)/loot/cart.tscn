@@ -1,0 +1,171 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://loot/cart.gd" id="1"]
+
+[sub_resource type="PhysicsMaterial" id="wheels"]
+friction = 0.06
+
+[sub_resource type="BoxShape3D" id="chassis_shape"]
+size = Vector3(1.3, 0.3, 0.9)
+
+[sub_resource type="BoxShape3D" id="side_wall_shape"]
+size = Vector3(1.3, 0.5, 0.1)
+
+[sub_resource type="BoxShape3D" id="end_wall_shape"]
+size = Vector3(0.1, 0.5, 0.8)
+
+[sub_resource type="BoxShape3D" id="handle_shape"]
+size = Vector3(0.9, 0.06, 0.06)
+
+[sub_resource type="BoxShape3D" id="bed_shape"]
+size = Vector3(1.18, 0.66, 0.78)
+
+[sub_resource type="StandardMaterial3D" id="steel"]
+albedo_color = Color(0.55, 0.58, 0.6, 1)
+metallic = 0.8
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="padding"]
+albedo_color = Color(0.18, 0.32, 0.45, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="rubber"]
+albedo_color = Color(0.08, 0.08, 0.08, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="grip"]
+albedo_color = Color(0.9, 0.45, 0.1, 1)
+roughness = 0.6
+
+[sub_resource type="BoxMesh" id="chassis_mesh"]
+material = SubResource("steel")
+size = Vector3(1.3, 0.12, 0.9)
+
+[sub_resource type="BoxMesh" id="pad_mesh"]
+material = SubResource("padding")
+size = Vector3(1.2, 0.04, 0.8)
+
+[sub_resource type="BoxMesh" id="side_wall_mesh"]
+material = SubResource("steel")
+size = Vector3(1.3, 0.5, 0.1)
+
+[sub_resource type="BoxMesh" id="end_wall_mesh"]
+material = SubResource("steel")
+size = Vector3(0.1, 0.5, 0.8)
+
+[sub_resource type="CylinderMesh" id="wheel_mesh"]
+material = SubResource("rubber")
+top_radius = 0.1
+bottom_radius = 0.1
+height = 0.06
+
+[sub_resource type="BoxMesh" id="handle_mesh"]
+material = SubResource("grip")
+size = Vector3(0.9, 0.05, 0.05)
+
+[sub_resource type="BoxMesh" id="post_mesh"]
+material = SubResource("steel")
+size = Vector3(0.04, 0.4, 0.04)
+
+[node name="Cart" type="RigidBody3D"]
+mass = 8.0
+physics_material_override = SubResource("wheels")
+angular_damp = 2.0
+axis_lock_angular_x = true
+axis_lock_angular_z = true
+script = ExtResource("1")
+display_name = "Cart"
+
+[node name="BodyShape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.15, 0)
+shape = SubResource("chassis_shape")
+
+[node name="LeftWallShape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.55, -0.425)
+shape = SubResource("side_wall_shape")
+
+[node name="RightWallShape" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.55, 0.425)
+shape = SubResource("side_wall_shape")
+
+[node name="FrontWallShape" type="CollisionShape3D" parent="."]
+position = Vector3(-0.625, 0.55, 0)
+shape = SubResource("end_wall_shape")
+
+[node name="BackWallShape" type="CollisionShape3D" parent="."]
+position = Vector3(0.625, 0.55, 0)
+shape = SubResource("end_wall_shape")
+
+[node name="HandleShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.85, 0.95, 0)
+shape = SubResource("handle_shape")
+
+[node name="Handle" type="Marker3D" parent="."]
+position = Vector3(0.85, 0.95, 0)
+
+[node name="Chassis" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.24, 0)
+mesh = SubResource("chassis_mesh")
+
+[node name="Padding" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.32, 0)
+mesh = SubResource("pad_mesh")
+
+[node name="LeftWall" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.55, -0.425)
+mesh = SubResource("side_wall_mesh")
+
+[node name="RightWall" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.55, 0.425)
+mesh = SubResource("side_wall_mesh")
+
+[node name="FrontWall" type="MeshInstance3D" parent="."]
+position = Vector3(-0.625, 0.55, 0)
+mesh = SubResource("end_wall_mesh")
+
+[node name="BackWall" type="MeshInstance3D" parent="."]
+position = Vector3(0.625, 0.55, 0)
+mesh = SubResource("end_wall_mesh")
+
+[node name="HandleBar" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.85, 0.95, 0)
+mesh = SubResource("handle_mesh")
+
+[node name="PostLeft" type="MeshInstance3D" parent="."]
+position = Vector3(0.74, 0.76, -0.4)
+mesh = SubResource("post_mesh")
+
+[node name="PostRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.74, 0.76, 0.4)
+mesh = SubResource("post_mesh")
+
+[node name="WheelFL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.5, 0.1, -0.47)
+mesh = SubResource("wheel_mesh")
+
+[node name="WheelFR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.5, 0.1, 0.47)
+mesh = SubResource("wheel_mesh")
+
+[node name="WheelBL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.5, 0.1, -0.47)
+mesh = SubResource("wheel_mesh")
+
+[node name="WheelBR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.5, 0.1, 0.47)
+mesh = SubResource("wheel_mesh")
+
+[node name="Bed" type="Area3D" parent="."]
+position = Vector3(0, 0.6, 0)
+
+[node name="BedShape" type="CollisionShape3D" parent="Bed"]
+shape = SubResource("bed_shape")
+
+[node name="Display" type="Label3D" parent="."]
+position = Vector3(0.85, 1.1, 0)
+pixel_size = 0.003
+billboard = 1
+modulate = Color(0.5, 1, 0.6, 1)
+outline_size = 8
+text = "$0"
+font_size = 48

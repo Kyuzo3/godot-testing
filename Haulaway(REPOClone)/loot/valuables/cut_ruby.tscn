@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://loot/loot_valuable.gd" id="1"]
+[ext_resource type="Resource" path="res://core/durability/strong.tres" id="2"]
+
+[sub_resource type="SphereShape3D" id="body"]
+radius = 0.045
+
+[sub_resource type="StandardMaterial3D" id="ruby"]
+albedo_color = Color(0.78, 0.05, 0.12, 1)
+metallic = 0.3
+roughness = 0.05
+emission_enabled = true
+emission = Color(0.35, 0, 0.03, 1)
+
+[sub_resource type="StandardMaterial3D" id="gold"]
+albedo_color = Color(0.86, 0.68, 0.28, 1)
+metallic = 0.9
+roughness = 0.25
+
+[sub_resource type="SphereMesh" id="gem"]
+material = SubResource("ruby")
+radius = 0.045
+height = 0.07
+radial_segments = 6
+rings = 2
+
+[sub_resource type="CylinderMesh" id="setting"]
+material = SubResource("gold")
+top_radius = 0.032
+bottom_radius = 0.026
+height = 0.016
+
+[node name="CutRuby" type="RigidBody3D"]
+mass = 0.5
+script = ExtResource("1")
+value_min = 1200
+value_max = 2000
+debris_count = 6
+display_name = "Cut Ruby"
+base_value = 1200
+size = 0
+impact_rules = ExtResource("2")
+
+[node name="BodyShape" type="CollisionShape3D" parent="."]
+shape = SubResource("body")
+
+[node name="Gem" type="MeshInstance3D" parent="."]
+mesh = SubResource("gem")
+
+[node name="Setting" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.032, 0)
+mesh = SubResource("setting")

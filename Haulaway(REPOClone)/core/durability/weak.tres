@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="ImpactRules" format=3]
+
+[ext_resource type="Script" path="res://core/impact_rules.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+loss = Vector3(0.04, 0.12, 0.35)

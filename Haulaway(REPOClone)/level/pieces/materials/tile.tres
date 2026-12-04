@@ -1,0 +1,7 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "tile"
+albedo_color = Color(0.55, 0.57, 0.55, 1)
+roughness = 0.35
+uv1_triplanar = true

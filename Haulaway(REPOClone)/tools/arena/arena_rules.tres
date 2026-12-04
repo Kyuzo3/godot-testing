@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="LevelRules" format=3]
+
+[ext_resource type="Script" path="res://core/level_rules.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+quota = 1000
+extract_delay = 1.0

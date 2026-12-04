@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://loot/loot_valuable.gd" id="1"]
+[ext_resource type="Resource" path="res://core/durability/strong.tres" id="2"]
+
+[sub_resource type="BoxShape3D" id="body"]
+size = Vector3(0.45, 0.72, 0.35)
+
+[sub_resource type="StandardMaterial3D" id="marble"]
+albedo_color = Color(0.9, 0.88, 0.84, 1)
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_color = Color(0.3, 0.29, 0.3, 1)
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="plinth"]
+material = SubResource("stone")
+size = Vector3(0.3, 0.16, 0.3)
+
+[sub_resource type="CapsuleMesh" id="chest"]
+material = SubResource("marble")
+radius = 0.16
+height = 0.45
+
+[sub_resource type="SphereMesh" id="head"]
+material = SubResource("marble")
+radius = 0.11
+height = 0.25
+
+[node name="MarbleBust" type="RigidBody3D"]
+mass = 6.0
+script = ExtResource("1")
+value_min = 9500
+value_max = 12000
+debris_count = 16
+display_name = "Marble Bust"
+base_value = 9500
+size = 3
+impact_rules = ExtResource("2")
+
+[node name="BodyShape" type="CollisionShape3D" parent="."]
+shape = SubResource("body")
+
+[node name="Plinth" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.28, 0)
+mesh = SubResource("plinth")
+
+[node name="Chest" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, -0.08, 0)
+mesh = SubResource("chest")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.22, 0)
+mesh = SubResource("head")
