@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://loot/valuable_spawner.gd" id="1"]
+[ext_resource type="PackedScene" path="res://loot/valuables/banknote_bundle.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://loot/valuables/brass_music_box.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://loot/valuables/candlestick_telephone.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://loot/valuables/crystal_decanter.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://loot/valuables/cut_ruby.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://loot/valuables/gilded_portrait.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://loot/valuables/gilded_statue.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://loot/valuables/grandfather_clock.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://loot/valuables/harpsichord.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://loot/valuables/marble_bust.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://loot/valuables/painted_urn.tscn" id="12"]
+[ext_resource type="PackedScene" path="res://loot/valuables/pocket_watch.tscn" id="13"]
+[ext_resource type="PackedScene" path="res://loot/valuables/porcelain_dancer.tscn" id="14"]
+[ext_resource type="PackedScene" path="res://loot/valuables/ship_lantern.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://loot/valuables/silver_goblet.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://loot/valuables/snow_globe.tscn" id="17"]
+
+[node name="ValuableSpawner" type="Node"]
+script = ExtResource("1")
+valuable_scenes = Array[PackedScene]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13"), ExtResource("14"), ExtResource("15"), ExtResource("16"), ExtResource("17")])
