@@ -35,11 +35,12 @@ func _fire_one() -> void:
 	if strafe.arrow_scene == null:
 		push_error("[skill] %s has no arrow scene" % def.display_name)
 		return
-	var arrow := strafe.arrow_scene.instantiate() as Projectile
-	hero.get_parent().add_child(arrow)
 	var target := hero.target
 	if target == null:
 		Log.info("skill", "%s arrow dropped: target lost" % def.display_name)
 		return
+	# Projectile.launch() shows the arrow on the other machines (Net.echo_projectile) as a harmless copy.
+	var arrow := strafe.arrow_scene.instantiate() as Projectile
+	hero.get_parent().add_child(arrow)
 	arrow.launch(hero.muzzle_position(), target.center(), make_damage(), target)
 	Log.info("skill", "%s arrow at %s" % [def.display_name, target.display_name])

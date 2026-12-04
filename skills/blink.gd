@@ -38,6 +38,7 @@ func _activate() -> void:
 	hero.velocity = Vector3.ZERO
 	if blink.hide_model:
 		hero.model.visible = false
+		_show_model_elsewhere(false)
 	Log.info("skill", "%s from (%.1f, %.1f, %.1f) toward (%.2f, %.2f, %.2f) at %.1f m/s for %.2f s (up to %.1f m)" % [
 		def.display_name, _start.x, _start.y, _start.z, _direction.x, _direction.y, _direction.z, _speed, _time_left, _speed * _time_left])
 
@@ -82,8 +83,28 @@ func _end(reason: String) -> void:
 	hero.hovering = false
 	hero.velocity.y = 0.0
 	hero.model.visible = true
+	if (def as BlinkDef).hide_model:
+		_show_model_elsewhere(true)
 	var end := hero.global_position
 	var why := reason
 	if why.is_empty():
 		why = "stopped against %s" % _blocked_by if not _blocked_by.is_empty() else "full length"
 	Log.info("skill", "%s ended at (%.1f, %.1f, %.1f), %.1f m from the start: %s" % [def.display_name, end.x, end.y, end.z, _start.distance_to(end), why])
+
+
+# --- Network ------------------------------------------------------------------
+
+## The hero's copies on other machines vanish and come back with it. The skill node has the same path
+## and owner everywhere, so the owner calls this on its copies.
+func _show_model_elsewhere(shown: bool) -> void:
+	if Net.online() and is_multiplayer_authority():
+		_set_model_shown.rpc(shown)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _set_model_shown(shown: bool) -> void:
+	var hero := user as Hero
+	if hero == null:
+		return
+	hero.model.visible = shown
+	Log.info("skill", "%s's copy %s (%s on its machine)" % [hero.display_name, "reappears" if shown else "vanishes", def.display_name])

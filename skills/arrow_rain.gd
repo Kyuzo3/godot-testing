@@ -139,6 +139,7 @@ func _confirm(trigger: String) -> void:
 	var zone := rain.zone_scene.instantiate() as ArrowRainZone
 	user.get_parent().add_child(zone)
 	zone.setup(user, rain, point, normal)
+	Net.show_copy(rain.zone_scene.resource_path, zone.global_transform, &"setup_copy", [get_path(), point, normal])
 	_end_aim("cast (%s) at (%.1f, %.1f, %.1f), %.1f m from the hero" % [trigger, point.x, point.y, point.z, user.global_position.distance_to(point)])
 
 
