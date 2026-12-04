@@ -2,26 +2,53 @@ class_name EngineerAbility
 extends Ability
 ## Base of the Fabricator's four skills. Every runtime object a skill makes (grenade, mine, dome,
 ## sentry) is created through _spawn_object: the one place networking hooks into spawns.
-## Each object keeps its own behaviour in its scene script and is configured by one setup() call.
+## Each object keeps its own behaviour in its scene script.
+##
+## Online (trust model in core/net.gd), a skill runs only on its player's machine and picks a reach:
+## - OWNER_ONLY (grenades, mines): made here and judged here. The skill then calls _show_copies so
+##   other machines get a harmless copy (is_copy) that only moves and pops.
+## - SHARED (dome, sentry): made on every machine through Net.spawn, owned by the user's peer, and
+##   set up from `data` by the object's own net_setup().
+## Offline both reaches make one local object, as before.
+
+enum Reach { OWNER_ONLY, SHARED }
 
 ## How far a ground probe looks down from a point, in meters.
 const GROUND_PROBE_DEPTH := 200.0
 
 
 ## Creates `scene` at `xform` next to the user (in the stage) and returns it, or null if it can't.
-func _spawn_object(scene: PackedScene, xform: Transform3D) -> Node3D:
+## The node gets a name no other machine uses, so copies and rpcs can find it by path.
+func _spawn_object(scene: PackedScene, xform: Transform3D, reach: Reach = Reach.OWNER_ONLY, data: Dictionary = {}) -> Node3D:
 	if scene == null:
 		push_error("[engineer] %s has no scene to spawn" % def.display_name)
 		return null
-	var node := scene.instantiate() as Node3D
-	if node == null:
-		push_error("[engineer] %s scene %s has no Node3D root" % [def.display_name, scene.resource_path])
-		return null
 	var parent := user.get_parent() if user != null and user.get_parent() != null else get_tree().current_scene
-	parent.add_child(node, true)
-	node.global_transform = xform
-	Log.info("engineer", "%s spawned %s at (%.1f, %.1f, %.1f)" % [def.display_name, node.name, xform.origin.x, xform.origin.y, xform.origin.z])
+	var node_name := Net.unique_name(scene.resource_path.get_file().get_basename().to_pascal_case())
+	var node: Node3D
+	if reach == Reach.SHARED:
+		node = Net.spawn(scene.resource_path, parent, node_name, xform, user.get_multiplayer_authority(), data) as Node3D
+		if node == null:
+			push_error("[engineer] %s: Net.spawn of %s gave nothing" % [def.display_name, scene.resource_path])
+			return null
+	else:
+		node = scene.instantiate() as Node3D
+		if node == null:
+			push_error("[engineer] %s scene %s has no Node3D root" % [def.display_name, scene.resource_path])
+			return null
+		node.name = node_name
+		parent.add_child(node)
+		node.global_transform = xform
+	Log.info("engineer", "%s spawned %s (%s) at (%.1f, %.1f, %.1f)" % [def.display_name, node.name,
+		"on every machine" if reach == Reach.SHARED and Net.online() else "here", xform.origin.x, xform.origin.y, xform.origin.z])
 	return node
+
+
+## Shows a harmless copy of an owner-only object on the other machines (nothing offline).
+## `args` go to the copy's `setup` method and may not hold Nodes: send paths.
+func _show_copies(scene: PackedScene, xform: Transform3D, setup: StringName, args: Array) -> void:
+	if Net.online():
+		Net.show_copy(scene.resource_path, xform, setup, args)
 
 
 ## Ground point under the crosshair, at most `max_range` meters (flat distance) from the user.

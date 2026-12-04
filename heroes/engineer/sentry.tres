@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://heroes/engineer/sentry_def.gd" id="1"]
 [ext_resource type="PackedScene" path="res://heroes/engineer/sentry.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://heroes/engineer/bolt_tracer.tscn" id="3"]
 
 [resource]
 script = ExtResource("1")
@@ -12,6 +13,7 @@ target_range = 60.0
 shot_interval = 0.35
 shot_range = 200.0
 tracer_time = 0.06
+tracer_copy_scene = ExtResource("3")
 id = &"bolt_sentry"
 display_name = "Bolt Sentry"
 description = "Build a sentry that copies your items and fires bolts for 70% damage, about 3 a second. Up to 2 out."

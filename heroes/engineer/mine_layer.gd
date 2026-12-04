@@ -21,10 +21,14 @@ func _activate() -> void:
 	var from := hero.muzzle_position() if hero != null else user.center()
 	var aim := hero.crosshair_point() if hero != null else from - user.global_basis.z * 10.0
 	var direction := (aim - from).normalized()
-	var mine := _spawn_object(m.mine_scene, Transform3D(Basis.IDENTITY, from)) as EngiMine
+	var xform := Transform3D(Basis.IDENTITY, from)
+	var throw := direction * m.throw_speed + Vector3.UP * m.throw_lift
+	var mine := _spawn_object(m.mine_scene, xform) as EngiMine
 	if mine == null:
 		return
-	mine.setup(user, m, direction * m.throw_speed + Vector3.UP * m.throw_lift)
+	mine.setup(user, m, throw)
+	# The copy takes the same name, so this mine can tell it when to pop or go.
+	_show_copies(m.mine_scene, xform, &"setup_copy", [String(mine.name), user.get_path(), m.resource_path, throw])
 	_prune(mines)
 	mines.append(mine)
 	Log.info("skill", "%s thrown, %d/%d mines out" % [def.display_name, mines.size(), m.max_active])

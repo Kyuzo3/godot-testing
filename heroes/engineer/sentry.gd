@@ -7,6 +7,11 @@ extends Actor
 ##
 ## Its inventory node is named SentryInventory, not Inventory, so item pickups (which look for a
 ## child named Inventory) never go into a sentry.
+##
+## Online it is shared state: Net.spawn makes it on every machine, owned by the builder's peer, and
+## NetSync mirrors its position and health. Only the owner's sentry aims, shoots and deals damage;
+## other machines see each bolt through a tracer copy (Net.show_copy). The owner copies the items,
+## and the Inventory mirrors them to the other machines' sentry. Only the owner removes it (Net.despawn).
 
 ## Meters per second squared pulling it down onto the ground.
 @export_range(0, 100) var gravity: float = 20.0
@@ -28,6 +33,33 @@ var _def: EngiSentryDef
 var _cooldown_left: float = 0.0
 var _tracer_left: float = 0.0
 var _retired: bool = false
+## From Net.spawn: {"builder": NodePath, "def": EngiSentryDef path}.
+var _spawn_data: Dictionary = {}
+
+
+## Called by Net before the sentry enters the tree, on every machine (offline too).
+func net_setup(data: Dictionary) -> void:
+	_spawn_data = data
+
+
+func _ready() -> void:
+	if not _spawn_data.is_empty():
+		# Deferred: Net places the node after it enters the tree.
+		_setup_from_data.call_deferred()
+
+
+func _setup_from_data() -> void:
+	var by := Net.find(_spawn_data.get("builder", NodePath())) as Actor
+	var sentry_def := load(String(_spawn_data.get("def", ""))) as EngiSentryDef
+	if by == null or sentry_def == null:
+		push_warning("[sentry] %s: no builder at %s or no def at %s here" % [name, _spawn_data.get("builder"), _spawn_data.get("def")])
+		return
+	setup(by, sentry_def)
+
+
+## True offline, or on the builder's machine: the sentry that aims, shoots and decides.
+func is_owner_machine() -> bool:
+	return not Net.online() or is_multiplayer_authority()
 
 
 func setup(by: Actor, sentry_def: EngiSentryDef) -> void:
@@ -38,12 +70,17 @@ func setup(by: Actor, sentry_def: EngiSentryDef) -> void:
 	health = max_health()
 	if tracer != null:
 		tracer.visible = false
-	var copied := _copy_items(by)
-	Log.info("sentry", "%s built by %s: %s, %d items copied, range %.0f m, a bolt every %.2f s" % [
-		name, by.display_name, stats.describe(), copied, _def.target_range, _shot_interval()])
+	if is_owner_machine():
+		var copied := _copy_items(by)
+		Log.info("sentry", "%s built by %s: %s, %d items copied, range %.0f m, a bolt every %.2f s" % [
+			name, by.display_name, stats.describe(), copied, _def.target_range, _shot_interval()])
+	else:
+		Log.info("sentry", "%s built by %s on peer %d: shown here, its items arrive from there" % [
+			name, by.display_name, get_multiplayer_authority()])
 
 
 ## Gives the sentry the same items, in the same counts, as the builder carries now.
+## Online, the sentry's Inventory mirrors each add to the other machines.
 func _copy_items(by: Actor) -> int:
 	if inventory == null:
 		push_error("[sentry] %s has no inventory node" % name)
@@ -67,24 +104,30 @@ func _shot_interval() -> float:
 func _physics_process(delta: float) -> void:
 	if not alive or _def == null:
 		return
+	_follow_level()
+	if _tracer_left > 0.0:
+		_tracer_left -= delta
+		if _tracer_left <= 0.0 and tracer != null:
+			tracer.visible = false
+	if not is_owner_machine():
+		# A copy: NetSync moves it. If its builder left the game, nobody will remove it: do it here.
+		if not is_instance_valid(builder):
+			Log.info("sentry", "%s: its builder is gone, removing the copy here" % name)
+			queue_free()
+		return
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	velocity.x = 0.0
 	velocity.z = 0.0
 	move_and_slide()
-	_follow_level()
 	_update_target()
 	_cooldown_left -= delta
 	if target != null and _cooldown_left <= 0.0:
 		_shoot(target)
 		_cooldown_left = _shot_interval()
-	if _tracer_left > 0.0:
-		_tracer_left -= delta
-		if _tracer_left <= 0.0 and tracer != null:
-			tracer.visible = false
 
 
-## Run levels only its hero, so the sentry copies its builder's level.
+## The sentry keeps its builder's level.
 func _follow_level() -> void:
 	if is_instance_valid(builder) and builder.stats.level != stats.level:
 		stats.level = builder.stats.level
@@ -115,7 +158,8 @@ func _still_good(other: Variant) -> bool:
 		and Targeting.has_line_of_sight(self, muzzle.global_position, actor.center())
 
 
-## The hit decision: a hitscan bolt toward `victim`; the first enemy or wall on the line stops it.
+## The hit decision (owner's machine only): a hitscan bolt toward `victim`; the first enemy or wall
+## on the line stops it. A hit on another machine's actor is sent there by Combat.deal.
 func _shoot(victim: Actor) -> void:
 	var from := muzzle.global_position
 	var direction := (victim.center() - from).normalized()
@@ -128,6 +172,8 @@ func _shoot(victim: Actor) -> void:
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	var end: Vector3 = hit.position if not hit.is_empty() else from + direction * _def.shot_range
 	_show_tracer(from, end)
+	if _def.tracer_copy_scene != null:
+		Net.show_copy(_def.tracer_copy_scene.resource_path, Transform3D(Basis(), from), &"setup", [from, end, _def.tracer_time])
 	shots += 1
 	var struck := hit.collider as Actor if not hit.is_empty() else null
 	if struck == null or not is_enemy_of(struck):
@@ -151,14 +197,17 @@ func _show_tracer(from: Vector3, to: Vector3) -> void:
 	_tracer_left = _def.tracer_time
 
 
-## Removes the sentry without dying (replaced, tests).
+## Removes the sentry without dying (replaced, tests). Only the owner removes it, on every machine.
 func retire(reason: String) -> void:
 	if _retired:
+		return
+	if not is_owner_machine():
+		push_warning("[sentry] %s: retire (%s) asked on a machine that does not own it: ignored" % [name, reason])
 		return
 	_retired = true
 	alive = false
 	Log.info("sentry", "%s removed (%s) after %d bolts" % [name, reason, shots])
-	queue_free()
+	Net.despawn(self)
 
 
 func _on_death(info: DamageInfo) -> void:
