@@ -5,14 +5,17 @@
 ##   - the object scenes in world/objects/, world/systems/world_runtime.tscn
 ##   - world/encounters/bramble_trail.tres
 ##   - the maps in world/maps/
-## The saved maps are the source of truth: designers edit them in the editor. This script skips maps
-## and the encounter table that already exist unless OVERWRITE_MAPS is true.
+## The saved maps, people, objects and the runtime scene are the source of truth: designers edit them in
+## the editor. This script skips the ones that already exist unless OVERWRITE_MAPS / OVERWRITE_SCENES is
+## true. The tile set and the SpriteFrames are always rebuilt: they only mirror the PNGs and WorldTiles.
 ## Run headless (as a scenario node so autoload and class names resolve):
 ##   powershell -File .claude/scripts/play.ps1 -Scene res://tools/arena/arena_main.tscn -Scenario res://world/maps/build_world.gd
 extends Node
 
 ## Rebuild maps and the encounter table even if they exist (this throws away editor changes to them).
 const OVERWRITE_MAPS := false
+## Rebuild the people, object and runtime scenes even if they exist (throws away editor changes to them).
+const OVERWRITE_SCENES := false
 
 const MAPS := "res://world/maps/"
 const PEOPLE := "res://world/people/"
@@ -85,7 +88,11 @@ func _save(res: Resource, path: String) -> void:
 	print("build_world: saved %s (err %d)" % [path, err])
 
 
-func _pack_node(root: Node, path: String) -> void:
+func _pack_node(root: Node, path: String, guarded: bool = true) -> void:
+	if guarded and ResourceLoader.exists(path) and not OVERWRITE_SCENES:
+		print("build_world: kept %s (exists)" % path)
+		root.free()
+		return
 	var scene := PackedScene.new()
 	var err := scene.pack(root)
 	if err != OK:
@@ -258,8 +265,7 @@ func _layer(layer_name: String) -> TileMapLayer:
 
 
 func _pack(path: String) -> void:
-	var map := _map
-	_pack_node(map, path)
+	_pack_node(_map, path, false)
 
 
 func _tile(layer: TileMapLayer, cell: Vector2i, tile_name: String) -> void:

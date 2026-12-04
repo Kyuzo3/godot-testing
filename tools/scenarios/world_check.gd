@@ -126,6 +126,24 @@ func run() -> void:
 	check(GameState.bag.get(&"potion", 0) == potions + 1 and GameState.flag(&"item_bramble_potion"), "picked up a potion (%d)" % GameState.bag.get(&"potion", 0))
 	check(World.map.find_child("ItemPotion", true, false) == null or (World.map.find_child("ItemPotion", true, false) as Node).is_queued_for_deletion(), "the item is gone")
 
+	step("losing to a trainer whites out")
+	starter.level = 1
+	starter.heal_fully()
+	starter.hp = 1
+	var money_before := GameState.money
+	battles.clear()
+	await walk_to(Vector2i(10, 18))
+	await walk(Vector2i.UP, 1)
+	await frames(5)
+	await wait_free(60)
+	check(battles.size() == 1 and battles[0].trainer_name == "Bug Catcher Wes", "Wes battled: %s" % [battles.map(func(r: BattleRequest) -> String: return r.describe())])
+	check(World.map.map_name == "Home 1F" and player().cell() == cell_of("Heal"), "whited out home to %s %s" % [World.map.map_name, player().cell()])
+	check(World.busy_count == 0 and not WorldRuntime.instance.whiting_out and not GameState.flag(&"whited_out"), "busy %d, whiteout finished" % World.busy_count)
+	check(not GameState.flag(&"beat_wes"), "Wes is still unbeaten")
+	check(GameState.money < money_before, "money %d -> %d" % [money_before, GameState.money])
+	starter.level = 40
+	starter.heal_fully()
+
 	step("whiting out goes home")
 	GameState.party[0].hp = 1
 	GameState.set_flag(&"whited_out")

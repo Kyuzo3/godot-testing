@@ -49,8 +49,10 @@ func close() -> void:
 	is_open = false
 	visible = false
 	Log.info("menu", "closed")
-	# Keep input busy a moment so the closing press doesn't reach the player too.
-	await get_tree().process_frame
+	# Keep input busy a moment so the closing press doesn't reach the player too. The player reads input
+	# in physics ticks, so wait ticks (a fast display can run several frames per tick).
+	await get_tree().physics_frame
+	await get_tree().physics_frame
 	await get_tree().process_frame
 	World.busy_count -= 1
 	closed.emit()

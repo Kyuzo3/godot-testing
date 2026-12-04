@@ -699,32 +699,39 @@ func _sign() -> void:
 	outline(_img, DARK_LINE)
 
 
-## The capsule creatures travel in (our own design): a round pod, teal top, cream bottom, gold band.
-func _capsule_shape(top: Color) -> void:
-	var center := Vector2(7.5, 8.5)
-	for y in T:
-		for x in T:
-			var d := Vector2(x, y) - center
-			if d.length() > 5.8:
-				continue
-			var c := top if y < 8 else Color("f4ecd8")
-			if y == 8:
-				c = Color("e0b040")
-			elif d.x + d.y > 3.5:
+## The capsule creatures travel in (our own design): an upright pill-shaped pod with a glass window,
+## a teal cap and a cream base, standing on a little stand.
+func _capsule() -> void:
+	var cap := Color("38a8a0")
+	var base := Color("f0e8d4")
+	for y in range(1, 14):
+		# Rounded ends: narrower on the first and last rows.
+		var inset := 2 if y == 1 or y == 13 else (1 if y == 2 or y == 12 else 0)
+		for x in range(4 + inset, 12 - inset):
+			var c := cap if y < 7 else base
+			if x >= 10 - inset:
 				c = c.darkened(0.2)
 			_px(x, y, c)
-	_px(6, 5, WHITE)
-	_px(5, 6, WHITE)
-	_rect(7, 7, 2, 3, Color("fff8e0"))
+	_hline(4, 7, 8, Color("2c7a74"))
+	_rect(6, 3, 4, 3, Color("b8f0e8"))
+	_px(6, 3, WHITE)
+	_rect(5, 14, 6, 2, Color("8890a0"))
 	outline(_img, DARK_LINE)
 
 
-func _capsule() -> void:
-	_capsule_shape(Color("38a8a0"))
-
-
+## An item on the ground: a tied cloth pouch.
 func _item_ball() -> void:
-	_capsule_shape(Color("e86858"))
+	var cloth := Color("c89058")
+	for y in range(5, 15):
+		var half := 3 if y < 7 else (5 if y < 13 else 4)
+		for x in range(8 - half, 8 + half):
+			_px(x, y, cloth.darkened(0.2) if x >= 8 + half - 2 else cloth)
+	_rect(6, 2, 4, 3, cloth)
+	_hline(5, 5, 6, Color("d84848"))
+	_hline(5, 6, 6, Color("a83030"))
+	_px(5, 9, Color("e0b078"))
+	_px(6, 8, Color("e0b078"))
+	outline(_img, DARK_LINE)
 
 
 func _alert() -> void:

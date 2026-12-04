@@ -150,6 +150,8 @@ func fight(request: BattleRequest) -> Battles.Result:
 			whiting_out = true
 			Log.info("world", "whited out: going back to %s at %s" % [GameState.heal_map.get_file(), GameState.heal_spawn])
 			_white_out.call_deferred()
+	# The lead may have fainted or changed: the partner follows whoever leads now.
+	_refresh_partner()
 	return result
 
 
