@@ -43,7 +43,7 @@ func _host(mine: Hero, other: Hero) -> void:
 	var dummy := Net.spawn(DUMMY_SCENE.resource_path, main(), DUMMY_NAME, at, 1, {}) as Actor
 	check(dummy != null, "host spawned %s on both machines" % DUMMY_NAME)
 	var full := dummy.max_health()
-	var ref := weakref(dummy)
+	var ref: WeakRef = weakref(dummy)
 	var hit := await wait_until(func() -> bool: return ref.get_ref() == null or (ref.get_ref() as Actor).health < full, 15.0)
 	check(hit, "the client's hit was applied on the host (%s)" % ("%.0f/%.0f" % [dummy.health, full] if ref.get_ref() != null else "already dead"))
 	var dead := await wait_until(func() -> bool: return ref.get_ref() == null or not (ref.get_ref() as Actor).alive, 15.0)
@@ -83,7 +83,7 @@ func _client(mine: Hero, other: Hero) -> void:
 		check(dealt > 0.0, "client hit the dummy for %.0f (predicted)" % dealt)
 		await seconds(1.0)
 		Combat.deal(DamageInfo.fixed(100000.0, &"net_test", mine), dummy)
-		var ref := weakref(dummy)
+		var ref: WeakRef = weakref(dummy)
 		var gone := await wait_until(func() -> bool: return ref.get_ref() == null or not (ref.get_ref() as Actor).alive, 10.0)
 		check(gone, "the host's kill reached the client")
 
