@@ -123,16 +123,16 @@ func _watch() -> void:
 	for body_node in trigger.get_overlapping_bodies():
 		var victim := body_node as Actor
 		if victim != null and victim.alive and _owner_actor.is_enemy_of(victim):
-			_detonate("%s came within %.1f m" % [victim.display_name, (trigger_shape.shape as SphereShape3D).radius])
+			_detonate("%s came within %.1f m" % [victim.display_name, (trigger_shape.shape as SphereShape3D).radius], victim)
 			return
 
 
-func _detonate(reason: String) -> void:
+func _detonate(reason: String, trigger_victim: Actor) -> void:
 	var stage_name: String = STATE_NAMES[state]
 	var coefficient := _coefficient()
 	state = State.SPENT
 	trigger.set_deferred(&"monitoring", false)
-	var count := _blast(global_position, coefficient)
+	var count := _blast(global_position, coefficient, trigger_victim)
 	Log.info("mine", "%s went off %s (%s): %.0f%% to %d enemies in %.1f m" % [name, stage_name, reason, coefficient * 100.0, count, _def.blast_radius])
 	if body != null:
 		body.visible = false
@@ -147,8 +147,11 @@ func _detonate(reason: String) -> void:
 
 
 ## The hit decision: every enemy of the owner within the blast radius takes the stage's damage.
-func _blast(point: Vector3, coefficient: float) -> int:
+func _blast(point: Vector3, coefficient: float, trigger_victim: Actor) -> int:
 	var victims := Targeting.enemies_near(_owner_actor, point, _def.blast_radius)
+	# The enemy that set it off is always hit, even a big one whose center is outside the radius.
+	if trigger_victim != null and trigger_victim.alive and not victims.has(trigger_victim):
+		victims.push_front(trigger_victim)
 	for victim in victims:
 		var info := DamageInfo.from_attacker(_owner_actor, coefficient, _def.id, _def.proc_coefficient)
 		info.position = point

@@ -12,10 +12,14 @@ extends Node3D
 ## Seconds the blast flash stays.
 @export_range(0.0, 2.0, 0.05) var flash_time: float = 0.2
 
+## Sent when it blows up: bounces made and why it went off.
+signal exploded(bounces_made: int, reason: String)
+
 var _owner_actor: Actor
 var _def: EngiGrenadeDef
 var _velocity: Vector3 = Vector3.ZERO
-var _bounces: int = 0
+## Times it has bounced off the world.
+var bounces: int = 0
 var _age: float = 0.0
 var _done: bool = false
 var _mask: int = Layers.WORLD
@@ -50,22 +54,23 @@ func _physics_process(delta: float) -> void:
 	global_position = hit.position
 	var victim := hit.collider as Actor
 	if victim != null:
-		_explode("hit %s" % victim.display_name)
+		_explode("hit %s" % victim.display_name, victim)
 		return
-	if _bounces >= _def.max_bounces:
-		_explode("landed after %d bounces" % _bounces)
+	if bounces >= _def.max_bounces:
+		_explode("landed after %d bounces" % bounces)
 		return
-	_bounces += 1
+	bounces += 1
 	var normal := (hit.normal as Vector3).normalized()
 	_velocity = _velocity.bounce(normal) * _def.bounce_keep
 	global_position += normal * 0.05
 
 
-func _explode(reason: String) -> void:
+func _explode(reason: String, struck: Actor = null) -> void:
 	_done = true
-	var count := _blast(global_position)
+	var count := _blast(global_position, struck)
 	Log.info("grenade", "exploded at (%.1f, %.1f, %.1f): %s, %d enemies in %.1f m" % [
 		global_position.x, global_position.y, global_position.z, reason, count, _def.blast_radius])
+	exploded.emit(bounces, reason)
 	if body != null:
 		body.visible = false
 	if flash != null and flash_time > 0.0:
@@ -77,8 +82,11 @@ func _explode(reason: String) -> void:
 
 
 ## The hit decision: every enemy of the thrower within the blast radius takes one grenade's damage.
-func _blast(point: Vector3) -> int:
+func _blast(point: Vector3, struck: Actor) -> int:
 	var victims := Targeting.enemies_near(_owner_actor, point, _def.blast_radius)
+	# A big enemy struck at its edge may have its center outside the radius: it is always hit.
+	if struck != null and struck.alive and _owner_actor.is_enemy_of(struck) and not victims.has(struck):
+		victims.push_front(struck)
 	for victim in victims:
 		var info := DamageInfo.from_attacker(_owner_actor, _def.damage_coefficient, _def.id, _def.proc_coefficient)
 		info.position = point
