@@ -22,7 +22,7 @@ var _pitch: float = 0.0
 var _since_sprint: float = 10.0
 var _stride: float = 0.0
 var _discover_timer: float = 0.0
-var _fall_speed: float = 0.0
+var _fall_top: float = 0.0
 var _was_exhausted: bool = false
 
 
@@ -98,8 +98,10 @@ func _physics_process(delta: float) -> void:
 			Log.info("player", "jump")
 	else:
 		velocity.y -= tuning.gravity * delta
-		_fall_speed = maxf(_fall_speed, -velocity.y)
+		_fall_top = maxf(_fall_top, global_position.y)
 	var was_on_floor := is_on_floor()
+	if was_on_floor:
+		_fall_top = global_position.y
 	move_and_slide()
 	if is_on_floor() and not was_on_floor:
 		_land()
@@ -125,9 +127,10 @@ func _update_sprint(delta: float, input: Vector2) -> void:
 		if _since_sprint >= tuning.stamina_regen_delay and stamina < tuning.stamina_max:
 			stamina = minf(stamina + tuning.stamina_regen * delta, tuning.stamina_max)
 			stamina_changed.emit(stamina, tuning.stamina_max)
-	# Out of breath lasts until sprint is let go.
-	if _was_exhausted and not Input.is_action_pressed(&"sprint"):
+	# Out of breath lasts until stamina refills to the recover share (REFERENCE §1.2).
+	if _was_exhausted and stamina >= tuning.stamina_max * tuning.stamina_recover_share:
 		_was_exhausted = false
+		Log.info("player", "caught breath at %.0f stamina" % stamina)
 
 
 func _spend(amount: float) -> void:
@@ -163,9 +166,17 @@ func _set_height(h: float) -> void:
 
 
 func _land() -> void:
-	if _fall_speed > tuning.fall_hurt_speed:
-		health.hurt((_fall_speed - tuning.fall_hurt_speed) * tuning.fall_damage_per_speed, self, "fall at %.1f m/s" % _fall_speed)
-	_fall_speed = 0.0
+	var height := _fall_top - global_position.y
+	_fall_top = global_position.y
+	if height > 0.5:
+		Hearing.make(global_position, tuning.landing_noise, self, "landing after %.1f m" % height, height < 1.5)
+	if height > tuning.fall_safe_height:
+		health.hurt((height - tuning.fall_safe_height) * tuning.fall_damage_per_metre, self, "fall of %.1f m" % height)
+
+
+## Lets go of whatever the beam holds (called by items that break or get extracted).
+func release() -> void:
+	beam.release()
 
 
 func _footsteps(delta: float) -> void:

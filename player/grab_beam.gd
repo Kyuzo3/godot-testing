@@ -54,7 +54,7 @@ func try_grab() -> bool:
 	_relative_basis = global_basis.inverse() * item.global_basis
 	item.hold_gain = tuning.hold_gain
 	item.hold_turn_gain = tuning.hold_turn_gain
-	item.start_hold(player(), hit.position, tuning.strength)
+	item.start_hold(player(), hit.position, tuning.lift_capacity)
 	grabbed.emit(item)
 	return true
 
@@ -66,7 +66,7 @@ func release() -> void:
 	held = null
 	rotating = false
 	if is_instance_valid(item):
-		item.end_hold()
+		item.end_hold(tuning.throw_speed_cap / maxf(item.mass, 1.0))
 	released.emit(item)
 
 
@@ -98,7 +98,7 @@ func turn_item(motion: Vector2) -> void:
 func load_fraction() -> float:
 	if held == null:
 		return 0.0
-	return clampf(held.mass * 9.8 / tuning.strength, 0.0, 1.0)
+	return clampf(held.mass / tuning.lift_capacity, 0.0, 1.0)
 
 
 func _ray(length: float, mask: int) -> Dictionary:
