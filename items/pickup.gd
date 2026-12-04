@@ -112,6 +112,8 @@ func _process(delta: float) -> void:
 func _on_body_entered(body: Node3D) -> void:
 	if def == null or is_queued_for_deletion():
 		return
+	if not body is Hero:
+		return  # only heroes take items (not sentries or other actors with an inventory)
 	var inventory := body.get_node_or_null(^"Inventory") as Inventory
 	if inventory == null:
 		Log.info("pickup", "%s touched by %s, which has no inventory" % [def.display_name, body.name])
