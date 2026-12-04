@@ -89,3 +89,22 @@ func _arms(degrees: float, time: float) -> void:
 	var tween := create_tween().set_parallel(true)
 	tween.tween_property(arm_l, "rotation_degrees:x", degrees, maxf(time, 0.05))
 	tween.tween_property(arm_r, "rotation_degrees:x", degrees, maxf(time, 0.05))
+
+
+## Online, snapshots also carry the aim line (the dodge telegraph) and the arms, which only the host animates.
+func net_state() -> Array:
+	return super() + [aim_line.visible, _aim_dir, arm_l.rotation.x]
+
+
+func net_apply(state: Array) -> void:
+	super(state)
+	if state.size() < 5:
+		return
+	if bool(state[2]) != aim_line.visible:
+		Log.info("monster", "%s aim line %s (copy)" % [display_name, "shows" if state[2] else "hides"])
+	aim_line.visible = state[2]
+	if aim_line.visible:
+		_aim_dir = state[3]
+		_update_line()
+	arm_l.rotation.x = state[4]
+	arm_r.rotation.x = state[4]

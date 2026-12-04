@@ -14,8 +14,18 @@ var _shots_left: int = 0
 var _shot_timer: float = 0.0
 var _turn_rate: float = 0.0
 var _done: bool = false
+## A copy of the host's shard (Net.show_copy): it floats, spins and crumbles like the original but never
+## fires. The host's bolts reach this machine as Projectile copies, which hurt only this machine's hero.
+var is_copy: bool = false
 
 @onready var muzzle: Marker3D = $Muzzle
+
+
+## On other machines: the shard of the colossus at `colossus_path`, crumbling after `lifetime` seconds.
+func start_copy(colossus_path: NodePath, lifetime: float) -> void:
+	_caster = Net.find(colossus_path) as Colossus
+	_life_left = lifetime
+	Log.info("monster", "showing %s's shard for %.0f s (copy: fires nothing)" % [_caster.display_name if _caster != null else "a colossus", lifetime])
 
 
 func start(caster: Colossus, attack: MonsterAttack, lifetime: float, bolt_turn_rate: float) -> void:
@@ -28,7 +38,7 @@ func start(caster: Colossus, attack: MonsterAttack, lifetime: float, bolt_turn_r
 
 
 func _physics_process(delta: float) -> void:
-	if _done or _attack == null:
+	if _done or (_attack == null and not is_copy):
 		return
 	rotate_y(deg_to_rad(spin_speed) * delta)
 	if not is_instance_valid(_caster) or not _caster.alive:
@@ -37,6 +47,8 @@ func _physics_process(delta: float) -> void:
 	_life_left -= delta
 	if _life_left <= 0.0:
 		crumble("its time ran out (%d bolts unfired)" % _shots_left)
+		return
+	if is_copy:
 		return
 	_shot_timer -= delta
 	if _shot_timer <= 0.0 and _shots_left > 0:

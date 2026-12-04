@@ -38,3 +38,16 @@ func _fire(a: MonsterAttack) -> void:
 func _attack_cancelled(_a: MonsterAttack) -> void:
 	charge_glow.visible = false
 	body.rotation_degrees.x = 0.0
+
+
+## Online, snapshots also carry the fireball charge glow and the rear-up, which only the host animates.
+func net_state() -> Array:
+	return super() + [charge_glow.visible, body.rotation.x]
+
+
+func net_apply(state: Array) -> void:
+	super(state)
+	if state.size() < 4:
+		return
+	charge_glow.visible = state[2]
+	body.rotation.x = state[3]

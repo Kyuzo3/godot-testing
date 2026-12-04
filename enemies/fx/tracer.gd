@@ -6,6 +6,9 @@ extends Node3D
 ## Seconds the streak takes to fade.
 @export_range(0.02, 1.0, 0.01) var fade_time: float = 0.15
 
+## Shown for another machine's shot (Net.show_copy). A tracer never deals damage either way.
+var is_copy: bool = false
+
 @onready var stretch: Node3D = $Stretch
 @onready var streak: MeshInstance3D = $Stretch/Streak
 

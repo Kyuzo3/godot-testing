@@ -5,7 +5,15 @@ extends Monster
 ##   beam   (under 95% health) charges an aiming line, then sweeps a ticking beam that turns slowly
 ##   shard  (under 60% health) raises a floating shard that fires homing bolts for a while
 ## Role: the stage-1 stone-titan boss (REFERENCE.md §6).
+## Online the host runs it. Other machines see its fist and shard as copies (Net.show_copy), the fist
+## driven by _fist_event(); the beam and the arms come with its snapshots (net_state()).
 
+## What the host's fist does next, sent to the copies.
+enum FistEvent { LOCK, STRIKE, CANCEL }
+## Beam look in snapshots.
+enum BeamLook { HIDDEN, CHARGING, FIRING }
+
+## The fist ring in play: the real one on the host, the copy elsewhere.
 var _fist: ColossusFist
 var _beam_dir: Vector3 = Vector3.FORWARD
 var _ticks_left: int = 0
@@ -43,6 +51,7 @@ func _windup_start(a: MonsterAttack) -> void:
 		_fist = a.scene.instantiate() as ColossusFist
 		get_tree().current_scene.add_child(_fist)
 		_fist.setup(target.global_position, a.blast_radius)
+		Net.show_copy(a.scene.resource_path, _fist.global_transform, &"setup_copy", [get_path(), target.get_path(), target.global_position, a.blast_radius])
 	elif a == t.beam:
 		_beam_dir = (target.center() - eye.global_position).normalized()
 		beam_node.visible = true
@@ -68,6 +77,7 @@ func _fire(a: MonsterAttack) -> void:
 	if a == t.fist:
 		if _fist != null:
 			_fist.lock()
+			_send_fist(FistEvent.LOCK, _fist.global_position)
 			Log.info("monster", "%s fist locked at (%.0f, %.0f, %.0f), %.1f m from %s" % [
 				display_name, _fist.global_position.x, _fist.global_position.y, _fist.global_position.z,
 				_fist.global_position.distance_to(target.global_position) if target != null else 0.0, target.display_name if target != null else "nobody"])
@@ -101,6 +111,7 @@ func _active_end(a: MonsterAttack) -> void:
 			var hit := blast(_fist.global_position + Vector3.UP * 1.0, a)
 			Log.info("monster", "%s fist burst up, %d hit" % [display_name, hit])
 			_fist.strike()
+			_send_fist(FistEvent.STRIKE, _fist.global_position)
 			_fist = null
 	elif a == t.beam:
 		beam_node.visible = false
@@ -111,6 +122,7 @@ func _attack_cancelled(_a: MonsterAttack) -> void:
 	beam_node.visible = false
 	_raise_arms(0.0, 0.2)
 	if _fist != null:
+		_send_fist(FistEvent.CANCEL, _fist.global_position)
 		_fist.queue_free()
 		_fist = null
 
@@ -164,6 +176,8 @@ func _spawn_shard(a: MonsterAttack) -> void:
 	get_tree().current_scene.add_child(shard)
 	shard.global_position = model.global_transform * t.shard_offset
 	shard.start(self, a, t.shard_lifetime, t.shard_bolt_turn_rate)
+	# The copy only floats and crumbles: the bolts it fires here are shown by Projectile itself.
+	Net.show_copy(t.shard_scene.resource_path, shard.global_transform, &"start_copy", [get_path(), t.shard_lifetime])
 	_shards.append(shard)
 	shard.tree_exiting.connect(func() -> void: _shards.erase(shard))
 	Log.info("monster", "%s raises a shard: %d bolts, one per %.1f s, for %.0f s" % [display_name, a.shots, a.shot_interval, t.shard_lifetime])
@@ -182,3 +196,58 @@ func _on_death(info: DamageInfo) -> void:
 		if is_instance_valid(shard):
 			shard.crumble("its colossus died")
 	super(info)
+
+
+# --- Network ----------------------------------------------------------------
+
+## Host: tells the fist copies on the other machines what the real fist just did.
+func _send_fist(event: FistEvent, point: Vector3) -> void:
+	if Net.online() and is_multiplayer_authority():
+		_fist_event.rpc(event, point)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _fist_event(event: int, point: Vector3) -> void:
+	if not is_instance_valid(_fist):
+		Log.info("monster", "%s fist %s: no fist copy here" % [display_name, FistEvent.keys()[event]])
+		return
+	match event:
+		FistEvent.LOCK:
+			_fist.lock_at(point)
+		FistEvent.STRIKE:
+			_fist.global_position = point
+			_fist.strike()
+			_fist = null
+		FistEvent.CANCEL:
+			_fist.queue_free()
+			_fist = null
+
+
+## A fist copy made by Net.show_copy registers here, so the host's _fist_event() reaches it.
+func adopt_fist_copy(fist: ColossusFist) -> void:
+	if is_instance_valid(_fist) and _fist != fist:
+		_fist.queue_free()
+	_fist = fist
+
+
+## Snapshots also carry the beam (look and direction) and the arms, which only the host animates.
+func net_state() -> Array:
+	var look := BeamLook.HIDDEN
+	if beam_node.visible:
+		look = BeamLook.FIRING if phase == Phase.ACTIVE else BeamLook.CHARGING
+	return super() + [look, _beam_dir, arm_l.rotation.x]
+
+
+func net_apply(state: Array) -> void:
+	super(state)
+	if state.size() < 5:
+		return
+	var look := int(state[2]) as BeamLook
+	if (look != BeamLook.HIDDEN) != beam_node.visible:
+		Log.info("monster", "%s beam %s (copy)" % [display_name, "shows" if look != BeamLook.HIDDEN else "ends"])
+	beam_node.visible = look != BeamLook.HIDDEN
+	if beam_node.visible:
+		_beam_dir = state[3]
+		_update_beam(_tuning().beam_width * (1.0 if look == BeamLook.FIRING else 0.1))
+	arm_l.rotation.x = state[4]
+	arm_r.rotation.x = state[4]
