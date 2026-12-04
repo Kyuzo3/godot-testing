@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="MonsterTuning" format=3]
+
+[ext_resource type="Script" path="res://monsters/monster_tuning.gd" id="1"]
+[ext_resource type="PackedScene" path="res://monsters/orb_large.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Grinner"
+tier = 3
+group_size = 1
+max_health = 250.0
+stun_min_damage = 30.0
+stun_seconds = 2.0
+wander_speed = 2.0
+investigate_speed = 2.5
+chase_speed = 5.0
+turn_speed = 360.0
+wander_radius = 10.0
+sight_range = 15.0
+sight_cone_degrees = 90.0
+crouch_sight_factor = 0.7
+detect_seconds = 1.0
+detect_seconds_crouched = 2.25
+proximity_radius = 2.0
+proximity_radius_crouched = 1.5
+lose_track_seconds = 4.0
+search_seconds = 15.0
+search_radius = 8.0
+hearing_factor = 1.0
+investigate_wait = Vector2(2, 5)
+attack_name = "bite"
+attack_range = 1.4
+attack_damage = 50.0
+attack_windup = 0.5
+attack_cooldown = 1.5
+orb_scene = ExtResource("2")
+orb_value = Vector2i(5500, 7500)

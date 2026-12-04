@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="WardenTuning" format=3]
+
+[ext_resource type="Script" path="res://monsters/warden_tuning.gd" id="1"]
+[ext_resource type="PackedScene" path="res://monsters/orb_large.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Warden"
+tier = 3
+group_size = 1
+max_health = 250.0
+stun_min_damage = 30.0
+stun_seconds = 2.0
+wander_speed = 2.5
+investigate_speed = 2.5
+chase_speed = 2.5
+turn_speed = 240.0
+wander_radius = 10.0
+blind = true
+hearing_factor = 5.0
+investigate_wait = Vector2(2, 8)
+attack_name = "shot"
+attack_range = 1.4
+attack_damage = 100.0
+attack_cooldown = 1.5
+orb_scene = ExtResource("2")
+orb_value = Vector2i(5500, 7500)
+shoot_range = 12.0
+aim_seconds = Vector2(0.25, 1)
+aim_height = 0.9
+shots_before_leave = 4
+leave_seconds = 25.0
+leave_distance = 20.0
