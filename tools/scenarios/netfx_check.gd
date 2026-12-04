@@ -9,6 +9,10 @@
 extends Scenario
 
 const DUMMY_NAME := "NetfxDummy"
+## A second dummy beside the first, so the glaive bounces and its bounce legs show too.
+const DUMMY2_NAME := "NetfxDummy2"
+const BLAST_SCENE := "res://items/fx/blast.tscn"
+const ZAP_SCENE := "res://items/fx/zap.tscn"
 const ASHWISP_CARD := "res://enemies/ashwisp/ashwisp_card.tres"
 const COLOSSUS_CARD := "res://enemies/colossus/colossus_card.tres"
 ## Health added to heroes and the dummy so nothing dies while hits are counted.
@@ -20,6 +24,9 @@ var _copies: Dictionary = {}
 var _hits: Dictionary = {}
 ## Values the other side sent through _note().
 var _remote: Dictionary = {}
+## Host: the client's hero, watched for Blink hiding its model here.
+var _watch: Hero
+var _blink_seen: bool = false
 
 
 func run() -> void:
@@ -59,26 +66,34 @@ func _host(mine: Hero, other: Hero, director: Director) -> void:
 	await seconds(1.0)
 	var at := Transform3D(Basis(), other.global_position + Vector3(0, 0.5, -7))
 	var dummy := Net.spawn(DUMMY_SCENE.resource_path, main(), DUMMY_NAME, at, 1, {}) as Actor
-	check(dummy != null, "host spawned %s on both machines" % DUMMY_NAME)
-	if dummy == null:
+	var dummy2 := Net.spawn(DUMMY_SCENE.resource_path, main(), DUMMY2_NAME, at.translated(Vector3(5, 0, 0)), 1, {}) as Actor
+	check(dummy != null and dummy2 != null, "host spawned %s and %s on both machines" % [DUMMY_NAME, DUMMY2_NAME])
+	if dummy == null or dummy2 == null:
 		return
-	dummy.stats.set_modifier(&"scenario", Stats.MAX_HEALTH, SCENARIO_HEALTH)
-	dummy.health = dummy.max_health()
+	for d: Actor in [dummy, dummy2]:
+		d.stats.set_modifier(&"scenario", Stats.MAX_HEALTH, SCENARIO_HEALTH)
+		d.health = d.max_health()
+	_watch = other
 	_note.rpc("dummy_ready", 1)
 
 	step("host: the client's glaive and arrow rain")
 	var got := await wait_until(func() -> bool: return _remote.has("skills_sent"), 40.0)
 	check(got, "the client finished its skills")
 	await seconds(1.0)
-	check(_seen(&"GlaiveProjectile") >= 1, "the client's glaive showed here as %d leg copies" % _seen(&"GlaiveProjectile"))
+	check(_seen(&"GlaiveProjectile") >= 2, "the client's glaive and its bounces showed here as %d leg copies" % _seen(&"GlaiveProjectile"))
+	check(_blink_seen, "the client's hero vanished here while it blinked")
+	check(_seen(&"Blast") >= 1 and _seen(&"Zap") >= 1, "the client's item blast and zap showed here (%d, %d)" % [_seen(&"Blast"), _seen(&"Zap")])
 	check(_seen(&"ArrowRainZone") >= 1, "the client's arrow rain zone showed here as a copy")
 	for source: String in ["laser_glaive", "arrow_rain"]:
-		var applied := _count(DUMMY_NAME, source)
+		var applied := _count(DUMMY_NAME, source) + _count(DUMMY2_NAME, source)
 		var sent := int(_remote.get("sent_" + source, -1))
 		check(applied == sent and sent > 0, "%s: the dummy took %d hits here for the %d the client sent (each once)" % [source, applied, sent])
-	check(_count_victim(DUMMY_NAME) == int(_remote.get("sent_all", -1)),
-		"the dummy took %d hits in all here, the client sent %d" % [_count_victim(DUMMY_NAME), int(_remote.get("sent_all", -1))])
+	var all_here := _count_victim(DUMMY_NAME) + _count_victim(DUMMY2_NAME)
+	check(all_here == int(_remote.get("sent_all", -1)),
+		"the dummies took %d hits in all here, the client sent %d" % [all_here, int(_remote.get("sent_all", -1))])
+	_watch = null
 	Net.despawn(dummy)
+	Net.despawn(dummy2)
 
 	if director == null:
 		check(false, "the host runs a director")
@@ -133,8 +148,27 @@ func _client(mine: Hero) -> void:
 		return
 	var dummy := main().get_node(NodePath(DUMMY_NAME)) as Actor
 	await seconds(0.5)
+	var rain := mine.skills.get(&"special") as ArrowRain
+	var glaive := mine.skills.get(&"secondary") as LaserGlaive
+	var ranger := rain != null and glaive != null
+	check(ranger, "the client plays the Ranger (run with -ClientHero ranger): Arrow Rain and Laser Glaive found")
+	if ranger:
+		await _client_skills(mine, dummy, rain)
+	for source: String in ["laser_glaive", "arrow_rain"]:
+		var sent := _count(DUMMY_NAME, source) + _count(DUMMY2_NAME, source)
+		_note.rpc("sent_" + source, sent)
+		Log.info("scenario", "client sent %d %s hits" % [sent, source])
+	_note.rpc("sent_all", _count_victim(DUMMY_NAME) + _count_victim(DUMMY2_NAME))
+	_note.rpc("skills_sent", 1)
 
-	step("client: laser glaive at the dummy")
+	await _client_monster(mine, "ashwisp", &"Tracer", 40.0)
+	await _client_monster(mine, "colossus", &"ColossusFist", 50.0)
+	await wait_until(func() -> bool: return _remote.has("monsters_done"), 20.0)
+	Net.leave("scenario done")
+
+
+func _client_skills(mine: Hero, dummy: Actor, rain: ArrowRain) -> void:
+	step("client: laser glaive at the dummy (it bounces to the second one)")
 	mine.look_toward(dummy.center())
 	await frames(5)
 	check(mine.target == dummy, "the client's hero tracks the dummy (target %s)" % (mine.target.name if mine.target != null else "none"))
@@ -143,7 +177,6 @@ func _client(mine: Hero) -> void:
 	await seconds(2.0)
 
 	step("client: arrow rain on the dummy")
-	var rain := mine.skills[&"special"] as ArrowRain
 	await _tap(&"special")
 	await seconds((rain.def as ArrowRainDef).hop_time + 0.2)
 	mine.look_toward(dummy.global_position)
@@ -151,16 +184,17 @@ func _client(mine: Hero) -> void:
 	await _tap(&"primary")
 	await seconds((rain.def as ArrowRainDef).zone_duration + 1.5)
 
-	for source: String in ["laser_glaive", "arrow_rain"]:
-		_note.rpc("sent_" + source, _count(DUMMY_NAME, source))
-		Log.info("scenario", "client sent %d %s hits" % [_count(DUMMY_NAME, source), source])
-	_note.rpc("sent_all", _count_victim(DUMMY_NAME))
-	_note.rpc("skills_sent", 1)
-
-	await _client_monster(mine, "ashwisp", &"Tracer", 40.0)
-	await _client_monster(mine, "colossus", &"ColossusFist", 50.0)
-	await wait_until(func() -> bool: return _remote.has("monsters_done"), 20.0)
-	Net.leave("scenario done")
+	step("client: blink, and an item blast and zap")
+	# Away from the dummies, level.
+	var away := mine.global_position * 2.0 - dummy.global_position
+	mine.look_toward(Vector3(away.x, mine.camera.global_position.y, away.z))
+	await frames(2)
+	await _tap(&"utility")
+	await seconds(1.0)
+	# Items call these on their owner's machine; here they are called straight, with the item scenes.
+	Blast.spawn(load(BLAST_SCENE) as PackedScene, main(), dummy.center(), 2.0, Color.ORANGE)
+	Zap.spawn(load(ZAP_SCENE) as PackedScene, main(), mine.center(), dummy.center(), Color.CYAN)
+	await seconds(0.5)
 
 
 func _client_monster(mine: Hero, tag: String, copy_class: StringName, timeout: float) -> void:
@@ -244,3 +278,9 @@ func _check_shard(mine: Hero) -> void:
 		if key.ends_with("|shard") and not key.begins_with(String(mine.name) + "|"):
 			wrong += int(_hits[key])
 	check(wrong == 0, "shard bolt copies hit nothing but my hero (%d other hits)" % wrong)
+
+
+func _physics_process(_delta: float) -> void:
+	if _watch != null and is_instance_valid(_watch) and not _blink_seen and not _watch.model.visible:
+		_blink_seen = true
+		Log.info("scenario", "the client's hero is hidden here (Blink)")
