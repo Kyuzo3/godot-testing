@@ -29,6 +29,14 @@ var hold_local_point: Vector3
 ## How many times it was grabbed (the first grab has a grace period for valuables).
 var grab_count: int = 0
 var last_grab_time: float = -100.0
+var last_release_time: float = -100.0
+## When each body (instance id) was last hurt by this item: one hurt per contact burst.
+var _hurt_times: Dictionary = {}
+
+## Seconds after a release in which the item still counts as thrown and hurts what it hits.
+@export_range(0.0, 10.0, 0.1) var thrown_seconds: float = 2.0
+## Seconds before the same body can be hurt by this item again.
+@export_range(0.0, 2.0, 0.05) var hurt_cooldown: float = 0.4
 
 var _v_out: Vector3 = Vector3.ZERO
 var _born: float
@@ -79,6 +87,7 @@ func end_hold(speed_cap: float = 0.0) -> void:
 		return
 	var by := holder
 	holder = null
+	last_release_time = now()
 	if speed_cap > 0.0 and linear_velocity.length() > speed_cap:
 		Log.info("grab", "%s throw capped from %.1f to %.1f m/s" % [display_name, linear_velocity.length(), speed_cap])
 		linear_velocity = linear_velocity.limit_length(speed_cap)
@@ -154,8 +163,15 @@ func hurt_on_impact(change: float, other: Node, rules: ImpactRules) -> void:
 	if t == 0:
 		return
 	var health := Health.of(other)
-	if health == null:
+	if health == null or health.get_parent().is_in_group(&"player"):
 		return
+	# Only swung or thrown items hurt (REFERENCE §6.4); a kicked or resting one does not.
+	if holder == null and now() - last_release_time > thrown_seconds:
+		return
+	var id := health.get_instance_id()
+	if now() - float(_hurt_times.get(id, -100.0)) < hurt_cooldown:
+		return
+	_hurt_times[id] = now()
 	var amount := mass * r.hurt_per_mass[t - 1]
 	health.hurt(amount, self, "%s knock from %s at %.1f m/s%s" % [ImpactRules.tier_name(t), display_name, change, " (held)" if holder != null else ""])
 

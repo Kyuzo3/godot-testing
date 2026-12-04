@@ -60,6 +60,7 @@ func run() -> void:
 	var hp := dummy_health.current
 	var target := lvl.get_node(^"TargetDummy") as Node3D
 	vase_b.global_position = target.global_position + Vector3(0, 1.0, 2.5)
+	vase_b.last_release_time = Grabbable.now()  # counts as thrown
 	vase_b.linear_velocity = Vector3(0, 0, -12)
 	await seconds(1.0)
 	check(dummy_health.current < hp, "the target was hurt: %.0f -> %.0f" % [hp, dummy_health.current])

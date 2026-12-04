@@ -13,6 +13,7 @@ signal released(item: Grabbable)
 var held: Grabbable = null
 var hold_distance: float = 2.0
 var rotating: bool = false
+var _wait_for_button_up: bool = false
 ## Held orientation relative to the camera.
 var _relative_basis: Basis
 
@@ -24,8 +25,10 @@ func player() -> Node:
 func _physics_process(_delta: float) -> void:
 	if held != null and not is_instance_valid(held):
 		held = null
+	if not Input.is_action_pressed(&"grab"):
+		_wait_for_button_up = false
 	if Input.is_action_pressed(&"grab"):
-		if held == null:
+		if held == null and not _wait_for_button_up:
 			try_grab()
 	elif held != null:
 		release()
@@ -65,6 +68,8 @@ func release() -> void:
 	var item := held
 	held = null
 	rotating = false
+	# Let go by force (a break, a monster) while the button is down: no instant re-grab.
+	_wait_for_button_up = Input.is_action_pressed(&"grab")
 	if is_instance_valid(item):
 		item.end_hold(tuning.throw_speed_cap / maxf(item.mass, 1.0))
 	released.emit(item)

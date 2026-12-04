@@ -56,6 +56,7 @@ func throw_at(item: Valuable, m: Monster, from_offset: Vector3, speed: float) ->
 	# Start a little high: it drops about that much on the way in.
 	item.global_position = centre + from_offset + Vector3.UP * 0.15
 	item.angular_velocity = Vector3.ZERO
+	item.last_release_time = Grabbable.now()  # counts as thrown
 	item.linear_velocity = -from_offset.normalized() * speed
 	item.sleeping = false
 	Log.info("scenario", "throws %s at %s from %.1f m at %.0f m/s" % [item.display_name, m.name, from_offset.length(), speed])
