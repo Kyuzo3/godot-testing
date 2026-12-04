@@ -5,7 +5,7 @@
 ##   shard copies, every hit the host sends lands once, and the shard's bolt copies hurt only the
 ##   client's own hero.
 ## The same script runs on both sides; Net.is_host() says which. The two sides swap counts through _note().
-##   powershell -File .claude/scripts/play-net.ps1 -Scenario res://tools/scenarios/netfx_check.gd -Seconds 120 -ClientHero ranger
+##   powershell -File .claude/scripts/play-net.ps1 -Scenario res://tools/scenarios/netfx_check.gd -Seconds 300 -Port 24690 -ClientHero ranger
 extends Scenario
 
 const DUMMY_NAME := "NetfxDummy"

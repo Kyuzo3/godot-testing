@@ -77,7 +77,7 @@ Seams every part uses:
 - `Net.layout_rng`: the same chests and teleporter spot on every machine.
 
 **Testing:**
-- **Two headless machines with a scenario:**
+- **Two headless machines with a scenario** (also `engineer_net_check.gd`, and `netfx_check.gd` with `-ClientHero ranger -Seconds 300`):
   `powershell -File .claude/scripts/play-net.ps1 -Scenario res://tools/scenarios/net_chain.gd -Seconds 150 -Port 24690`
 - **By hand in the editor:** Debug → Customize Run Instances → enable multiple instances, set 2. In one window press Host and in the other Join (127.0.0.1).
 - **With friends:** the host forwards UDP 24680, or everyone uses a LAN or VPN (Tailscale, ZeroTier). Friends join with the host's address.
